@@ -1,0 +1,140 @@
+import { Button } from '@hagicode/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@hagicode/ui/tabs'
+import { CheckIcon, CopyIcon, MoonIcon, SunIcon } from 'lucide-react'
+import { useEffect, useState, type ComponentType } from 'react'
+
+const modules = import.meta.glob<ComponentType>('./examples/*.tsx', { eager: true, import: 'default' })
+// The code shown is the file that renders the preview, so the two cannot drift apart.
+const sources = import.meta.glob<string>('./examples/*.tsx', { eager: true, import: 'default', query: '?raw' })
+
+const EXAMPLES = [
+  ['button', 'Button', 'Six variants, text and icon sizes, including a 44px touch size.'],
+  ['input', 'Input', 'Single-line field with invalid and disabled states.'],
+  ['textarea', 'Textarea', 'Multi-line field that grows with its content.'],
+  ['card', 'Card', 'Header, action, content and footer slots in two sizes.'],
+  ['badge', 'Badge', 'Status labels, including validation colors.'],
+  ['dialog', 'Dialog', 'Modal with header and footer. Pass closeLabel to translate it.'],
+  ['sheet', 'Sheet', 'Side panel that opens from any edge.'],
+  ['dropdown-menu', 'Dropdown menu', 'Items, checkbox and radio items, submenus and shortcuts.'],
+  ['tooltip', 'Tooltip', 'Short hint on hover or focus.'],
+  ['tabs', 'Tabs', 'Default and line lists, horizontal or vertical.'],
+] as const
+
+const BRANDS = ['green', 'blue', 'violet'] as const
+const REPOSITORY = 'https://github.com/HagiCode-org/hagicode-ui'
+
+const INSTALL = `@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@hagicode/ui/theme.css';
+@import '@hagicode/ui/tailwind.css';`
+
+function CodeBlock({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    await navigator.clipboard.writeText(code)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <div className="relative min-w-0 rounded-lg bg-muted/50">
+      <Button variant="ghost" size="icon-sm" className="absolute top-2 right-2" onClick={copy} aria-label={copied ? 'Copied' : 'Copy code'}>
+        {copied ? <CheckIcon /> : <CopyIcon />}
+      </Button>
+      <pre className="overflow-x-auto p-4 pr-12 font-mono text-xs leading-relaxed">
+        <code>{code}</code>
+      </pre>
+    </div>
+  )
+}
+
+export function App() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  const [brand, setBrand] = useState<(typeof BRANDS)[number]>('green')
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark)
+  }, [dark])
+  useEffect(() => {
+    document.documentElement.dataset.brand = brand
+  }, [brand])
+
+  const toggleTheme = () => {
+    localStorage.setItem('hagicode-ui-theme', dark ? 'light' : 'dark')
+    setDark(!dark)
+  }
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-1 px-4 py-2 sm:gap-2">
+          <a href="#" className="mr-auto font-semibold">
+            HagiCode UI
+          </a>
+          <div className="flex gap-0.5" role="group" aria-label="Brand color">
+            {BRANDS.map((name) => (
+              <Button key={name} size="xs" variant={brand === name ? 'secondary' : 'ghost'} aria-pressed={brand === name} onClick={() => setBrand(name)}>
+                {name}
+              </Button>
+            ))}
+          </div>
+          <Button variant="outline" size="icon-sm" onClick={toggleTheme} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
+            {dark ? <SunIcon /> : <MoonIcon />}
+          </Button>
+          <Button variant="link" size="sm" asChild>
+            <a href={REPOSITORY}>GitHub</a>
+          </Button>
+        </div>
+      </header>
+
+      <div className="mx-auto flex max-w-5xl gap-8 px-4 py-8">
+        <nav className="sticky top-20 hidden w-40 shrink-0 self-start md:block" aria-label="Components">
+          <ul className="flex flex-col">
+            {EXAMPLES.map(([id, name]) => (
+              <li key={id}>
+                <Button variant="ghost" size="sm" className="w-full justify-start" asChild>
+                  <a href={`#${id}`}>{name}</a>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <main className="flex min-w-0 flex-1 flex-col gap-10">
+          <section className="flex flex-col gap-3">
+            <h1 className="text-2xl font-semibold">Design tokens and base React components</h1>
+            <p className="max-w-prose text-muted-foreground">
+              Live examples of <code className="font-mono text-foreground">@hagicode/ui</code>, built on Tailwind v4 and Radix. Add these imports to your stylesheet:
+            </p>
+            <CodeBlock code={INSTALL} />
+          </section>
+
+          {EXAMPLES.map(([id, name, summary]) => {
+            const Example = modules[`./examples/${id}.tsx`]
+            return (
+              <section key={id} id={id} className="flex scroll-mt-20 flex-col gap-2">
+                <h2 className="text-lg font-semibold">{name}</h2>
+                <p className="text-sm text-muted-foreground">{summary}</p>
+                <Tabs defaultValue="preview">
+                  <TabsList variant="line">
+                    <TabsTrigger value="preview">Preview</TabsTrigger>
+                    <TabsTrigger value="code">Code</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="preview">
+                    <div className="flex min-h-32 flex-col justify-center rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10">
+                      <Example />
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="code" className="min-w-0">
+                    <CodeBlock code={sources[`./examples/${id}.tsx`].trim()} />
+                  </TabsContent>
+                </Tabs>
+              </section>
+            )
+          })}
+        </main>
+      </div>
+    </>
+  )
+}

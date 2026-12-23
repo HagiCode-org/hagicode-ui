@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@hagicode/ui/theme.css';
+@import '@hagicode/ui/tailwind.css';
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* Brand presets: the override the README describes, in both `:root` and `.dark`. */
+:root[data-brand='blue'],
+.dark[data-brand='blue'] {
+  --primary: oklch(0.55 0.19 260);
+  --primary-foreground: oklch(0.98 0.005 260);
+  --primary-text: oklch(0.52 0.19 260);
+  --ring: oklch(0.62 0.15 260);
+  --accent: var(--primary);
+  --accent-foreground: var(--primary-foreground);
+}
+.dark[data-brand='blue'] {
+  --primary-text: oklch(0.72 0.15 260);
+}
+:root[data-brand='violet'],
+.dark[data-brand='violet'] {
+  --primary: oklch(0.54 0.22 300);
+  --primary-foreground: oklch(0.98 0.005 300);
+  --primary-text: oklch(0.5 0.22 300);
+  --ring: oklch(0.62 0.17 300);
+  --accent: var(--primary);
+  --accent-foreground: var(--primary-foreground);
+}
+.dark[data-brand='violet'] {
+  --primary-text: oklch(0.74 0.16 300);
+}

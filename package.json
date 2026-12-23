@@ -18,6 +18,9 @@
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "prepack": "pnpm run build",
     "test": "node --test test/*.test.mjs",
+    "demo": "pnpm run build && vite demo",
+    "demo:build": "pnpm run build && tsc -p demo/tsconfig.json && vite build demo",
+    "demo:deploy": "pnpm run demo:build && pnpm dlx wrangler@4 deploy",
     "sync:theme": "node scripts/sync-theme.mjs",
     "check:theme": "node scripts/sync-theme.mjs --check"
   },
@@ -35,12 +38,18 @@
     "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "lucide-react": "^1.31.0",
     "radix-ui": "^1.6.7",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "typescript": "^6.0.3"
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5"
   }
 }

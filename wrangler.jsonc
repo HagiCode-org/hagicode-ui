@@ -1,0 +1,10 @@
+{
+  // The demo site (demo/), served as Workers static assets. Deploy with `pnpm run demo:deploy`.
+  "name": "hagicode-ui",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "routes": [{ "pattern": "ui.hagicode.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./demo/dist"
+  }
+}

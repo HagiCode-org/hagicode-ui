@@ -8,6 +8,7 @@ Components: `button`, `input`, `textarea`, `card`, `badge`, `dialog`, `sheet`, `
 
 ```css
 @import 'tailwindcss';
+@import 'tw-animate-css';               /* open / close animations (`animate-in`, `animate-out`) */
 @import 'shadcn/tailwind.css';          /* provides the data-open / data-closed variants */
 @import '@hagicode/ui/theme.css';       /* token values */
 @import '@hagicode/ui/tailwind.css';    /* token mapping, dark variant, class scanning */
@@ -19,6 +20,16 @@ import { Button } from '@hagicode/ui/button'
 
 An app with its own Tailwind mapping imports `@hagicode/ui/source.css` instead of `tailwind.css`.
 An app without Tailwind (Astro, Docusaurus) can use `theme.css` alone.
+
+## Demo
+
+Live examples: <https://ui.hagicode.com>. Each one lives in `demo/examples/`, and the page shows that file as its code.
+
+```bash
+pnpm run demo          # local dev server
+pnpm run demo:build    # type check and build into demo/dist
+pnpm run demo:deploy   # build and deploy to Cloudflare (needs `wrangler login`)
+```
 
 ## Brand colors
 
