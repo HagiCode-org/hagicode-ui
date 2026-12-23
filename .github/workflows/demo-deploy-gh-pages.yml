@@ -1,0 +1,44 @@
+# Builds the demo site and publishes wrangler.jsonc + demo/dist to gh-pages.
+# Cloudflare Workers Builds watches gh-pages and runs `npx wrangler deploy` (ui.hagicode.com).
+name: Demo deploy gh-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-deploy-gh-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm run demo:build
+      - name: Assemble the gh-pages payload
+        run: |
+          mkdir -p .deploy/demo
+          cp wrangler.jsonc .deploy/
+          cp -R demo/dist .deploy/demo/dist
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./.deploy
+          force_orphan: true
+          enable_jekyll: false

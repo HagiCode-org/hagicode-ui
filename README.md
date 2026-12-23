@@ -28,8 +28,10 @@ Live examples: <https://ui.hagicode.com>. Each one lives in `demo/examples/`, an
 ```bash
 pnpm run demo          # local dev server
 pnpm run demo:build    # type check and build into demo/dist
-pnpm run demo:deploy   # build and deploy to Cloudflare (needs `wrangler login`)
+pnpm run demo:deploy   # build and deploy to Cloudflare by hand (needs `wrangler login`)
 ```
+
+Pushing `main` deploys the site: `.github/workflows/demo-deploy-gh-pages.yml` publishes the build to `gh-pages`, and Cloudflare Workers Builds deploys that branch.
 
 ## Brand colors
 
