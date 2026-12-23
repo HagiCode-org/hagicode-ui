@@ -25,6 +25,20 @@ const CUSTOMIZATIONS = [
   ['tooltip', 'shell tooltip content hook', 'shell-tooltip-content'],
   ['tooltip', 'shell tooltip arrow hook', 'shell-tooltip-arrow'],
   ['tooltip', 'self-contained provider', 'skipDelayDuration={skipDelayDuration}'],
+  ['alert-dialog', 'shell-drawer-overlay hook', 'shell-drawer-overlay'],
+  ['alert-dialog', 'floating-layer attribute', 'data-hagicode-floating-layer="alert-dialog"'],
+  ['alert-dialog', 'mobile-lg default size', "size = 'mobile-lg'"],
+  ['select', 'floating-layer attribute', 'data-hagicode-floating-layer="select"'],
+  ['popover', 'floating-layer attribute', 'data-hagicode-floating-layer="popover"'],
+  ['popover', 'shell-floating-surface hook', 'shell-floating-surface'],
+  ['checkbox', 'indeterminate icon', 'isIndeterminate'],
+  ['collapsible', 'root open state for app icons', 'CollapsibleOpenContext'],
+  ['drawer', 'shell-floating-surface hook', 'shell-floating-surface'],
+  ['drawer', 'shell-drawer-overlay hook', 'shell-drawer-overlay'],
+  ['drawer', 'fallback labels', '{fallbackTitle}'],
+  ['drawer', 'floating-layer close guard', 'FLOATING_LAYER_SELECTOR'],
+  ['spinner', 'loading label prop', 'aria-label={label}'],
+  ['empty', 'panel variant', 'panel:'],
 ]
 
 for (const [component, customization, marker] of CUSTOMIZATIONS) {

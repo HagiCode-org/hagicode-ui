@@ -1,2 +1,3 @@
-/* Tells Tailwind v4 to generate the classes used by the components. */
+/* What the components need from the app's Tailwind v4 build: the surface classes and class scanning. */
+@import './shell.css';
 @source "./dist";

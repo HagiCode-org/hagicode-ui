@@ -2,7 +2,9 @@
 
 HagiCode design tokens and base React components. Pilot release (0.1.x).
 
-Components: `button`, `input`, `textarea`, `card`, `badge`, `dialog`, `sheet`, `dropdown-menu`, `tooltip`, `tabs` (plus `utils` and `floating-layer`).
+Components: `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `card`, `checkbox`, `collapsible`, `dialog`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `tooltip` (plus `utils` and `floating-layer`).
+
+`drawer` needs the optional peer `vaul`.
 
 ## Use (React + Tailwind v4)
 
@@ -19,6 +21,7 @@ import { Button } from '@hagicode/ui/button'
 ```
 
 An app with its own Tailwind mapping imports `@hagicode/ui/source.css` instead of `tailwind.css`.
+Both bring in `shell.css`, the surface styles of dialogs, sheets, drawers, popovers and tooltips.
 An app without Tailwind (Astro, Docusaurus) can use `theme.css` alone.
 
 ## Demo
@@ -39,12 +42,14 @@ Override the tokens after the imports, in **both** `:root` and `.dark`. Changing
 
 ## Text
 
-Components ship no i18n. Pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent` (default `Close`).
+Components ship no i18n and default to English. Pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `labels` and `locale` to `ImageLightbox`.
 
 ## Sources of truth
 
-- Components: this package.
-- Token values: `themes/light.css` and `themes/dark.css` of the HagiCode web app. Run `pnpm run sync:theme` after they change; `pnpm run check:theme` fails on drift.
+- Components: `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `card`, `checkbox`, `collapsible`, `dialog`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `tooltip` (plus `utils` and `floating-layer`).
+
+`drawer` needs the optional peer `vaul`.
+- Token values: `themes/light.css`, `themes/dark.css` and `styles/effect-tokens.css` of the HagiCode web app. Run `pnpm run sync:theme` after they change; `pnpm run check:theme` fails on drift.
 
 ## Release
 
