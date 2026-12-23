@@ -1,0 +1,46 @@
+{
+  "name": "@hagicode/ui",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "HagiCode design tokens and base React components (Tailwind v4, Radix)",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/HagiCode-org/hagicode-ui.git" },
+  "publishConfig": { "access": "public" },
+  "sideEffects": ["*.css"],
+  "exports": {
+    "./theme.css": "./theme.css",
+    "./tailwind.css": "./tailwind.css",
+    "./source.css": "./source.css",
+    "./*": { "types": "./dist/*.d.ts", "default": "./dist/*.js" }
+  },
+  "files": ["dist", "theme.css", "tailwind.css", "source.css", "README.md", "NOTICE"],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "prepack": "pnpm run build",
+    "test": "node --test test/*.test.mjs",
+    "sync:theme": "node scripts/sync-theme.mjs",
+    "check:theme": "node scripts/sync-theme.mjs --check"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.4.0"
+  },
+  "peerDependencies": {
+    "lucide-react": ">=0.500.0",
+    "radix-ui": "^1.4.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "shadcn": ">=3.7.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "lucide-react": "^1.31.0",
+    "radix-ui": "^1.6.7",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "typescript": "^6.0.3"
+  }
+}

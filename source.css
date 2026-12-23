@@ -1,0 +1,2 @@
+/* Tells Tailwind v4 to generate the classes used by the components. */
+@source "./dist";
