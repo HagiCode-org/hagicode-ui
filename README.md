@@ -33,6 +33,10 @@ Components ship no i18n. Pass `closeLabel` to `DialogContent`, `DialogFooter` an
 - Components: this package.
 - Token values: `themes/light.css` and `themes/dark.css` of the HagiCode web app. Run `pnpm run sync:theme` after they change; `pnpm run check:theme` fails on drift.
 
+## Release
+
+Raise `version` in `package.json` and push `main`. GitHub Actions (`.github/workflows/npm-publish.yml`) tests, builds and publishes it to npm with trusted publishing. A version that npm already has is not published again.
+
 ## License
 
 Apache-2.0. See `LICENSE` and `NOTICE`.

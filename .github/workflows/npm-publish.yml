@@ -1,0 +1,45 @@
+# Publishes @hagicode/ui to npm through trusted publishing (OIDC): no npm token, no one-time password.
+# The source is the NAS, and sync-main carries main (not tags) to GitHub, so a release is a new
+# `version` in package.json pushed to main. A version npm already has is only tested and built.
+name: Publish npm
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm run build
+      - name: Publish if npm does not have this version
+        run: |
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+            echo "$name@$version is already on npm, nothing to publish" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            npm publish --access public
+            echo "Published $name@$version" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
