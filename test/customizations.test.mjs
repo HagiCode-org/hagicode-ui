@@ -62,3 +62,10 @@ test('accordion: the measured inner box has no fixed height', () => {
   const source = readFileSync(new URL('../src/accordion.tsx', import.meta.url), 'utf8')
   assert.ok(!source.includes('h-(--radix-accordion-content-height)'))
 })
+
+test('button-press-bloom: the stylesheet animates the name the script listens for', () => {
+  const script = readFileSync(new URL('../src/button-press-bloom.ts', import.meta.url), 'utf8')
+  const styles = readFileSync(new URL('../press-bloom.css', import.meta.url), 'utf8')
+  const name = script.match(/PRESS_BLOOM_ANIMATION = '([^']+)'/)[1]
+  assert.ok(styles.includes(`@keyframes ${name}`) && styles.includes(`animation: ${name} `))
+})

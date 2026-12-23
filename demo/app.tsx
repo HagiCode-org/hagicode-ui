@@ -9,6 +9,7 @@ const sources = import.meta.glob<string>('./examples/*.tsx', { eager: true, impo
 
 const EXAMPLES = [
   ['button', 'Button', 'Six variants, text and icon sizes, including a 44px touch size.'],
+  ['button-press-bloom', 'Press bloom', 'A ring that blooms out from any pressed button. Call installButtonPressBloom once.'],
   ['input', 'Input', 'Single-line field with invalid and disabled states.'],
   ['textarea', 'Textarea', 'Multi-line field that grows with its content.'],
   ['card', 'Card', 'Header, action, content and footer slots in two sizes.'],

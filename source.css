@@ -2,4 +2,5 @@
 @import './shell.css';
 @import './view-standby.css';
 @import './toast.css';
+@import './press-bloom.css';
 @source "./dist";

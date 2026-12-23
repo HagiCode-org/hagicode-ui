@@ -1,0 +1,20 @@
+/*
+ * Click bloom: button-press-bloom.ts stamps data-press-bloom on the pressed control, so the ring
+ * blooms out for its full length even on a quick tap. Motion-only; reduced motion shows no ring.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-press-bloom] {
+    animation: press-bloom 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
+
+@keyframes press-bloom {
+  from {
+    outline: 2px solid color-mix(in oklab, var(--primary) 70%, transparent);
+    outline-offset: 0px;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 12px;
+  }
+}
