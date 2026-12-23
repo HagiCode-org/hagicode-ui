@@ -1,6 +1,6 @@
 # @hagicode/ui
 
-HagiCode design tokens and base React components. Pilot release (0.1.0).
+HagiCode design tokens and base React components. Pilot release (0.1.x).
 
 Components: `button`, `input`, `textarea`, `card`, `badge`, `dialog`, `sheet`, `dropdown-menu`, `tooltip`, `tabs` (plus `utils` and `floating-layer`).
 
