@@ -1,3 +1,5 @@
-/* What the components need from the app's Tailwind v4 build: the surface classes and class scanning. */
+/* What the components need from the app's Tailwind v4 build: their stylesheets and class scanning. */
 @import './shell.css';
+@import './view-standby.css';
+@import './toast.css';
 @source "./dist";

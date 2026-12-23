@@ -1,0 +1,187 @@
+/* ==================== View standby ====================
+ * The loading text of a view, on a stage. One authored entrance and one authored exit:
+ * the three tone rails charge left to right in 70ms steps, the label settles in behind them,
+ * and a soft sweep travels the rails for as long as the data is on its way (a busy indicator,
+ * so it may loop). When the load ends the rails retract in reverse order and the label lifts away
+ * in 240ms, handing over to the view's own power-on.
+ * Only transform, opacity and the individual `scale` property move. Tones are positive only.
+ * A load shorter than the grace window never paints it (the animations start after --standby-grace).
+ */
+
+.view-standby {
+  /* Exponential ease-out: confident arrivals that settle without bounce */
+  --standby-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --standby-grace: 140ms;
+  --standby-step: 70ms;
+  --standby-exit: 240ms;
+}
+
+.view-standby__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  /* The stack takes the container so a long label wraps late; only the rails stay narrow. */
+  width: 100%;
+  max-width: 24rem;
+}
+
+/* Panels, tabs and drawer bodies: a narrower stage that does not out-shout the content around it. */
+.view-standby[data-size="compact"] .view-standby__stack {
+  gap: 0.5rem;
+}
+
+.view-standby[data-size="compact"] .view-standby__rails {
+  width: min(7.5rem, 72%);
+}
+
+.view-standby__rails {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: min(11rem, 72%);
+  overflow: hidden;
+}
+
+.view-standby__rails > i {
+  --rail-tone: var(--command-blue, var(--status-info));
+  --rail-i: 0;
+  display: block;
+  height: 2px;
+  background: var(--rail-tone);
+  opacity: 0.85;
+  transform-origin: left center;
+  animation: viewStandbyRailCharge 0.62s var(--standby-ease)
+    calc(var(--standby-grace) + var(--rail-i) * var(--standby-step)) backwards;
+}
+
+.view-standby__rails > i[data-tone="execution"] {
+  --rail-tone: var(--primary);
+  --rail-i: 1;
+}
+
+.view-standby__rails > i[data-tone="archive"] {
+  --rail-tone: var(--signal-gold, var(--status-warning));
+  --rail-i: 2;
+  opacity: 0.6;
+}
+
+/* The wait: one soft highlight passes along the three rails until the data lands. */
+.view-standby__rails::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, white 62%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: viewStandbySweep 1.7s cubic-bezier(0.45, 0, 0.2, 1)
+    calc(var(--standby-grace) + 0.7s) infinite backwards;
+}
+
+.view-standby__label {
+  margin: 0;
+  text-align: center;
+  animation: viewStandbyLabelRise 0.44s var(--standby-ease)
+    calc(var(--standby-grace) + 0.16s) backwards;
+}
+
+/* ---------- Exit: the rails retract (last first), the label lifts away ---------- */
+
+.view-standby[data-phase="leaving"] .view-standby__stack {
+  animation: viewStandbyLeave var(--standby-exit) cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+.view-standby[data-phase="leaving"] .view-standby__rails > i {
+  scale: 0 1;
+  transition: scale 0.2s cubic-bezier(0.5, 0, 0.75, 0) calc((2 - var(--rail-i)) * 24ms);
+}
+
+.view-standby[data-phase="leaving"] .view-standby__rails::after {
+  opacity: 0;
+  transition: opacity 0.1s linear;
+}
+
+@keyframes viewStandbyRailCharge {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes viewStandbySweep {
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes viewStandbyLabelRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes viewStandbyLeave {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------- Reduced motion: the rails stand still and breathe calmly; the exit is a plain fade ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .view-standby {
+    --standby-exit: 120ms;
+  }
+
+  .view-standby__rails > i,
+  .view-standby__label {
+    animation: viewStandbyFade 0.18s ease-out var(--standby-grace) backwards;
+  }
+
+  .view-standby__rails::after {
+    display: none;
+  }
+
+  .view-standby__rails {
+    animation: viewStandbyBreath 1.6s ease-in-out calc(var(--standby-grace) + 0.2s) infinite;
+  }
+
+  .view-standby[data-phase="leaving"] .view-standby__stack {
+    animation: viewStandbyLeaveFade var(--standby-exit) linear forwards;
+  }
+
+  .view-standby[data-phase="leaving"] .view-standby__rails {
+    animation: none;
+  }
+
+  .view-standby[data-phase="leaving"] .view-standby__rails > i {
+    scale: none;
+    transition: none;
+  }
+}
+
+@keyframes viewStandbyFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes viewStandbyBreath {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes viewStandbyLeaveFade {
+  to {
+    opacity: 0;
+  }
+}

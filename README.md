@@ -2,9 +2,13 @@
 
 HagiCode design tokens and base React components. Pilot release (0.1.x).
 
-Components: `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `card`, `checkbox`, `collapsible`, `dialog`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `tooltip` (plus `utils` and `floating-layer`).
+Components: `accordion`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `dialog`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `utils` and `floating-layer`).
 
-`drawer` needs the optional peer `vaul`.
+Optional peers: `vaul` for `drawer`; `morphicons` for `morph-icon`, `accordion`, `collapsible-chevron` and `toaster`; `sonner` for `toaster`.
+
+`source.css` also brings in `view-standby.css` and `toast.css`. `Toaster` takes `theme` and `position` (sonner's six anchors plus `center-left` and `center-right`); raise `--toast-clear-bottom` in `:root` to clear a fixed bar.
+
+Vitest keeps dependencies external, so `vi.mock('morphicons/react')` needs `server.deps.inline: ['@hagicode/ui']`.
 
 ## Use (React + Tailwind v4)
 

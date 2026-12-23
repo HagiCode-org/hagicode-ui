@@ -1,0 +1,323 @@
+/* ============================================================================
+   Toast: tone rail, light sweep, lifetime drain, spark, quick exit
+   Sonner supplies the stack, timers and swipe; this file supplies the product's look and its moments.
+   A toast carries its tone (success, info, warning, error, loading) on a 2px rail, a tinted icon chip and a faint
+   wash, so the kind reads before the words do. It rises into place on a damped spring, charges its rail from the
+   bottom, and a band of its tone sweeps across it once. A hairline along the bottom edge then drains over the toast's
+   real lifetime (--toast-life, set per toast by toaster.tsx) and holds while sonner holds its timer: on hover,
+   while swiping, and while the tab is hidden. A success also throws six sparks off its icon. It leaves in under 200ms
+   because sonner unmounts a removed toast after 200ms, and a longer exit is cut.
+   Motion is finite and event-driven, uses transform and opacity (rail, sweep, drain and spark are paint-only
+   registered properties), and under prefers-reduced-motion drops all of it (sonner itself forces animation: none then,
+   so the drain line is absent too) and collapses the entry to a short fade.
+   ============================================================================ */
+
+@property --toast-rail {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/* 0 -> 1 moves the light band from left of the toast to right of it; 1 is the resting, invisible state. */
+@property --toast-sweep {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/* 1 -> 0 is the fraction of the lifetime left; 0 is the resting state of a toast that is not timed. */
+@property --toast-drain {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* 0 -> 1 throws the sparks outward; 1 is the resting, invisible state. */
+@property --toast-spark {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+:root {
+  /* Distance from the screen edges. An app with a fixed bar raises these in its own `:root`, after this file. */
+  --toast-clear-bottom: 16px;
+  --toast-clear-top: 16px;
+  --toast-clear-inline: 16px;
+  --toast-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --toast-exit-ease: cubic-bezier(0.4, 0, 1, 1);
+}
+
+
+/* The two mid-edge anchors ride on sonner's top-left / top-right anchor (toaster.tsx) and sit at half the viewport
+   height; the stack grows downward from there, so the first toast is centred on the edge. */
+[data-toast-host][data-toast-position="center-left"] [data-sonner-toaster],
+[data-toast-host][data-toast-position="center-right"] [data-sonner-toaster] {
+  top: calc(50% - 2rem);
+}
+
+/* ---- Surface -------------------------------------------------------------- */
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion {
+  --tone: var(--muted-foreground);
+  padding: 10px 12px 10px 14px;
+  gap: 10px;
+  align-items: flex-start;
+  border-color: color-mix(in oklab, var(--border) 80%, var(--tone) 20%);
+  --toast-life: 4000ms;
+  background:
+    linear-gradient(var(--tone), var(--tone)) 0 100% / 2px calc(var(--toast-rail) * 100%) no-repeat,
+    linear-gradient(color-mix(in oklab, var(--tone) 65%, transparent), color-mix(in oklab, var(--tone) 65%, transparent)) 0 100% / calc(var(--toast-drain) * 100%) 2px no-repeat,
+    linear-gradient(
+      100deg,
+      transparent calc(var(--toast-sweep) * 140% - 40%),
+      color-mix(in oklab, var(--tone) 22%, transparent) calc(var(--toast-sweep) * 140% - 20%),
+      transparent calc(var(--toast-sweep) * 140%)
+    ),
+    color-mix(in oklab, var(--popover) 93%, var(--tone) 7%);
+  box-shadow: 0 10px 24px -12px var(--fx-shadow-35), 0 2px 6px var(--fx-shadow-08);
+  transition:
+    transform 460ms var(--toast-ease),
+    opacity 200ms ease-out,
+    height 260ms ease,
+    box-shadow 200ms ease;
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-type="success"] { --tone: var(--status-success); }
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-type="info"] { --tone: var(--status-info); }
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-type="warning"] { --tone: var(--status-warning); }
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-type="error"] { --tone: var(--status-error); }
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-type="loading"] { --tone: var(--primary); }
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring), 0 10px 24px -12px var(--fx-shadow-35);
+}
+
+/* ---- Icon chip ------------------------------------------------------------ */
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion [data-icon] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex-shrink: 0;
+  justify-content: center;
+  border-radius: calc(var(--radius) - 4px);
+  /* A tone mixed toward the foreground keeps amber and green legible as a graphic on a light surface. */
+  color: color-mix(in oklab, var(--tone) 62%, var(--foreground));
+  background: color-mix(in oklab, var(--tone) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 26%, transparent);
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion [data-icon] svg {
+  margin: 0;
+}
+
+/* ---- Text ----------------------------------------------------------------- */
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion [data-content] {
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion [data-title] {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion [data-description] {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+/* ---- Actions -------------------------------------------------------------- */
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion [data-button] {
+  height: 24px;
+  padding: 0 10px;
+  align-self: center;
+  border-radius: calc(var(--radius) - 4px);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion [data-button][data-cancel] {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+/* ---- Entry ---------------------------------------------------------------- */
+
+/* Sonner starts a toast one full height below its slot, which on a toaster lifted over the status bar would slide it
+   across that bar. It starts a short rise and a hand's breadth to the left of its slot instead. */
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="false"] {
+  --y: translate(-16px, 16px) scale(0.97);
+  --toast-rail: 0;
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"] {
+  animation:
+    toast-rail-charge 320ms cubic-bezier(0.22, 1, 0.36, 1) 60ms backwards,
+    toast-sweep 720ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+}
+
+/* The drain starts with the toast's lifetime: a loading toast has none yet, and a toast sonner never closes
+   (duration Infinity) carries data-toast-untimed. A promise that settles starts its drain on the new tone. */
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"]:not([data-type="loading"]):not([data-toast-untimed]) {
+  animation:
+    toast-rail-charge 320ms cubic-bezier(0.22, 1, 0.36, 1) 60ms backwards,
+    toast-sweep 720ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards,
+    toast-drain var(--toast-life) linear 0ms both;
+  animation-play-state: running, running, var(--toast-drain-state, running);
+}
+
+/* Sonner holds its close timer while the toaster is hovered or focused (data-expanded), while a toast is dragged,
+   and while the tab is hidden; the drain holds at the same moments so it never promises time the toast does not have. */
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-expanded="true"],
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-swiping="true"],
+[data-toast-host][data-page-hidden="true"] [data-sonner-toast].toast-motion {
+  --toast-drain-state: paused;
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"] [data-icon] {
+  animation: toast-icon-stamp 380ms var(--toast-ease) 70ms backwards;
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"] [data-content] {
+  animation: toast-text-arrive 280ms cubic-bezier(0.22, 1, 0.36, 1) 50ms backwards;
+}
+
+/* Success draws its ring and then its check; an error gives one short nudge. Warning, info and loading only stamp. */
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"][data-type="success"] [data-icon] circle {
+  --draw-length: 63;
+  stroke-dasharray: 63;
+  animation: toast-draw 300ms cubic-bezier(0.22, 1, 0.36, 1) 90ms backwards;
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"][data-type="success"] [data-icon] path {
+  --draw-length: 12;
+  stroke-dasharray: 12;
+  animation: toast-draw 200ms cubic-bezier(0.22, 1, 0.36, 1) 240ms backwards;
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"][data-type="error"] [data-icon] svg {
+  animation: toast-nudge 300ms ease-out 140ms backwards;
+}
+
+/* Six sparks leave the icon chip of a success. One dot, six box-shadows at 60 degree steps; the radius grows with
+   --toast-spark and the dot fades out as it arrives, so the chip is clean again once it is done. */
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"][data-type="success"] [data-icon]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  pointer-events: none;
+  color: var(--tone);
+  background: currentcolor;
+  opacity: calc(1 - var(--toast-spark));
+  box-shadow:
+    calc(var(--toast-spark) * 15px) 0 0 -0.4px currentcolor,
+    calc(var(--toast-spark) * 7.5px) calc(var(--toast-spark) * 13px) 0 -0.4px currentcolor,
+    calc(var(--toast-spark) * -7.5px) calc(var(--toast-spark) * 13px) 0 -0.4px currentcolor,
+    calc(var(--toast-spark) * -15px) 0 0 -0.4px currentcolor,
+    calc(var(--toast-spark) * -7.5px) calc(var(--toast-spark) * -13px) 0 -0.4px currentcolor,
+    calc(var(--toast-spark) * 7.5px) calc(var(--toast-spark) * -13px) 0 -0.4px currentcolor;
+  animation: toast-spark 560ms cubic-bezier(0.16, 1, 0.3, 1) 300ms backwards;
+}
+
+@keyframes toast-rail-charge {
+  from { --toast-rail: 0; }
+  to { --toast-rail: 1; }
+}
+
+@keyframes toast-sweep {
+  from { --toast-sweep: 0; }
+  to { --toast-sweep: 1; }
+}
+
+@keyframes toast-drain {
+  from { --toast-drain: 1; }
+  to { --toast-drain: 0; }
+}
+
+@keyframes toast-spark {
+  0% { --toast-spark: 0; opacity: 0; }
+  18% { opacity: 0.9; }
+  100% { --toast-spark: 1; opacity: 0; }
+}
+
+@keyframes toast-icon-stamp {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes toast-text-arrive {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toast-draw {
+  from { stroke-dashoffset: var(--draw-length); }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes toast-nudge {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  55% { transform: translateX(2px); }
+  80% { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
+}
+
+/* ---- Exit ----------------------------------------------------------------- */
+
+/* Leaves toward the edge it came from. Sonner removes the node 200ms after it marks the toast removed, so every
+   exit transition finishes inside that window. */
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-removed="true"] {
+  transition:
+    transform 200ms var(--toast-exit-ease),
+    opacity 150ms var(--toast-exit-ease),
+    height 200ms ease;
+}
+
+[data-sonner-toaster] [data-sonner-toast].toast-motion[data-removed="true"][data-front="true"][data-swipe-out="false"] {
+  --y: translate(-20px, 0) scale(0.97);
+  opacity: 0;
+}
+
+/* ---- Reduced motion ------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast].toast-motion,
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-removed="true"] {
+    transition: opacity 120ms linear, height 0s, box-shadow 0s;
+  }
+
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="false"] {
+    --y: translateY(0);
+    --toast-rail: 1;
+  }
+
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-removed="true"][data-front="true"][data-swipe-out="false"] {
+    --y: translateY(0);
+  }
+
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"],
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"] [data-icon],
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"][data-type="success"] [data-icon]::after,
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"] [data-content],
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"] [data-icon] circle,
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"] [data-icon] path,
+  [data-sonner-toaster] [data-sonner-toast].toast-motion[data-mounted="true"] [data-icon] svg {
+    animation: none;
+  }
+}

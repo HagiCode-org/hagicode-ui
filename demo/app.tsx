@@ -42,6 +42,10 @@ const EXAMPLES = [
   ['standard-action-button', 'Action button', 'Toned button with icon and loading states.'],
   ['back-to-top-button', 'Back to top', 'Appears after scrolling a container. Pass label to translate it.'],
   ['image-lightbox', 'Image lightbox', 'Full screen viewer with zoom and paging. Pass labels to translate it.'],
+  ['accordion', 'Accordion', 'Sections that open one at a time, with a morphing chevron.'],
+  ['morph-icon', 'Morph icon', 'A glyph that morphs once when its state changes. Needs the optional morphicons peer.'],
+  ['view-standby', 'View standby', 'Loading stage with its own entrance and exit.'],
+  ['toaster', 'Toaster', 'Toasts with a tone rail and lifetime line. Needs the optional sonner peer.'],
 ] as const
 
 const BRANDS = ['green', 'blue', 'violet'] as const

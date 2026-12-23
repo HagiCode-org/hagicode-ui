@@ -39,6 +39,16 @@ const CUSTOMIZATIONS = [
   ['drawer', 'floating-layer close guard', 'FLOATING_LAYER_SELECTOR'],
   ['spinner', 'loading label prop', 'aria-label={label}'],
   ['empty', 'panel variant', 'panel:'],
+  ['accordion', 'morphing disclosure chevron', 'CHEVRON_GLYPHS'],
+  ['accordion', 'item open state from the root', 'AccordionOpenValuesContext'],
+  ['collapsible-chevron', 'morphing chevron helper', 'function CollapsibleChevron'],
+  ['toaster', 'configurable toast position', 'SONNER_ANCHOR[toastPosition]'],
+  ['toaster', 'toast hydration class', 'toast-hydration'],
+  ['toaster', 'toast motion contract', 'toast-motion'],
+  ['toaster', 'toast offsets', 'var(--toast-clear-bottom)'],
+  ['toaster', 'toast action and text colours', "actionButton: 'bg-primary text-primary-foreground"],
+  ['toaster', 'morphing toast status icons', 'ToastStatusIcon'],
+  ['toaster', 'toast lifetime drain', 'useToastLifetimeSync'],
 ]
 
 for (const [component, customization, marker] of CUSTOMIZATIONS) {
@@ -47,3 +57,8 @@ for (const [component, customization, marker] of CUSTOMIZATIONS) {
     assert.ok(source.includes(marker), `${component}.tsx lost "${customization}" (expected ${marker})`)
   })
 }
+
+test('accordion: the measured inner box has no fixed height', () => {
+  const source = readFileSync(new URL('../src/accordion.tsx', import.meta.url), 'utf8')
+  assert.ok(!source.includes('h-(--radix-accordion-content-height)'))
+})
