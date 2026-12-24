@@ -1,0 +1,155 @@
+// What the gallery knows about each file in `examples/`: its category, its names in both languages and the extra words
+// that find it. `test/demo-catalog.test.mjs` fails when an example has no entry here.
+
+export type Lang = 'en' | 'zh'
+export type Text = Record<Lang, string>
+
+export const CATEGORIES = [
+  { id: 'actions', name: { en: 'Actions', zh: '操作' } },
+  { id: 'forms', name: { en: 'Forms', zh: '表单' } },
+  { id: 'overlays', name: { en: 'Overlays & menus', zh: '弹层与菜单' } },
+  { id: 'navigation', name: { en: 'Navigation', zh: '导航' } },
+  { id: 'layout', name: { en: 'Layout', zh: '布局' } },
+  { id: 'data', name: { en: 'Data display', zh: '数据展示' } },
+  { id: 'feedback', name: { en: 'Feedback & status', zh: '反馈与状态' } },
+  { id: 'agent', name: { en: 'Markdown & agent', zh: 'Markdown 与 Agent' } },
+] as const
+
+export type CategoryId = (typeof CATEGORIES)[number]['id']
+
+export interface Entry {
+  /** The file name in `examples/`, without the extension. */
+  id: string
+  category: CategoryId
+  name: Text
+  summary: Text
+  /** Aliases in both languages, space separated. Matched by search, never shown. */
+  keywords: string
+}
+
+const entry = (category: CategoryId, id: string, en: string, zh: string, summaryEn: string, summaryZh: string, keywords: string): Entry => ({
+  id,
+  category,
+  name: { en, zh },
+  summary: { en: summaryEn, zh: summaryZh },
+  keywords,
+})
+
+export const ENTRIES: readonly Entry[] = [
+  entry('actions', 'button', 'Button', '按钮', 'Six variants, text and icon sizes, including a 44px touch size.', '六种样式，文字和图标尺寸，含 44px 触控尺寸。', 'btn cta 点击 提交'),
+  entry('actions', 'button-press-bloom', 'Press bloom', '点击光晕', 'A ring that blooms out from any pressed button. Call installButtonPressBloom once.', '按下任意按钮时向外扩散的光圈。调用一次 installButtonPressBloom 即可。', 'ripple animation effect 波纹 动效 反馈'),
+  entry('actions', 'button-group', 'Button group', '按钮组', 'Buttons joined into one control.', '把多个按钮连成一个控件。', 'segmented split 分段 组合按钮'),
+  entry('actions', 'toggle-group', 'Toggle', '切换按钮', 'A pressed button, alone or in a group.', '可保持按下状态的按钮，可单个或成组使用。', 'toggle group segmented 分段控制 开关按钮'),
+  entry('actions', 'standard-action-button', 'Action button', '操作按钮', 'Toned button with icon and loading states.', '带色调、图标和加载状态的按钮。', 'loading submit tone 加载中'),
+  entry('actions', 'responsive-overflow-actions', 'Overflow actions', '溢出操作栏', 'Actions that fold into a menu when the row is narrow.', '行宽不够时，操作自动收进菜单。', 'toolbar responsive more 工具栏 更多 折叠 响应式'),
+  entry('actions', 'back-to-top-button', 'Back to top', '回到顶部', 'Appears after scrolling a container. Pass label to translate it.', '容器滚动后出现。传入 label 可翻译文字。', 'scroll 滚动 返回顶部'),
+
+  entry('forms', 'input', 'Input', '输入框', 'Single-line field with invalid and disabled states.', '单行输入，含校验错误和禁用状态。', 'text field textbox 文本框'),
+  entry('forms', 'textarea', 'Textarea', '多行输入框', 'Multi-line field that grows with its content.', '随内容自动长高的多行输入。', 'multiline 文本域'),
+  entry('forms', 'search-input', 'Search input', '搜索框', 'Search field with a leading icon and an optional trailing control.', '带前置图标和可选尾部控件的搜索框。', 'find filter 查找 过滤'),
+  entry('forms', 'input-otp', 'One-time code', '验证码输入', 'A code in separate slots. Needs the optional input-otp peer.', '分格输入验证码。需要可选依赖 input-otp。', 'otp pin verification 短信 验证码'),
+  entry('forms', 'checkbox', 'Checkbox', '复选框', 'Checked, indeterminate and disabled states.', '选中、半选和禁用状态。', 'check multi 多选 勾选'),
+  entry('forms', 'switch', 'Switch', '开关', 'On or off, in two sizes.', '开或关，两种尺寸。', 'toggle 切换'),
+  entry('forms', 'text-switch', 'Text switch', '文字开关', 'A switch that names its state in the thumb.', '在滑块上写出当前状态的开关。', 'toggle 开关 切换'),
+  entry('forms', 'radio-group', 'Radio group', '单选组', 'One choice among several.', '多个选项里选一个。', 'radio single choice 单选框'),
+  entry('forms', 'slider', 'Slider', '滑块', 'One or more thumbs on a track.', '轨道上的一个或多个滑块。', 'range 范围 音量'),
+  entry('forms', 'select', 'Select', '选择器', 'Listbox with groups and labels.', '带分组和标题的下拉列表。', 'dropdown listbox picker 下拉框 下拉选择'),
+  entry('forms', 'native-select', 'Native select', '原生选择框', 'The browser select, styled.', '套用样式的浏览器原生 select。', 'dropdown 下拉框'),
+  entry('forms', 'combobox', 'Combobox', '组合框', 'A filtered list behind an input. Needs the optional @base-ui/react peer.', '输入时过滤列表。需要可选依赖 @base-ui/react。', 'autocomplete typeahead 自动补全 联想 下拉 搜索选择'),
+  entry('forms', 'label', 'Label', '标签文字', 'Field name bound to its control.', '与控件绑定的字段名称。', 'form 字段名'),
+  entry('forms', 'field', 'Field', '表单字段', 'Label, control and description in one layout.', '名称、控件和说明的统一排版。', 'form description 说明'),
+  entry('forms', 'form', 'Form', '表单', 'react-hook-form fields with labels and errors. Needs the optional react-hook-form peer.', '基于 react-hook-form 的字段、名称和错误提示。需要可选依赖 react-hook-form。', 'validation 校验 提交'),
+
+  entry('overlays', 'dialog', 'Dialog', '对话框', 'Modal with header and footer. Pass closeLabel to translate it.', '带页眉页脚的模态框。传入 closeLabel 可翻译文字。', 'modal popup 弹窗 弹框 模态框'),
+  entry('overlays', 'alert-dialog', 'Alert dialog', '警告对话框', 'Confirmation that needs an answer.', '必须作出选择的确认框。', 'modal popup confirm 弹窗 确认 弹框'),
+  entry('overlays', 'confirm-dialog', 'Confirm dialog', '确认对话框', 'A yes or no question with an optional don\'t-remind-again.', '是或否的提问，可附带“不再提醒”。', 'modal popup 弹窗 确认框'),
+  entry('overlays', 'sheet', 'Sheet', '侧边面板', 'Side panel that opens from any edge.', '从任意一侧滑出的面板。', 'drawer panel modal 抽屉 弹窗 滑出'),
+  entry('overlays', 'drawer', 'Drawer', '抽屉', 'Draggable panel from any edge. Needs the optional vaul peer.', '可拖动的边缘面板。需要可选依赖 vaul。', 'sheet bottom panel 底部弹出 滑出'),
+  entry('overlays', 'popover', 'Popover', '气泡卡片', 'Floating panel anchored to a trigger.', '锚定在触发元素上的浮层。', 'floating 浮层 弹出框'),
+  entry('overlays', 'hover-card', 'Hover card', '悬停卡片', 'A preview that opens on hover.', '悬停时打开的预览。', 'preview floating 浮层 预览'),
+  entry('overlays', 'tooltip', 'Tooltip', '工具提示', 'Short hint on hover or focus.', '悬停或聚焦时的简短提示。', 'hint 提示 气泡'),
+  entry('overlays', 'inline-help-tooltip', 'Inline help', '行内帮助', 'A help icon that explains the label next to it.', '用帮助图标解释旁边的名称。', 'help question hint 问号 提示'),
+  entry('overlays', 'disabled-tooltip-wrapper', 'Disabled reason', '禁用原因提示', 'Keeps the reason a control is disabled reachable by keyboard.', '让键盘用户也能读到控件被禁用的原因。', 'tooltip accessibility 无障碍 提示'),
+  entry('overlays', 'dropdown-menu', 'Dropdown menu', '下拉菜单', 'Items, checkbox and radio items, submenus and shortcuts.', '菜单项、勾选和单选项、子菜单与快捷键。', 'actions 操作菜单'),
+  entry('overlays', 'context-menu', 'Context menu', '右键菜单', 'Actions on right click.', '右键时出现的操作。', 'right click 上下文菜单'),
+  entry('overlays', 'image-lightbox', 'Image lightbox', '图片灯箱', 'Full screen viewer with zoom and paging. Pass labels to translate it.', '全屏看图，支持缩放和翻页。传入 labels 可翻译文字。', 'preview zoom gallery 预览 放大 看图'),
+
+  entry('navigation', 'tabs', 'Tabs', '标签页', 'Default and line lists, horizontal or vertical.', '默认和线条两种样式，横向或纵向。', 'tab 选项卡'),
+  entry('navigation', 'tab-panel-fixed', 'Tab panel', '固定标签面板', 'A fixed tab strip over content that fills the rest. Needs the optional framer-motion peer.', '固定的标签栏，内容占满剩余空间。需要可选依赖 framer-motion。', 'tabs 选项卡'),
+  entry('navigation', 'breadcrumb', 'Breadcrumb', '面包屑', 'Where the page sits.', '表示当前页面所在位置。', 'path 路径'),
+  entry('navigation', 'pagination', 'Pagination', '分页', 'Previous, next and page links.', '上一页、下一页和页码。', 'pager 翻页 页码'),
+  entry('navigation', 'menubar', 'Menubar', '菜单栏', 'A row of menus.', '一排菜单。', 'menu 菜单'),
+  entry('navigation', 'navigation-menu', 'Navigation menu', '导航菜单', 'Site links with a panel.', '带展开面板的站点链接。', 'navbar 导航栏 菜单'),
+  entry('navigation', 'sidebar', 'Sidebar', '侧边栏', 'A collapsible side panel. Ctrl or Cmd + B toggles it.', '可收起的侧栏，Ctrl 或 Cmd + B 切换。', 'aside nav 导航 菜单'),
+  entry('navigation', 'choice-rail', 'Choice rail', '选项条', 'As many chips as fit, the whole list in a dropdown.', '放得下的选项直接排开，完整列表在下拉里。', 'chips filter segmented 筛选 标签'),
+
+  entry('layout', 'card', 'Card', '卡片', 'Header, action, content and footer slots in two sizes.', '页眉、操作、内容和页脚插槽，两种尺寸。', 'container 容器'),
+  entry('layout', 'hagi-panel', 'Panel', '面板', 'A titled section with actions.', '带标题和操作的区块。', 'section 区块 容器'),
+  entry('layout', 'settings-card', 'Settings card', '设置卡片', 'Settings rows with a label, a hint and a control.', '一行行带名称、提示和控件的设置项。', 'preferences row 设置项 偏好'),
+  entry('layout', 'accordion', 'Accordion', '手风琴', 'Sections that open one at a time, with a morphing chevron.', '一次展开一节，箭头随状态变形。', 'collapse faq 折叠面板'),
+  entry('layout', 'collapsible', 'Collapsible', '可折叠区域', 'Content that opens and closes.', '可展开和收起的内容。', 'collapse expand 折叠 展开'),
+  entry('layout', 'scroll-area', 'Scroll area', '滚动区域', 'Scrolling region with a styled bar.', '滚动条带样式的滚动区域。', 'scrollbar 滚动条'),
+  entry('layout', 'separator', 'Separator', '分隔线', 'Horizontal or vertical rule.', '水平或垂直分隔线。', 'divider hr 分割线'),
+  entry('layout', 'resizable', 'Resizable', '可拖拽分栏', 'Panels with a drag handle. Needs the optional react-resizable-panels peer.', '带拖动手柄的分栏。需要可选依赖 react-resizable-panels。', 'split pane 分屏 调整大小'),
+
+  entry('data', 'table', 'Table', '表格', 'Rows and columns that scroll sideways when narrow.', '行列数据，窄屏时横向滚动。', 'grid list 列表'),
+  entry('data', 'badge', 'Badge', '徽标', 'Status labels, including validation colors.', '状态标签，含校验配色。', 'tag chip label 标签 状态'),
+  entry('data', 'avatar', 'Avatar', '头像', 'Image or fallback, with a badge and a group count.', '图片或占位内容，可带角标和人数。', 'user 用户'),
+  entry('data', 'letter-avatar', 'Letter avatar', '字母头像', 'Initials derived from a name.', '由名称生成首字母头像。', 'initials user 首字母'),
+  entry('data', 'item', 'Item', '列表项', 'A row with content and actions.', '一行内容加操作。', 'row list 行'),
+  entry('data', 'kbd', 'Kbd', '按键', 'Keyboard keys.', '键盘按键样式。', 'keyboard shortcut 快捷键 键盘'),
+  entry('data', 'rolling-number', 'Rolling number', '滚动数字', 'A number that rolls to its new value without moving its neighbours. Needs the optional framer-motion peer.', '数字滚动到新值，不挤动旁边内容。需要可选依赖 framer-motion。', 'counter animation 计数器 动效'),
+  entry('data', 'morph-icon', 'Morph icon', '变形图标', 'A glyph that morphs once when its state changes. Needs the optional morphicons peer.', '状态变化时变形一次的图标。需要可选依赖 morphicons。', 'icon animation 图标 动效'),
+
+  entry('feedback', 'alert', 'Alert', '提示条', 'Inline message, default or destructive.', '页面内提示，默认或危险样式。', 'banner warning error 警告 横幅'),
+  entry('feedback', 'toaster', 'Toaster', '轻提示', 'Toasts with a tone rail and lifetime line. Needs the optional sonner peer.', '带色条和倒计时线的弹出提示。需要可选依赖 sonner。', 'toast notification snackbar message 通知 消息'),
+  entry('feedback', 'progress', 'Progress', '进度条', 'Determinate progress bar.', '确定进度的进度条。', 'loading bar 加载'),
+  entry('feedback', 'spinner', 'Spinner', '加载指示器', 'Loading indicator. Pass label to translate it.', '加载中指示。传入 label 可翻译文字。', 'loading 加载中 转圈'),
+  entry('feedback', 'skeleton', 'Skeleton', '骨架屏', 'Placeholder while content loads.', '内容加载前的占位。', 'loading placeholder 加载 占位'),
+  entry('feedback', 'empty', 'Empty', '空状态', 'Empty state with title, text and action.', '带标题、文字和操作的空状态。', 'no data 暂无数据'),
+  entry('feedback', 'view-standby', 'View standby', '视图等待', 'Loading stage with its own entrance and exit.', '自带进场和退场的加载画面。', 'loading 加载页 过渡'),
+
+  entry('agent', 'markdown', 'Markdown', 'Markdown 渲染', 'GFM, CJK emphasis, alerts and highlighted code. Import markdown.css once.', 'GFM、中日韩强调、提示块和代码高亮。引入一次 markdown.css。', 'md code highlight 代码高亮 富文本'),
+  entry('agent', 'mermaid-diagram', 'Mermaid diagram', 'Mermaid 图表', 'A themed diagram with an enlarged viewer. Needs the optional hagilight-mermaid peer and mermaid.css.', '跟随主题的图表，可放大查看。需要可选依赖 hagilight-mermaid 和 mermaid.css。', 'chart flowchart 流程图'),
+  entry('agent', 'agent-avatar', 'Agent avatar', 'Agent 头像', 'The icon of an agent, with a queued or completed mark.', 'Agent 图标，带排队或完成标记。', 'ai bot 头像'),
+  entry('agent', 'thinking-block', 'Thinking block', '思考块', 'A collapsed line of reasoning that opens to Markdown.', '收成一行的推理过程，展开后按 Markdown 显示。', 'reasoning ai 推理'),
+  entry('agent', 'tool-calls', 'Tool calls', '工具调用', 'One line per call, with its result and a detail dialog.', '每次调用一行，带结果和详情弹窗。', 'ai ledger log 记录'),
+  entry('agent', 'agent-work-list', 'Agent work', 'Agent 任务列表', 'The subagents and monitors a run is waiting on.', '一次运行正在等待的子 Agent 和监控。', 'subagent monitor task 子代理 监控'),
+  entry('agent', 'trace', 'Trace', '执行轨迹', 'Lines of what an agent did, some collapsible.', 'Agent 做过的事逐行列出，部分可折叠。', 'log timeline steps 日志 时间线'),
+]
+
+const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name
+
+/** How well one word of a query matches an entry; 0 means it does not. */
+function score(item: Entry, word: string): number {
+  const names = [item.id, item.id.replaceAll('-', ''), item.name.en, item.name.zh].map((name) => name.toLowerCase())
+  if (names.includes(word)) return 5
+  if (names.some((name) => name.startsWith(word))) return 4
+  if (names.some((name) => name.includes(word))) return 3
+  const category = categoryName(item.category)
+  if (`${item.keywords} ${category.en} ${category.zh}`.toLowerCase().includes(word)) return 2
+  return `${item.summary.en} ${item.summary.zh}`.toLowerCase().includes(word) ? 1 : 0
+}
+
+/**
+ * The entries that match every word of `query`, grouped in category order and best match first inside a group. Both
+ * languages are searched, whichever one the page shows. An empty query matches everything, in catalog order.
+ */
+export function searchEntries(query: string): Entry[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const order = (item: Entry) => CATEGORIES.findIndex((category) => category.id === item.category)
+  return ENTRIES.map((item) => {
+    const scores = words.map((word) => score(item, word))
+    return { item, total: scores.includes(0) ? -1 : scores.reduce((sum, value) => sum + value, 0) }
+  })
+    .filter(({ total }) => total >= 0)
+    .sort((a, b) => order(a.item) - order(b.item) || b.total - a.total)
+    .map(({ item }) => item)
+}
+
+/** The single best match, which Enter in the search field opens. */
+export function bestMatch(query: string, entries: readonly Entry[]): Entry | undefined {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const total = (item: Entry) => words.reduce((sum, word) => sum + score(item, word), 0)
+  return entries.reduce<Entry | undefined>((best, item) => (!best || total(item) > total(best) ? item : best), undefined)
+}

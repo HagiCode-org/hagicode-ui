@@ -8,12 +8,27 @@
   * {
     @apply border-border;
   }
-  html {
-    scroll-behavior: smooth;
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+  input {
+    caret-color: var(--primary-text);
   }
   body {
     @apply bg-background text-foreground antialiased;
   }
+}
+
+/* Examples lay themselves out for a column; in a card their triggers sit in the middle. */
+.thumbnail .self-start {
+  align-self: center;
+}
+.thumbnail > div > .w-fit {
+  margin-inline: auto;
+}
+.thumbnail .flex-wrap,
+.thumbnail > div > .flex.items-center {
+  justify-content: center;
 }
 
 /* Brand presets: the override the README describes, in both `:root` and `.dark`. */
