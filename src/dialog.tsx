@@ -40,15 +40,18 @@ function DialogContent({
   showCloseButton = true,
   closeLabel = 'Close',
   id,
+  overlayClassName,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
   closeLabel?: string
   id?: string
+  // Classes merged onto the overlay behind the dialog, after its own classes.
+  overlayClassName?: string
 }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         id={id}
         data-slot="dialog-content"

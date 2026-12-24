@@ -78,6 +78,7 @@ function SheetContent({
   side = 'right',
   showCloseButton = true,
   closeLabel = 'Close',
+  overlayClassName,
   onInteractOutside,
   onPointerDownOutside,
   ...props
@@ -85,6 +86,8 @@ function SheetContent({
   side?: 'top' | 'right' | 'bottom' | 'left'
   showCloseButton?: boolean
   closeLabel?: string
+  // Classes merged onto the overlay behind the sheet, after its own classes.
+  overlayClassName?: string
 }) {
   const [headerCount, setHeaderCount] = React.useState(0)
   const registerHeader = React.useCallback(() => setHeaderCount((count) => count + 1), [])
@@ -108,7 +111,7 @@ function SheetContent({
 
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay className={overlayClassName} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
