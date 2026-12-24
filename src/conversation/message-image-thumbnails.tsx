@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { ImageOff, Loader2 } from 'lucide-react'
+import { useImageLightboxLabels } from '../image-lightbox-labels.js'
 import { ImageLightbox, type LightboxImage } from '../image-lightbox.js'
-import { useUiText } from '../ui-text.js'
+import { useUiLocale, useUiText } from '../ui-text.js'
 import { LocalPathLink, useLocalPathAdapter } from './local-path-link.js'
 import { localImageFootnoteTargetId, type LocalImageEntry } from './message-image-references.js'
 
@@ -216,6 +217,8 @@ export interface MessageImageThumbnailsProps {
  */
 export const MessageImageThumbnails = memo(function MessageImageThumbnails({ entries, idPrefix, sessionId, sessionTitle }: MessageImageThumbnailsProps) {
   const t = useUiText()
+  const lightboxLabels = useImageLightboxLabels()
+  const locale = useUiLocale()
   const [blobs, setBlobs] = useState<ReadonlyMap<string, Blob>>(() => new Map())
   const [viewer, setViewer] = useState<ViewerState | null>(null)
   const viewerObjectUrls = viewer?.objectUrls ?? null
@@ -302,7 +305,7 @@ export const MessageImageThumbnails = memo(function MessageImageThumbnails({ ent
           />
         ))}
       </ul>
-      <ImageLightbox images={viewer?.images ?? []} index={viewer?.activeIndex ?? null} onIndexChange={handleIndexChange} />
+      <ImageLightbox labels={lightboxLabels} locale={locale} images={viewer?.images ?? []} index={viewer?.activeIndex ?? null} onIndexChange={handleIndexChange} />
     </section>
   )
 })
