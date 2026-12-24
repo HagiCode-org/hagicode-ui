@@ -41,6 +41,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('actions', 'button-group', 'Button group', '按钮组', 'Buttons joined into one control.', '把多个按钮连成一个控件。', 'segmented split 分段 组合按钮'),
   entry('actions', 'toggle-group', 'Toggle', '切换按钮', 'A pressed button, alone or in a group.', '可保持按下状态的按钮，可单个或成组使用。', 'toggle group segmented 分段控制 开关按钮'),
   entry('actions', 'standard-action-button', 'Action button', '操作按钮', 'Toned button with icon and loading states.', '带色调、图标和加载状态的按钮。', 'loading submit tone 加载中'),
+  entry('actions', 'action-emphasis', 'Action emphasis', '操作强调', 'A glowing edge and a sheen for a call to action. Class names only, around any button.', '主要操作的发光边缘和光带。只提供类名，套在任意按钮外。', 'glow highlight sheen 强调 光效 发光'),
   entry('actions', 'responsive-overflow-actions', 'Overflow actions', '溢出操作栏', 'Actions that fold into a menu when the row is narrow.', '行宽不够时，操作自动收进菜单。', 'toolbar responsive more 工具栏 更多 折叠 响应式'),
   entry('actions', 'back-to-top-button', 'Back to top', '回到顶部', 'Appears after scrolling a container. Pass label to translate it.', '容器滚动后出现。传入 label 可翻译文字。', 'scroll 滚动 返回顶部'),
 
@@ -59,6 +60,10 @@ export const ENTRIES: readonly Entry[] = [
   entry('forms', 'label', 'Label', '标签文字', 'Field name bound to its control.', '与控件绑定的字段名称。', 'form 字段名'),
   entry('forms', 'field', 'Field', '表单字段', 'Label, control and description in one layout.', '名称、控件和说明的统一排版。', 'form description 说明'),
   entry('forms', 'form', 'Form', '表单', 'react-hook-form fields with labels and errors. Needs the optional react-hook-form peer.', '基于 react-hook-form 的字段、名称和错误提示。需要可选依赖 react-hook-form。', 'validation 校验 提交'),
+  entry('forms', 'field-row', 'Field row', '字段行', 'A label over any control, with a hint or an error linked to it.', '控件上方是名称，下方是提示或错误，并与控件关联。', 'label hint error wrapper 标签 提示 错误'),
+  entry('forms', 'text-field', 'Text field', '文本字段', 'A labelled text input with a hint or an error.', '带名称的文本输入，附提示或错误。', 'input text textbox 输入框 文本框'),
+  entry('forms', 'select-field', 'Select field', '选择字段', 'A labelled native select with a hint or an error.', '带名称的原生下拉选择，附提示或错误。', 'dropdown select native 下拉 选择'),
+  entry('forms', 'fieldset-card', 'Fieldset card', '字段组卡片', 'A bordered group of fields under a legend.', '一组带边框的字段，顶部是图例。', 'fieldset legend group section 字段组 分组 图例'),
 
   entry('overlays', 'dialog', 'Dialog', '对话框', 'Modal with header and footer. Pass closeLabel to translate it.', '带页眉页脚的模态框。传入 closeLabel 可翻译文字。', 'modal popup 弹窗 弹框 模态框'),
   entry('overlays', 'alert-dialog', 'Alert dialog', '警告对话框', 'Confirmation that needs an answer.', '必须作出选择的确认框。', 'modal popup confirm 弹窗 确认 弹框'),
@@ -86,6 +91,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('layout', 'card', 'Card', '卡片', 'Header, action, content and footer slots in two sizes.', '页眉、操作、内容和页脚插槽，两种尺寸。', 'container 容器'),
   entry('layout', 'hagi-panel', 'Panel', '面板', 'A titled section with actions.', '带标题和操作的区块。', 'section 区块 容器'),
   entry('layout', 'settings-card', 'Settings card', '设置卡片', 'Settings rows with a label, a hint and a control.', '一行行带名称、提示和控件的设置项。', 'preferences row 设置项 偏好'),
+  entry('layout', 'settings-page-header', 'Settings page header', '设置页页眉', 'The description of a settings tab, with its Save and Cancel actions.', '设置标签页的说明文字，可带保存和取消等操作。', 'intro description actions 说明 页眉 操作'),
   entry('layout', 'accordion', 'Accordion', '手风琴', 'Sections that open one at a time, with a morphing chevron.', '一次展开一节，箭头随状态变形。', 'collapse faq 折叠面板'),
   entry('layout', 'collapsible', 'Collapsible', '可折叠区域', 'Content that opens and closes.', '可展开和收起的内容。', 'collapse expand 折叠 展开'),
   entry('layout', 'scroll-area', 'Scroll area', '滚动区域', 'Scrolling region with a styled bar.', '滚动条带样式的滚动区域。', 'scrollbar 滚动条'),
@@ -96,6 +102,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('data', 'badge', 'Badge', '徽标', 'Status labels, including validation colors.', '状态标签，含校验配色。', 'tag chip label 标签 状态'),
   entry('data', 'avatar', 'Avatar', '头像', 'Image or fallback, with a badge and a group count.', '图片或占位内容，可带角标和人数。', 'user 用户'),
   entry('data', 'letter-avatar', 'Letter avatar', '字母头像', 'Initials derived from a name.', '由名称生成首字母头像。', 'initials user 首字母'),
+  entry('data', 'skill-icon', 'Skill icon', '技能图标', 'A skill\'s picture beside its name, or its initials when it has none or the picture fails.', '技能旁显示它的图片。没有图片，或图片加载失败时，显示首字母。', 'skill picture avatar icon 技能 图片 头像'),
   entry('data', 'item', 'Item', '列表项', 'A row with content and actions.', '一行内容加操作。', 'row list 行'),
   entry('data', 'kbd', 'Kbd', '按键', 'Keyboard keys.', '键盘按键样式。', 'keyboard shortcut 快捷键 键盘'),
   entry('data', 'rolling-number', 'Rolling number', '滚动数字', 'A number that rolls to its new value without moving its neighbours. Needs the optional framer-motion peer.', '数字滚动到新值，不挤动旁边内容。需要可选依赖 framer-motion。', 'counter animation 计数器 动效'),
@@ -107,6 +114,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('feedback', 'spinner', 'Spinner', '加载指示器', 'Loading indicator. Pass label to translate it.', '加载中指示。传入 label 可翻译文字。', 'loading 加载中 转圈'),
   entry('feedback', 'skeleton', 'Skeleton', '骨架屏', 'Placeholder while content loads.', '内容加载前的占位。', 'loading placeholder 加载 占位'),
   entry('feedback', 'empty', 'Empty', '空状态', 'Empty state with title, text and action.', '带标题、文字和操作的空状态。', 'no data 暂无数据'),
+  entry('feedback', 'action-empty-state', 'Empty with actions', '带操作的空状态', 'Icon, title, text and up to two actions in a dashed panel.', '虚线面板里放着图标与标题，下面是说明文字，最多可有两个操作。', 'no data empty gallery library 暂无数据 空列表 操作'),
   entry('feedback', 'view-standby', 'View standby', '视图等待', 'Loading stage with its own entrance and exit.', '自带进场和退场的加载画面。', 'loading 加载页 过渡'),
 
   entry('agent', 'markdown', 'Markdown', 'Markdown 渲染', 'GFM, CJK emphasis, alerts and highlighted code. Import markdown.css once.', 'GFM、中日韩强调、提示块和代码高亮。引入一次 markdown.css。', 'md code highlight 代码高亮 富文本'),
