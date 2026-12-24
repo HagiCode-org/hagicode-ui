@@ -60,6 +60,15 @@
   --fx-gloss-12: rgba(255, 255, 255, 0.12);
   --fx-black: black;
   --fx-night: rgba(2,6,23,1);
+  --fx-tool-edit: #2196F3;
+  --fx-tool-fetch: #3F51B5;
+  --fx-tool-glob: #607D8B;
+  --fx-tool-read: #4CAF50;
+  --fx-tool-search: #795548;
+  --fx-tool-shell: #9C27B0;
+  --fx-tool-subagent: #009688;
+  --fx-tool-todo: #00BCD4;
+  --fx-tool-write: #FF9800;
 }
 
 .dark {

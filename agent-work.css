@@ -1,0 +1,736 @@
+/* Styles of `@hagicode/ui/conversation/agent-work-list`. */
+
+/* The row layout the work rows build on. `:where` keeps an app's own row rules able to override it. */
+:where(.agent-work-list) .todo-task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  min-height: 36px;
+  transition: background-color 0.15s ease;
+}
+
+:where(.agent-work-list) .todo-task-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+:where(.agent-work-list) .todo-task-icon {
+  display: block;
+}
+
+/* ==================== AgentWorkList Component Styles ==================== */
+/* Rows build on the TodoTaskItem row (.todo-task-item, .todo-task-icon-wrapper, .todo-task-icon). */
+
+/* Container */
+.agent-work-list {
+  /* Exponential ease-out: confident arrivals that settle without bounce */
+  --agent-work-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  border-top: 1px solid color-mix(in oklab, var(--border) 62%, transparent);
+  background-color: color-mix(in oklab, var(--muted) 45%, var(--background));
+}
+
+/* ==================== Header ==================== */
+
+.agent-work-header {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.agent-work-header:hover {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+}
+
+.agent-work-header:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.agent-work-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+.agent-work-header-title {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The panel's overall state: a glyph in the row-icon vocabulary, then the headline */
+.agent-work-status-line {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.agent-work-glyph-wrapper {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.agent-work-headline {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Host is waiting" marker: text plus an hourglass, shared by the header and the rows */
+.agent-work-waiting {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--validation-warning-border);
+  border-radius: 999px;
+  background-color: var(--validation-warning-bg);
+  color: var(--validation-warning-text);
+  font-size: var(--text-micro, 0.6875rem);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* ==================== Rows ==================== */
+
+/* One scroll region for both parts: running leads at the top, the history closes the list */
+.agent-work-body {
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid color-mix(in oklab, var(--border) 40%, transparent);
+}
+
+.agent-work-content {
+  padding: 4px 0;
+}
+
+/* Nothing runs: one quiet line holds the part's place, aligned with the row text */
+.agent-work-empty {
+  margin: 0;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4) calc(var(--spacing) * 2.5) calc(var(--spacing) * 12);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* ==================== History ==================== */
+/* A divider and a tonal bar, not a second panel: the history is the tail of the same list */
+
+.agent-work-history {
+  border-top: 1px solid color-mix(in oklab, var(--border) 40%, transparent);
+}
+
+.agent-work-history-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 4);
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.agent-work-history-header:hover {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+}
+
+.agent-work-history-header:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.agent-work-history-title {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* How the finished work went, worst first; wraps instead of clipping in long locales */
+.agent-work-tally-line {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+.agent-work-tally {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 0 2px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Only a tally whose count grew while on screen re-enters; opening the panel stays quiet */
+.agent-work-tally[data-motion] {
+  animation: agentWorkChipIn 360ms var(--agent-work-ease) backwards;
+}
+
+.agent-work-tally-failed {
+  color: var(--validation-error-text);
+  font-weight: 600;
+}
+
+.agent-work-history-list {
+  padding: 0 0 8px;
+}
+
+/* The history supports the running part: its titles sit a step quieter */
+.agent-work-history-list .agent-work-title {
+  color: color-mix(in oklab, var(--foreground) 80%, var(--muted-foreground));
+}
+
+.agent-work-row {
+  /* Own stacking context: the arrive sweep and settle wash sit behind the text, above the row's own fill */
+  position: relative;
+  isolation: isolate;
+  align-items: flex-start;
+}
+
+.agent-work-row:hover {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+}
+
+.agent-work-row-active {
+  background-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+.agent-work-row-active:hover {
+  background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+/* A child hangs under its parent, one indent step in */
+.todo-task-item.agent-work-row-child {
+  padding-left: calc(var(--spacing) * 11);
+}
+
+.agent-work-icon-wrapper {
+  position: relative;
+  margin-top: 1px;
+}
+
+.agent-work-icon-starting,
+.agent-work-icon-stopped,
+.agent-work-icon-unknown {
+  color: var(--muted-foreground);
+}
+
+.agent-work-icon-running {
+  color: var(--validation-info-text);
+}
+
+.agent-work-icon-completed {
+  color: var(--validation-success-text);
+}
+
+.agent-work-icon-failed {
+  color: var(--validation-error-text);
+}
+
+.agent-work-row-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.agent-work-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.agent-work-kind {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border: 1px solid color-mix(in oklab, var(--border) 62%, transparent);
+  border-radius: 6px;
+  background-color: color-mix(in oklab, var(--muted) 80%, transparent);
+  color: var(--muted-foreground);
+  font-size: var(--text-micro, 0.6875rem);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* A kind this client does not know gets the generic, dashed badge */
+.agent-work-kind-generic {
+  border-style: dashed;
+  background-color: transparent;
+}
+
+.agent-work-title {
+  flex: 1 1 10rem;
+  min-width: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.agent-work-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.agent-work-status {
+  font-weight: 600;
+  transition: color 200ms ease;
+}
+
+.agent-work-status-running {
+  color: var(--validation-info-text);
+}
+
+.agent-work-status-completed {
+  color: var(--validation-success-text);
+}
+
+.agent-work-status-failed {
+  color: var(--validation-error-text);
+}
+
+.agent-work-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.agent-work-time-expired {
+  color: var(--validation-warning-text);
+  font-weight: 600;
+}
+
+.agent-work-detail {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-family: var(--app-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-work-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* ==================== Subagent messages ==================== */
+/* The messages a subagent wrote, under its row. Quiet: a tonal divider and no panel of its own. */
+
+.agent-work-messages {
+  margin-top: 6px;
+  min-width: 0;
+}
+
+.agent-work-messages-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.agent-work-messages-toggle:focus-visible,
+.agent-work-messages-earlier:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.agent-work-messages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(60vh, 480px);
+  margin-top: 6px;
+  padding-top: 8px;
+  padding-right: 4px;
+  border-top: 1px solid color-mix(in oklab, var(--border) 62%, transparent);
+  overflow-y: auto;
+}
+
+.agent-work-message {
+  min-width: 0;
+}
+
+.agent-work-messages-earlier {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.agent-work-messages-empty {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+
+/* ==================== Motion ==================== */
+/*
+ * Two events earn motion here, and each plays once and rests:
+ *   arrive - work starts (a row appears live, or starts running): a sheen crosses the row.
+ *   settle - work ends (a row, or the panel as a whole): the icon is redrawn in the tone of its outcome, a ring
+ *            leaves it and a wash of that tone fades out of the row.
+ * The only loop is the busy ring of a running item. It is the one indicator that says "still working", it
+ * keeps its calm 1.6s under prefers-reduced-motion, and it stops by itself when the item ends.
+ * Everything animates transform, opacity, fill or gradient position; nothing animates layout.
+ */
+
+.agent-work-list [data-tone='running'] {
+  --agent-work-tone: var(--validation-info-text);
+}
+
+.agent-work-list [data-tone='completed'] {
+  --agent-work-tone: var(--validation-success-text);
+}
+
+.agent-work-list [data-tone='failed'] {
+  --agent-work-tone: var(--validation-error-text);
+}
+
+.agent-work-list [data-tone='stopped'] {
+  --agent-work-tone: var(--muted-foreground);
+}
+
+/* Busy: the dashed ring turns, the dot at its centre stays */
+.agent-work-icon-running {
+  animation: agentWorkSpin 1.6s linear infinite;
+}
+
+@keyframes agentWorkSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Panel and headline: a change in the counts is news, so the line re-enters instead of swapping silently */
+.agent-work-list {
+  animation: agentWorkPanelIn 260ms var(--agent-work-ease) backwards;
+}
+
+@keyframes agentWorkPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.agent-work-headline {
+  animation: agentWorkTextIn 240ms var(--agent-work-ease) backwards;
+}
+
+@keyframes agentWorkTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* "Host waiting" appears: it scales in and the hourglass turns over once, then rests */
+.agent-work-waiting-arrive {
+  animation: agentWorkPillIn 240ms var(--agent-work-ease) backwards;
+}
+
+.agent-work-waiting-arrive svg {
+  animation: agentWorkHourglassTurn 720ms cubic-bezier(0.65, 0, 0.35, 1) 140ms backwards;
+}
+
+@keyframes agentWorkPillIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes agentWorkHourglassTurn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+/* A row that appears while the panel is open slides in; reopening the panel does not replay this */
+.agent-work-row[data-entering] {
+  animation: agentWorkRowIn 260ms var(--agent-work-ease) backwards;
+}
+
+@keyframes agentWorkRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* arrive: one sheen from left to right behind the text, on the row and on the panel header */
+.agent-work-list [data-motion='arrive']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 38%,
+    color-mix(in oklab, var(--agent-work-tone) 20%, transparent) 50%,
+    transparent 62%
+  );
+  background-size: 300% 100%;
+  animation: agentWorkSweep 1000ms var(--agent-work-ease) 1 both;
+}
+
+@keyframes agentWorkSweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+/* settle: the outcome's wash fades out of the row (and out of the panel header) */
+.agent-work-list [data-motion='settle']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--agent-work-tone) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--agent-work-tone) 24%, transparent);
+  animation: agentWorkSettleWash 1100ms ease-out 1 both;
+}
+
+@keyframes agentWorkSettleWash {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* settle: the icon is redrawn, then a ring leaves it */
+.agent-work-list [data-motion='settle'] .agent-work-icon {
+  animation: agentWorkIconSettle 420ms var(--agent-work-ease) backwards;
+}
+
+@keyframes agentWorkIconSettle {
+  from {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+}
+
+.agent-work-list [data-motion='settle'] .agent-work-disc {
+  animation: agentWorkDiscFill 520ms ease-out backwards;
+}
+
+@keyframes agentWorkDiscFill {
+  from {
+    fill-opacity: 0;
+  }
+}
+
+/* The check and the cross are drawn; the dash pattern is longer than the path so no dot shows before the start */
+.agent-work-draw {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+
+.agent-work-list [data-motion='settle'] .agent-work-draw {
+  animation: agentWorkDraw 340ms var(--agent-work-ease) 140ms backwards;
+}
+
+@keyframes agentWorkDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.agent-work-stop-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.agent-work-list [data-motion='settle'] .agent-work-stop-dot {
+  animation: agentWorkStopDot 320ms var(--agent-work-ease) 120ms backwards;
+}
+
+@keyframes agentWorkStopDot {
+  from {
+    transform: scale(0);
+  }
+}
+
+.agent-work-list [data-motion='settle'] .agent-work-icon-wrapper::after,
+.agent-work-list [data-motion='settle'] .agent-work-glyph-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid var(--agent-work-tone);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: agentWorkRipple 640ms var(--agent-work-ease) 60ms 1 both;
+}
+
+@keyframes agentWorkRipple {
+  from {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+/* settle: how long it took appears once the item has ended, after the icon has landed */
+.agent-work-list [data-motion='settle'] .agent-work-time-took {
+  animation: agentWorkChipIn 360ms var(--agent-work-ease) 180ms backwards;
+}
+
+@keyframes agentWorkChipIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/*
+ * Reduced motion. The global rule collapses every animation to its end state, which already removes the entrance,
+ * the sheen, the redraw and the ripple. What stays is what carries state: the busy ring (calm, 1.6s) and the
+ * outcome wash, which fades in place without moving anything.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .agent-work-icon-running {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .agent-work-list [data-motion='settle']::after {
+    animation-duration: 900ms !important;
+  }
+}
+
+/* ==================== Responsive Design ==================== */
+
+
+/* Touch-friendly minimum sizes */
+@media (hover: none) and (pointer: coarse) {
+  .agent-work-header {
+    min-height: 44px;
+  }
+
+  .agent-work-history-header {
+    min-height: 44px;
+  }
+}
+
+/* ==================== Card variant (chat drawer rail) ==================== */
+
+/* A sibling bordered card. The header stays one line; the body is capped in height and scrolls inside the card. */
+.agent-work-list--card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 18px;
+  background-color: var(--card);
+  overflow: hidden;
+}
+
+.agent-work-list--card .agent-work-card-body {
+  min-height: 0;
+  max-height: min(40vh, 18rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.agent-work-list--card {
+  pointer-events: auto;
+}

@@ -47,6 +47,12 @@ const EXAMPLES = [
   ['morph-icon', 'Morph icon', 'A glyph that morphs once when its state changes. Needs the optional morphicons peer.'],
   ['view-standby', 'View standby', 'Loading stage with its own entrance and exit.'],
   ['toaster', 'Toaster', 'Toasts with a tone rail and lifetime line. Needs the optional sonner peer.'],
+  ['markdown', 'Markdown', 'GFM, CJK emphasis, alerts and highlighted code. Import markdown.css once.'],
+  ['mermaid-diagram', 'Mermaid diagram', 'A themed diagram with an enlarged viewer. Needs the optional hagilight-mermaid peer and mermaid.css.'],
+  ['agent-avatar', 'Agent avatar', 'The icon of an agent, with a queued or completed mark.'],
+  ['thinking-block', 'Thinking block', 'A collapsed line of reasoning that opens to Markdown.'],
+  ['tool-calls', 'Tool calls', 'One line per call, with its result and a detail dialog.'],
+  ['agent-work-list', 'Agent work', 'The subagents and monitors a run is waiting on.'],
 ] as const
 
 const BRANDS = ['green', 'blue', 'violet'] as const

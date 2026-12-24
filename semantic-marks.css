@@ -1,0 +1,79 @@
+/*
+ * Semantic emphasis marks (openspec change bilingual-semantic-rendering, design D5). A mark only styles text the
+ * source already contains: no fill, no italic, no letter spacing, no size change and no line-height change. Level 1
+ * kinds get a line cue of their own (dotted, dashed or solid), so each mark differs from plain text without colour.
+ * Every tone is mixed from one base theme token, with one share for light themes and one for dark themes (the same
+ * text shares as the OpenSpec profile), so the 4.5:1 contrast floor holds in every theme variant. The rules are scoped
+ * to .markdown-content, so one sheet serves the transcript and the document viewer.
+ */
+
+.markdown-content {
+  --sem-share: 36%;
+}
+
+.dark .markdown-content {
+  --sem-share: 62%;
+}
+
+.markdown-content .sem-mark {
+  --sem-tone: var(--foreground);
+  --sem-text: color-mix(in oklab, var(--sem-tone) var(--sem-share), var(--foreground));
+  font-weight: 600;
+  color: var(--sem-text);
+  text-decoration-color: var(--sem-text);
+}
+
+/* Level 1 attention: a line under the mark, dotted, dashed or solid by kind. */
+.markdown-content .sem-mark[data-sem-level='1'] {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.markdown-content .sem-mark[data-sem-kind='caution'] {
+  --sem-tone: var(--destructive);
+  text-decoration-style: dotted;
+}
+
+.markdown-content .sem-mark[data-sem-kind='caveat'] {
+  --sem-tone: var(--status-warning);
+  text-decoration-style: dashed;
+}
+
+.markdown-content .sem-mark[data-sem-kind='ask'] {
+  --sem-tone: var(--command-blue);
+  text-decoration-style: solid;
+}
+
+/* Level 2 finding: weight and tone; rationale stays on the text colour because it is the most frequent mark. */
+.markdown-content .sem-mark[data-sem-kind='conclusion'],
+.markdown-content .sem-mark[data-sem-kind='recommendation'] {
+  --sem-tone: var(--primary);
+}
+
+.markdown-content .sem-mark[data-sem-kind='rationale'] {
+  --sem-tone: var(--foreground);
+}
+
+/* Level 3 turn: contrast carries a 1px underline, result and cause carry tone only. */
+.markdown-content .sem-mark[data-sem-kind='contrast'] {
+  --sem-tone: var(--command-blue);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-style: solid;
+}
+
+.markdown-content .sem-mark[data-sem-kind='result'] {
+  --sem-tone: var(--primary);
+}
+
+.markdown-content .sem-mark[data-sem-kind='cause'] {
+  --sem-tone: color-mix(in oklab, var(--primary) 50%, var(--foreground));
+}
+
+/* Level 4 order: weight only. */
+.markdown-content .sem-mark[data-sem-kind='sequence'],
+.markdown-content .sem-mark[data-sem-kind='addition'] {
+  --sem-tone: var(--foreground);
+}

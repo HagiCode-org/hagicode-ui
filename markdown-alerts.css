@@ -1,0 +1,67 @@
+/*
+ * GitHub-style alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), emitted by
+ * remark-github-blockquote-alert as `div.markdown-alert.markdown-alert-<type>` with a `p.markdown-alert-title` that
+ * holds an `svg.octicon`. The package's own stylesheet is not used: it hard-codes GitHub hex colours, and colour here
+ * comes from theme tokens. Every tone is mixed from one base token with one share for light and one for dark themes,
+ * the same way as the semantic marks, so text keeps the foreground colour and only the bar, title and tint carry tone.
+ */
+
+.markdown-content {
+  --alert-share: 70%;
+  --alert-tint: 8%;
+}
+
+.dark .markdown-content {
+  --alert-share: 85%;
+  --alert-tint: 12%;
+}
+
+.markdown-content .markdown-alert {
+  --alert-tone: var(--command-blue);
+  --alert-title: color-mix(in oklab, var(--alert-tone) var(--alert-share), var(--foreground));
+  margin: calc(var(--spacing) * 2) 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  border-left: calc(var(--spacing) * 1) solid var(--alert-tone);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--alert-tone) var(--alert-tint), transparent);
+  color: var(--foreground);
+}
+
+.markdown-content .markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content .markdown-alert .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  margin: 0 0 calc(var(--spacing) * 1);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--alert-title);
+}
+
+.markdown-content .markdown-alert .markdown-alert-title svg.octicon {
+  flex: none;
+  fill: currentColor;
+}
+
+.markdown-content .markdown-alert-note {
+  --alert-tone: var(--command-blue);
+}
+
+.markdown-content .markdown-alert-tip {
+  --alert-tone: var(--status-success);
+}
+
+.markdown-content .markdown-alert-important {
+  --alert-tone: var(--primary);
+}
+
+.markdown-content .markdown-alert-warning {
+  --alert-tone: var(--status-warning);
+}
+
+.markdown-content .markdown-alert-caution {
+  --alert-tone: var(--destructive);
+}

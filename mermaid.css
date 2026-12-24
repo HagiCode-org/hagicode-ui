@@ -1,0 +1,37 @@
+/*
+ * Styles of `@hagicode/ui/mermaid-diagram`: the renderer's own stylesheets, then its chrome tokens mapped onto the
+ * theme tokens, so the toolbar, trace chip, loading state, error card and enlarged viewer follow every theme.
+ */
+@import '@hagicode/hagilight-mermaid/styles.css';
+@import '@hagicode/hagilight-mermaid/styles/archify.css';
+
+.mermaid-container {
+  --hagilight-mermaid-card: var(--card);
+  --hagilight-mermaid-border: color-mix(in oklab, var(--border) 60%, var(--card));
+  --hagilight-mermaid-muted: var(--muted);
+  --hagilight-mermaid-muted-foreground: var(--muted-foreground);
+  --hagilight-mermaid-destructive: var(--destructive);
+  --hagilight-mermaid-status-warning: var(--status-warning);
+  --hagilight-mermaid-accent: var(--accent);
+  --hagilight-mermaid-app-font-mono: var(--app-font-mono);
+  --hagilight-mermaid-foreground: var(--foreground);
+  --hagilight-mermaid-primary: var(--primary);
+}
+
+/* The spinner keeps turning under reduced motion: it is the one loop the diagram is allowed. */
+.mermaid-container .mermaid-spinner {
+  animation: mermaid-spin 1.6s linear infinite;
+}
+
+/* globals.css freezes every animation under reduced motion; a busy indicator keeps its rotation there, as `.animate-spin` does. */
+@media (prefers-reduced-motion: reduce) {
+  .mermaid-container .mermaid-spinner {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* The flat shell: the error card sits on its tint, with no drop shadow. */
+.mermaid-container .mermaid-error-container {
+  box-shadow: none;
+}

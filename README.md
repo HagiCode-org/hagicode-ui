@@ -1,6 +1,6 @@
 # @hagicode/ui
 
-HagiCode design tokens and base React components. Pilot release (0.1.x).
+HagiCode design tokens and React components: base controls, Markdown and agent views.
 
 Components: `accordion`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `button-press-bloom`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `dialog`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `utils` and `floating-layer`).
 
@@ -9,6 +9,36 @@ Optional peers: `vaul` for `drawer`; `morphicons` for `morph-icon`, `accordion`,
 `source.css` also brings in `view-standby.css`, `toast.css` and `press-bloom.css`. The click bloom starts once `installButtonPressBloom()` from `button-press-bloom` is called; it covers every `button` and `role="button"`, raw ones included. `Toaster` takes `theme` and `position` (sonner's six anchors plus `center-left` and `center-right`); raise `--toast-clear-bottom` in `:root` to clear a fixed bar.
 
 Vitest keeps dependencies external, so `vi.mock('morphicons/react')` needs `server.deps.inline: ['@hagicode/ui']`.
+
+## Markdown and agent views
+
+| Module | What it gives |
+| --- | --- |
+| `markdown/markdown` | `Markdown`: GFM, CJK emphasis, alerts, highlighted code |
+| `markdown/markdown-components` | `createMarkdownComponents` for an app that drives `react-markdown` itself |
+| `markdown/code-block`, `markdown/syntax-highlighter`, `markdown/copy-button` | the parts of a fenced block |
+| `markdown/mermaid-diagram` | a themed Mermaid diagram |
+| `markdown/list-class`, `markdown/remark-semantic-emphasis`, `markdown/semantic-mark` | list markers and semantic marks |
+| `agent-avatar` | `AgentAvatar` and its queued or completed `AgentAvatarBadge` |
+| `conversation/thinking-block` | an agent's reasoning, collapsed to one line |
+| `conversation/tool-ledger-row`, `conversation/tool-detail-dialog`, `conversation/tool-result/tool-result-router` | a tool call as a row, its detail dialog and result views |
+| `conversation/agent-work-list` | the subagents and monitors a run waits on |
+
+Stylesheets are imported by the app, once, next to the module that needs them: `markdown.css` (Markdown),
+`mermaid.css` (diagrams) and `agent-work.css` (agent work).
+
+A tool call is a `ToolCall` (`conversation/tool-types`): set `kind` to pick its presentation, and `fields` and
+`output` for what the views read. The app normalizes its provider's records into that shape.
+
+To draw a diagram inside Markdown:
+
+```tsx
+<Markdown content={source} renderCodeBlock={({ language, code }) => (language === 'mermaid' ? <MermaidDiagram chart={code} /> : undefined)} />
+```
+
+The Markdown and agent peers are optional: install `react-markdown`, `remark-gfm`, `remark-cjk-friendly`,
+`remark-github-blockquote-alert`, `react-syntax-highlighter` and `unist-util-visit` for Markdown (tool results and the
+thinking block use them too), and `@hagicode/hagilight-mermaid` for diagrams.
 
 ## Use (React + Tailwind v4)
 
@@ -46,13 +76,16 @@ Override the tokens after the imports, in **both** `:root` and `.dark`. Changing
 
 ## Text
 
-Components ship no i18n and default to English. Pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `labels` and `locale` to `ImageLightbox`.
+Components ship no i18n and default to English. The Markdown and agent views take an app's translator through
+`UiTextProvider` (`ui-text`; the keys are listed in `ui-text-en`), and read light or dark from the `.dark` class or
+`ColorModeProvider` (`color-mode`). For the base components, pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `labels` and `locale` to `ImageLightbox`.
 
 ## Sources of truth
 
 - Components: `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `card`, `checkbox`, `collapsible`, `dialog`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `tooltip` (plus `utils` and `floating-layer`).
 
 `drawer` needs the optional peer `vaul`.
+- Markdown and agent views: moved from the HagiCode web app, which now wraps them; this package is their source.
 - Token values: `themes/light.css`, `themes/dark.css` and `styles/effect-tokens.css` of the HagiCode web app. Run `pnpm run sync:theme` after they change; `pnpm run check:theme` fails on drift.
 
 ## Release

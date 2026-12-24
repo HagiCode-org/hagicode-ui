@@ -1,0 +1,172 @@
+/*
+ * Markdown list markers (docs/design/transcript-rendering.md, The List Marker Rule).
+ *
+ * An ordered list is a sequence and an unordered list is a set, so the two draw different marks in the primary tone
+ * instead of the browser's body-coloured bullet and numeral:
+ *   - ordered, level 1: numbered tiles (tinted plate, text-safe numeral, tabular figures) joined by a thin spine, so the
+ *     items read as steps that follow each other;
+ *   - ordered, level 2 and deeper: a tinted numeral with a full stop, no plate and no spine;
+ *   - unordered, level 1: a short capsule; level 2: a shorter one; level 3 and deeper: the shortest, toward the text colour.
+ * The one motion: the marker of the item under the pointer grows a little. It moves `transform` only, and only where
+ * the pointer can hover and the reader has not asked for reduced motion.
+ * Only the marker changes. The item text keeps the container's size and line height (The One Transcript Scale Rule),
+ * and a marker is centred on the first line through --md-list-lh, which is the item's own line height.
+ *
+ * A renderer opts in with the `md-list` class plus `md-list-ul` or `md-list-ol` (`markdownListClassName`). Lists that
+ * carry their own treatment never get the class: the Next step rail, the Assumptions ledger and task lists. The lists
+ * inside a stage result card are excluded here, because the card is an ancestor the list cannot see.
+ * Source order matters: the level 2 rules follow the level 1 rules at equal specificity.
+ */
+
+@property --md-list-lh {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 24px;
+}
+
+.md-list:not(section[data-stage-result] *) {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.md-list:not(section[data-stage-result] *) > li {
+  --md-list-lh: 1lh;
+  --md-list-mark: var(--primary);
+  /* The text-safe primary only just reaches 4.5:1 on the page, so on the tinted plate it is pulled toward the text colour. */
+  --md-list-num: color-mix(in oklab, var(--primary-text) 60%, var(--foreground));
+  position: relative;
+  padding-inline-start: 1.75em;
+}
+
+/* The gap between items is set here, in the list's own unit, so the spine below can span it exactly. */
+.md-list:not(section[data-stage-result] *) {
+  --md-list-gap: 0.3em;
+}
+
+.md-list:not(section[data-stage-result] *) > li:not(:last-child) {
+  margin-block-end: var(--md-list-gap);
+}
+
+/* The marker sits on the first line, so the first paragraph of a loose item must not push that line down. */
+.md-list:not(section[data-stage-result] *) > li > p:first-child {
+  margin-block-start: 0;
+}
+
+.md-list:not(section[data-stage-result] *) > li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+}
+
+/* Ordered */
+
+.md-list-ol:not(section[data-stage-result] *) {
+  counter-reset: md-ol var(--md-ol-start, 0);
+}
+
+.md-list-ol:not(section[data-stage-result] *) > li {
+  counter-increment: md-ol;
+}
+
+.md-list-ol:not(section[data-stage-result] *) > li::before {
+  content: counter(md-ol);
+  top: calc((var(--md-list-lh) - 1.5em) / 2);
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.5em;
+  block-size: 1.5em;
+  padding-inline: 0.25em;
+  border-radius: 0.4em;
+  background: color-mix(in oklab, var(--md-list-mark) 14%, transparent);
+  color: var(--md-list-num);
+  font-size: 0.75em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Level 2 and deeper: the numeral alone, so a nested step never competes with its parent's tile. */
+.md-list .md-list-ol:not(section[data-stage-result] *) > li::before {
+  content: counter(md-ol) '.';
+  top: 0;
+  display: block;
+  min-inline-size: 0;
+  block-size: auto;
+  padding-inline: 0;
+  background: none;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+/* The spine joins a tile to the next one: from just under this tile to just above the next, across the gap. */
+.md-list-ol:not(section[data-stage-result] *) > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(0.5625em - 0.75px);
+  inset-block-start: calc(var(--md-list-lh) / 2 + 0.5625em + 0.2em);
+  inset-block-end: calc(0.2em - var(--md-list-gap) - (var(--md-list-lh) - 1.125em) / 2);
+  inline-size: 1.5px;
+  background: color-mix(in oklab, var(--md-list-mark) 40%, transparent);
+}
+
+.md-list .md-list-ol:not(section[data-stage-result] *) > li::after {
+  content: none;
+}
+
+/* Unordered */
+
+.md-list-ul:not(section[data-stage-result] *) > li::before {
+  content: '';
+  inline-size: 0.8em;
+  block-size: 0.25em;
+  inset-inline-start: 0.1em;
+  top: calc((var(--md-list-lh) - 0.25em) / 2);
+  border-radius: 999px;
+  background: var(--md-list-mark);
+}
+
+.md-list .md-list-ul:not(section[data-stage-result] *) > li::before {
+  inline-size: 0.55em;
+  inset-inline-start: 0.2em;
+}
+
+.md-list .md-list .md-list-ul:not(section[data-stage-result] *) > li::before {
+  inline-size: 0.4em;
+  inset-inline-start: 0.275em;
+  background: color-mix(in oklab, var(--md-list-mark) 70%, var(--foreground));
+}
+
+/* A nested list reads as part of its parent item. */
+.md-list:not(section[data-stage-result] *) li > .md-list {
+  margin-block: 0.25em 0;
+}
+
+/* Hover: the marker of the item under the pointer grows. The deepest hovered item wins, so a parent stays still. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .md-list:not(section[data-stage-result] *) > li::before {
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .md-list:not(section[data-stage-result] *) > li:hover:not(:has(li:hover))::before {
+    transform: scale(1.18);
+  }
+}
+
+/* Forced colors drop fills, so every marker falls back to the system text colour. */
+@media (forced-colors: active) {
+  .md-list-ul > li::before,
+  .md-list-ol > li::after {
+    background: CanvasText;
+  }
+
+  .md-list-ol > li::before {
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
+
+  .md-list .md-list-ol > li::before {
+    border: 0;
+  }
+}
