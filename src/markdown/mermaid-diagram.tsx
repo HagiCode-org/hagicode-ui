@@ -2,6 +2,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } fr
 import { useUiText } from '../ui-text.js'
 import { renderMermaid, type MermaidHandle, type MermaidInteractionConfig, type MermaidLabelOverrides, type MermaidTokens } from '@hagicode/hagilight-mermaid'
 import { useColorMode } from '../color-mode.js'
+import { capToNaturalWidth } from './mermaid-natural-size.js'
 
 type MermaidPreset = NonNullable<Parameters<typeof renderMermaid>[2]>['preset']
 
@@ -135,14 +136,15 @@ export const MermaidDiagram = React.memo(
       handleRef.current?.update({ source: chart, mode, preset, labels })
     }, [chart, mode, preset, labels])
 
-    // The renderer reports no open
-    // or close event, so watch the host for the viewer's dialog. Removal covers Esc, close and teardown.
+    // The renderer reports no render, open or close event, so watch the host: cap each drawn diagram at its natural
+    // width, and follow the viewer's dialog. Removal of the dialog covers Esc, close and teardown.
     useEffect(() => {
       const host = hostRef.current
       if (!host) return undefined
 
       let release: (() => void) | null = null
       const sync = () => {
+        capToNaturalWidth(host)
         const viewerOpen = host.querySelector(VIEWER_DIALOG_SELECTOR) !== null
         if (viewerOpen && !release) {
           release = onViewerOpen?.() ?? (() => {})
@@ -156,6 +158,7 @@ export const MermaidDiagram = React.memo(
 
       const observer = new MutationObserver(sync)
       observer.observe(host, { childList: true, subtree: true })
+      capToNaturalWidth(host)
       return () => {
         observer.disconnect()
         release?.()

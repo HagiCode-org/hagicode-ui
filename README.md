@@ -17,7 +17,7 @@ Vitest keeps dependencies external, so `vi.mock('morphicons/react')` needs `serv
 | `markdown/markdown` | `Markdown`: GFM, CJK emphasis, alerts, highlighted code |
 | `markdown/markdown-components` | `createMarkdownComponents` for an app that drives `react-markdown` itself |
 | `markdown/code-block`, `markdown/syntax-highlighter`, `markdown/copy-button` | the parts of a fenced block |
-| `markdown/mermaid-diagram` | a themed Mermaid diagram |
+| `markdown/mermaid-diagram` | a themed Mermaid diagram, never wider than it was drawn |
 | `markdown/list-class`, `markdown/remark-semantic-emphasis`, `markdown/semantic-mark` | list markers and semantic marks |
 | `agent-avatar` | `AgentAvatar` and its queued or completed `AgentAvatarBadge` |
 | `conversation/thinking-block` | an agent's reasoning, collapsed to one line |
