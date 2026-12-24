@@ -29,6 +29,7 @@
   --signal-gold: oklch(0.78 0.14 78);
   --background: oklch(0.978 0.007 190);
   --foreground: oklch(0.19 0.018 225);
+  --shell-panel-shadow: 0 12px 28px -24px color-mix(in oklab, var(--foreground) 34%, transparent);
   --chart-1: oklch(0.871 0.15 154.449);
   --chart-2: oklch(0.723 0.219 149.579);
   --chart-3: oklch(0.627 0.194 149.214);
@@ -59,6 +60,9 @@
   --fx-white: white;
   --fx-gloss-12: rgba(255, 255, 255, 0.12);
   --fx-black: black;
+  --fx-gloss-45: rgba(255,255,255,0.45);
+  --fx-ink-08: rgba(15,23,42,0.08);
+  --fx-ink-45: rgba(15,23,42,0.45);
   --fx-night: rgba(2,6,23,1);
   --fx-tool-edit: #2196F3;
   --fx-tool-fetch: #3F51B5;
@@ -100,6 +104,7 @@
   --ai-queued: rgb(168, 85, 247);
   --command-blue: oklch(0.72 0.14 242);
   --signal-gold: oklch(0.82 0.13 82);
+  --shell-panel-shadow: none;
   --chart-1: oklch(0.871 0.15 154.449);
   --chart-2: oklch(0.723 0.219 149.579);
   --chart-3: oklch(0.627 0.194 149.214);

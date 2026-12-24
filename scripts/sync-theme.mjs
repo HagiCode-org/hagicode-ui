@@ -10,10 +10,10 @@ const args = process.argv.slice(2)
 const from = resolve(args.includes('--from') ? args[args.indexOf('--from') + 1] : resolve(root, '../web/web/src/themes'))
 
 const WANTED =
-  /^--(radius|(background|foreground|card|popover|primary|secondary|muted|accent|destructive)(-foreground|-text)?|border|input|ring|chart-\d|sidebar(-[a-z-]+)?|validation-(error|info|success|warning)-(bg|border|text)|status-(error|info|success|warning)|theme-muted-foreground|ai-queued|signal-gold)$/
+  /^--(radius|(background|foreground|card|popover|primary|secondary|muted|accent|destructive)(-foreground|-text)?|border|input|ring|chart-\d|sidebar(-[a-z-]+)?|validation-(error|info|success|warning)-(bg|border|text)|status-(error|info|success|warning)|theme-muted-foreground|ai-queued|signal-gold|shell-panel-shadow)$/
 
 // Fixed effect colours the components use. The web app keeps them in styles/effect-tokens.css.
-const EFFECTS = /^--fx-(white|black|night|gloss-12|shadow-(08|35)|tool-[a-z]+)$/
+const EFFECTS = /^--fx-(white|black|night|gloss-(12|45)|ink-(08|45)|shadow-(08|35)|tool-[a-z]+)$/
 
 function readTokens(file, selector, wanted = WANTED) {
   const css = readFileSync(resolve(from, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
