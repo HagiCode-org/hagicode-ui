@@ -1,0 +1,277 @@
+/*
+ * Stage-result card, the structured shapes. `remarkStageResultFacts` and `remarkStageResultParts` mark the
+ * pieces of a stage summary (Implementation Started / Complete / Paused and the other fixed blocks) and this
+ * file gives each piece the shape that tells its job at a glance:
+ *
+ *   progress   the N/M figure is set large and the bar is a ladder of one cell per task
+ *   reason     a pause reason leaves the fact grid for a plate of its own, in the card's tone
+ *   decision   each numbered option is a name with its consequence on the next line
+ *   not done   the task ids that lead an item are chips, so blocked work is found by number
+ *   completed  a long list folds behind a count (a native details element, so no script)
+ *
+ * Everything reads the card's tone through `--stage-tone`, which the `data-stage-tone` rules below take from the
+ * accent variables the card sets inline. Colors are theme tokens only. Specificity is raised with the section
+ * element on purpose: the card's own Tailwind utilities target the same elements.
+ *
+ * Motion is one finite sequence on a fresh arrival only: `.conversation-arrival` is on the row for about a
+ * second after the message is appended (see ConversationArrival.css), so a card scrolled back into view or
+ * loaded from history never replays it. The arrival rules need `.conversation-arrival` from the app's own
+ * ConversationArrival.css (not in this package); without that class the card is static.
+ * The ladder fills left to right, then the reason plate takes one
+ * stamp. Both move clip-path and background-color only, so the virtual list never sees a layout change.
+ */
+
+section[data-stage-result][data-stage-tone='success'] {
+  --stage-tone: var(--stage-accent-success);
+}
+
+section[data-stage-result][data-stage-tone='warning'] {
+  --stage-tone: var(--stage-accent-warning);
+}
+
+section[data-stage-result][data-stage-tone='error'] {
+  --stage-tone: var(--destructive);
+}
+
+section[data-stage-result][data-stage-tone='progress'] {
+  --stage-tone: var(--stage-accent-primary);
+}
+
+/* Progress: the ratio is the figure of the row. */
+
+section[data-stage-result] [data-stage-ratio] {
+  margin-inline-end: 0.125rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * One cell per task. The track and the fill both span the whole row and are cut into cells by the same
+ * mask, so a cell edge is the same on both; the fill is then clipped at the done-th cell. Past
+ * MAX_LADDER_CELLS tasks the attribute is absent and the plain continuous bar of the card stays.
+ */
+section[data-stage-result][data-stage-tone] dd[data-fact-ladder] {
+  padding-bottom: 0.75rem;
+}
+
+section[data-stage-result][data-stage-tone] dd[data-fact-ladder]::before,
+section[data-stage-result][data-stage-tone] dd[data-fact-ladder]::after {
+  height: 0.375rem;
+  width: 100%;
+  border-radius: 0;
+  -webkit-mask-image: repeating-linear-gradient(
+    90deg,
+    black 0,
+    black calc(100% / var(--stage-total) - 2px),
+    transparent calc(100% / var(--stage-total) - 2px),
+    transparent calc(100% / var(--stage-total))
+  );
+  mask-image: repeating-linear-gradient(
+    90deg,
+    black 0,
+    black calc(100% / var(--stage-total) - 2px),
+    transparent calc(100% / var(--stage-total) - 2px),
+    transparent calc(100% / var(--stage-total))
+  );
+}
+
+section[data-stage-result][data-stage-tone] dd[data-fact-ladder]::after {
+  clip-path: inset(0 calc(100% - 100% * var(--stage-done) / var(--stage-total)) 0 0);
+}
+
+/* Reason: a plate in the tone of the card, the one row that spans the grid. */
+
+section[data-stage-result] dl > div[data-fact-kind='reason'],
+section[data-stage-result] > div[data-stage-reason] {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.625rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 8px;
+  background-color: color-mix(in oklab, var(--stage-tone) 14%, transparent);
+}
+
+section[data-stage-result] dl > div[data-fact-kind='reason'] > dt,
+section[data-stage-result] > div[data-stage-reason] > [data-stage-reason-label] {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--stage-tone) 30%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--foreground);
+}
+
+section[data-stage-result] dl > div[data-fact-kind='reason'] > dd,
+section[data-stage-result] > div[data-stage-reason] > [data-stage-reason-value] {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Decision options: the name, then what choosing it does. */
+
+section[data-stage-result] li [data-stage-option] {
+  display: block;
+  font-weight: 600;
+}
+
+section[data-stage-result] li [data-stage-next] {
+  display: block;
+  color: color-mix(in oklab, var(--foreground) 85%, transparent) !important;
+}
+
+section[data-stage-result] li [data-stage-next]::before {
+  content: '';
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-inline-end: 0.375rem;
+  vertical-align: -0.125em;
+  background-color: var(--stage-tone);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+section[data-stage-result] h3[data-stage-part='decision'] ~ ol > li + li {
+  margin-top: 0.5rem;
+}
+
+/*
+ * Recommended option: the one option the executor recommends gets a tone-tinted plate and a badge that shows the
+ * marker word beside a drawn check, so it is found by shape and text, not by color alone. Only the tone and
+ * foreground tokens are used, with no animation.
+ */
+
+section[data-stage-result] li[data-stage-recommended] {
+  padding: 0.375rem 0.5rem;
+  border-radius: 8px;
+  background-color: color-mix(in oklab, var(--stage-tone) 12%, transparent);
+}
+
+section[data-stage-result] [data-stage-badge] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem 0 0.375rem;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--stage-tone) 30%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--foreground);
+  white-space: nowrap;
+  vertical-align: 0.0625em;
+}
+
+section[data-stage-result] [data-stage-badge]::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Not done: task ids as chips. */
+
+section[data-stage-result] [data-stage-task-id] {
+  display: inline-block;
+  padding: 0 0.375rem;
+  border-radius: 6px;
+  background-color: var(--muted);
+  font-family: var(--app-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--foreground);
+}
+
+/* Completed: a long list folds behind its heading and a count. */
+
+section[data-stage-result] details[data-stage-group] > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+section[data-stage-result] details[data-stage-group] > summary::-webkit-details-marker {
+  display: none;
+}
+
+section[data-stage-result] details[data-stage-group] > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+section[data-stage-result] details[data-stage-group] > summary > h3 {
+  margin: 0;
+}
+
+section[data-stage-result] [data-stage-count] {
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--stage-accent-success) 24%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  color: var(--foreground);
+}
+
+/* The chevron is drawn, not typed, and only turns; it takes no size or layout change. */
+section[data-stage-result] details[data-stage-group] > summary::after {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-inline-start: auto;
+  border-right: 2px solid var(--muted-foreground);
+  border-bottom: 2px solid var(--muted-foreground);
+  transform: rotate(-45deg);
+}
+
+section[data-stage-result] details[data-stage-group][open] > summary::after {
+  transform: rotate(45deg);
+}
+
+section[data-stage-result] details[data-stage-group] > :not(summary) {
+  margin-top: 0.375rem;
+}
+
+/* Arrival: the ladder fills, then the reason plate takes one stamp. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .conversation-arrival section[data-stage-result][data-stage-tone] dd[data-fact-ladder]::after {
+    animation: stageLadderFill 560ms cubic-bezier(0.16, 1, 0.3, 1) 220ms backwards;
+  }
+
+  .conversation-arrival section[data-stage-result] dl > div[data-fact-kind='reason'],
+  .conversation-arrival section[data-stage-result] > div[data-stage-reason] {
+    animation: stageReasonStamp 520ms ease-out 700ms;
+  }
+}
+
+@keyframes stageLadderFill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes stageReasonStamp {
+  0%,
+  100% {
+    background-color: color-mix(in oklab, var(--stage-tone) 14%, transparent);
+  }
+
+  35% {
+    background-color: color-mix(in oklab, var(--stage-tone) 38%, transparent);
+  }
+}

@@ -20,12 +20,28 @@ Vitest keeps dependencies external, so `vi.mock('morphicons/react')` needs `serv
 | `markdown/mermaid-diagram` | a themed Mermaid diagram, never wider than it was drawn |
 | `markdown/list-class`, `markdown/remark-semantic-emphasis`, `markdown/semantic-mark` | list markers and semantic marks |
 | `agent-avatar` | `AgentAvatar` and its queued or completed `AgentAvatarBadge` |
+| `conversation/conversation-markdown` | `ConversationMarkdown`: a transcript message with structured response, stage result and prompt sections, local paths and image footnotes |
+| `markdown/document-markdown` | `DocumentMarkdown`: a document view with OpenSpec structure and a `wrapBlock` hook for line annotation |
+| `markdown/description-markdown`, `markdown/image-link` | compact description text and `hagiimag://` images |
+| `conversation/final-response-section`, `conversation/next-step-item`, `conversation/next-step-selection`, `conversation/session-continuation` | the final response parts and the Next Step selection |
+| `conversation/stage-result-card`, `conversation/prompt-section` | stage result cards and expanded prompt sections |
+| `conversation/local-path-link`, `conversation/path-open-mode-menu`, `conversation/message-image-thumbnails` | local path links and message images |
+| `conversation/visualizer-widget` | a `visualizer` fence in a sandboxed frame |
+| `openspec/*` | OpenSpec document structure, artifact list and change metadata |
 | `conversation/thinking-block` | an agent's reasoning, collapsed to one line |
 | `conversation/tool-ledger-row`, `conversation/tool-detail-dialog`, `conversation/tool-result/tool-result-router` | a tool call as a row, its detail dialog and result views |
 | `conversation/agent-work-list` | the subagents and monitors a run waits on |
 
 Stylesheets are imported by the app, once, next to the module that needs them: `markdown.css` (Markdown),
 `mermaid.css` (diagrams) and `agent-work.css` (agent work).
+The structured sections of `ConversationMarkdown` also need `final-response.css` and `stage-result.css`, and the
+OpenSpec views need `openspec.css`. Some of their colours are tokens the app defines (`--game-success`,
+`--game-warning`, `--monospecs-primary`).
+
+The app supplies what these views cannot know: `LocalPathProvider` (open mode, opening on the host, fetching an
+image), `ImageLinkProvider` (`hagiimag://` URLs), `SessionContinuationContext` with
+`ContinuationDestinationDialogContext`, and the `renderMermaid`, `renderVisualizer` and `wrapBlock` props. Without
+them the views show plain content.
 
 A tool call is a `ToolCall` (`conversation/tool-types`): set `kind` to pick its presentation, and `fields` and
 `output` for what the views read. The app normalizes its provider's records into that shape.

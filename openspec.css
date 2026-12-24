@@ -1,0 +1,459 @@
+@import './semantic-marks.css';
+
+/*
+ * Styles of `@hagicode/ui/openspec.css`: the OpenSpec document profile (os-section, os-mark and the heading roles,
+ * tones and effects the remark plugin stamps). Every rule is scoped to `.openspec-document` (and
+ * `.openspec-document-compact`), the root class the app sets on the element that holds the rendered Markdown.
+ *
+ * The app's own sheet keeps what this one assumes: the viewer shell (the scroll area and `.openspec-file-content`), the
+ * base document typography under `.openspec-document` (paragraphs, headings, lists, tables, code) and the compact
+ * reading profile (`.openspec-document-compact` without the OpenSpec classes). Those are the former OpenSpecFileViewer.css
+ * lines 1-223; this sheet is lines 225-666.
+ *
+ * Tokens: the theme tokens of `@hagicode/ui/theme.css` (colours, radius, ring, status) and the app's own tokens, which
+ * the app must define: `--spacing`, the `--text-*` size steps, `--app-font-mono` and `--monospecs-primary`.
+ * `@import` keeps `@hagicode/ui/semantic-marks.css` in the bundle, as the app's sheet did.
+ */
+
+/*
+ * OpenSpec document profile. Colours are theme tokens, so every shipped variant (the light and dark base themes and the
+ * seasonal families) reads through its own palette. A tone names one token. Its text, tint and bar are mixes of that
+ * token with the variant's own foreground and background, so each pair keeps its contrast in every variant.
+ *
+ * Hierarchy rule: structure (headings, sections, tables) stays on quiet surfaces and 1px lines, the way the rest of the
+ * shell does; the only saturated marks are a small tone swatch beside a heading and the keywords the reader scans for.
+ */
+.openspec-document {
+  --os-blue: var(--command-blue);
+  --os-violet: var(--monospecs-primary);
+  --os-teal: color-mix(in oklab, var(--primary) 55%, var(--command-blue));
+  --os-amber: color-mix(in oklab, var(--signal-gold) 58%, var(--foreground));
+  --os-rose: var(--destructive);
+  --os-neutral: var(--muted-foreground);
+  --os-green: var(--status-success);
+  --os-caution: var(--status-warning);
+  --os-info: var(--status-info);
+  --os-count-text: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  --os-quiet-text: color-mix(in oklab, var(--foreground) 80%, var(--background));
+  /* Structure lines are mixed back toward the surface, like every other divider in the shell. */
+  --os-line: color-mix(in oklab, var(--border) 55%, var(--background));
+  /* Light surfaces need a darker tone share for text and bars to reach 4.5:1; dark surfaces take a lighter share. */
+  --os-text-share: 36%;
+  --os-bar-share: 46%;
+}
+
+.dark .openspec-document {
+  --os-text-share: 62%;
+  --os-bar-share: 74%;
+}
+
+/* Tone sources: a heading slot or an effect picks one tone. A section header carries the same names in data-bar. */
+.openspec-document [data-bar='blue'],
+.openspec-document [data-slot='blue'] {
+  --os-tone: var(--os-blue);
+}
+
+.openspec-document [data-bar='violet'],
+.openspec-document [data-slot='violet'] {
+  --os-tone: var(--os-violet);
+}
+
+.openspec-document [data-bar='teal'],
+.openspec-document [data-slot='teal'] {
+  --os-tone: var(--os-teal);
+}
+
+.openspec-document [data-bar='amber'],
+.openspec-document [data-slot='amber'] {
+  --os-tone: var(--os-amber);
+}
+
+.openspec-document [data-bar='rose'],
+.openspec-document [data-slot='rose'] {
+  --os-tone: var(--os-rose);
+}
+
+.openspec-document [data-bar='slate'],
+.openspec-document [data-slot='slate'] {
+  --os-tone: var(--os-neutral);
+}
+
+.openspec-document [data-bar='added'],
+.openspec-document [data-effect='added'] {
+  --os-tone: var(--os-green);
+}
+
+.openspec-document [data-bar='modified'],
+.openspec-document [data-effect='modified'] {
+  --os-tone: var(--os-caution);
+}
+
+.openspec-document [data-bar='removed'],
+.openspec-document [data-effect='removed'] {
+  --os-tone: var(--os-rose);
+}
+
+.openspec-document [data-bar='renamed'],
+.openspec-document [data-effect='renamed'] {
+  --os-tone: var(--os-info);
+}
+
+/* Derived tones for every element that carries a tone. Text reads from the foreground, tint and bar from the background. */
+.openspec-document :is([data-slot], [data-effect], [data-bar], .os-mark) {
+  --os-tone-text: color-mix(in oklab, var(--os-tone) var(--os-text-share), var(--foreground));
+  --os-tone-tint: color-mix(in oklab, var(--os-tone) 14%, var(--background));
+  --os-tone-bar: color-mix(in oklab, var(--os-tone) var(--os-bar-share), var(--foreground));
+  /* Quiet surface and outline for heading bars; lighter than the tint, so the title keeps more contrast than a mark does. */
+  --os-tone-wash: color-mix(in oklab, var(--os-tone) 9%, var(--background));
+  --os-tone-line: color-mix(in oklab, var(--os-tone) 28%, var(--background));
+  --os-tone-on: var(--background);
+}
+
+/*
+ * Links read from the theme's blue through the same share, so they hold contrast in every variant. The document root is
+ * also `.prose`, whose link colour is the theme primary (and a few themes repeat that rule with more weight); the extra
+ * classes keep this rule in front regardless of stylesheet order.
+ */
+.openspec-document.markdown-content.prose a {
+  color: color-mix(in oklab, var(--os-blue) var(--os-text-share), var(--foreground));
+  text-decoration-color: color-mix(in oklab, var(--os-blue) 45%, transparent);
+}
+
+.openspec-document.markdown-content.prose a:hover {
+  color: color-mix(in oklab, var(--os-blue) calc(var(--os-text-share) + 14%), var(--foreground));
+  text-decoration-color: currentColor;
+  opacity: 1;
+}
+
+/* H1 title: one quiet panel in the artifact accent. The type label is a chip in the same row, not a line above it. */
+.openspec-document h1[data-slot] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 calc(var(--spacing) * 4);
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--os-tone-line);
+  border-radius: var(--radius);
+  background: var(--os-tone-wash);
+  color: var(--os-tone-text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.openspec-document h1[data-label]::before {
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--os-tone-bar) 85%, var(--foreground));
+  color: var(--os-tone-on);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  content: attr(data-label);
+}
+
+/*
+ * Section heading bars. The whole header row (chevron, title, count) is one quiet bar: a faint wash of the role's tone,
+ * a 1px outline and a small tone swatch before the title. The title text names the role, so colour is never the only cue.
+ */
+.openspec-document .os-section-header[data-bar] {
+  align-items: center;
+  gap: 0.125rem;
+  margin-block: calc(var(--spacing) * 6) calc(var(--spacing) * 2.5);
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 1px solid var(--os-tone-line);
+  border-radius: var(--radius);
+  background: var(--os-tone-wash);
+}
+
+.openspec-document .os-section-header[data-bar] .os-section-heading :is(h2, h3) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  /* Titles lean toward the foreground; the swatch carries the hue, so the title keeps its contrast in every variant. */
+  color: color-mix(in oklab, var(--os-tone-text) 72%, var(--foreground));
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.openspec-document .os-section-header[data-bar] .os-section-heading h2[data-weight='heavy'] {
+  font-weight: 600;
+}
+
+.openspec-document .os-section-header[data-bar] .os-section-toggle {
+  margin-block-start: 0;
+  color: var(--os-tone-text);
+}
+
+.openspec-document .os-section-header[data-bar] .os-section-count {
+  margin-block-start: 0;
+}
+
+/* Tone swatch: a role heading gets a filled square; a completed task group gets the same square hollow. */
+.openspec-document .os-section-header[data-bar] h2[data-slot]::before {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.625rem;
+  border-radius: 0.125rem;
+  background: var(--os-tone-bar);
+  vertical-align: 0.1em;
+  content: '';
+}
+
+.openspec-document .os-section[data-role='group-done'] > .os-section-header[data-bar] {
+  background: transparent;
+}
+
+.openspec-document .os-section[data-role='group-done'] > .os-section-header[data-bar] h2 {
+  color: var(--os-quiet-text);
+}
+
+.openspec-document .os-section[data-role='group-done'] > .os-section-header[data-bar] h2[data-slot]::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--os-tone-bar);
+}
+
+/* Delta and capability-list effects keep a label chip before the title; the chip outlines in the effect's tone. */
+.openspec-document :is(h2, h3)[data-effect]::before {
+  margin-inline-end: 0.5rem;
+  padding-inline: 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  vertical-align: 0.15em;
+  content: attr(data-label);
+}
+
+/* Sections: the chevron, heading and count stay in one row; the body is kept mounted for annotations. */
+.openspec-document .os-section[data-kind='requirement'] {
+  margin-block: 0.75rem;
+}
+
+.openspec-document .os-section[data-kind='scenario'] {
+  margin-inline-start: 0.75rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--os-line);
+}
+
+.openspec-document .os-section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.openspec-document .os-section-heading {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.openspec-document .os-section-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-block-start: 0.5rem;
+  border-radius: var(--radius);
+  color: inherit;
+}
+
+/* Touch: the 28px chevron keeps its look, and an invisible halo brings the target to 44px without growing the bar. */
+@media (pointer: coarse) {
+  .openspec-document .os-section-toggle {
+    position: relative;
+  }
+
+  .openspec-document .os-section-toggle::after {
+    position: absolute;
+    inset: -0.5rem;
+    content: '';
+  }
+}
+
+.openspec-document .os-section-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.openspec-document .os-section-chevron {
+  transition: transform 180ms ease;
+}
+
+.openspec-document .os-section-toggle[aria-expanded='false'] .os-section-chevron {
+  transform: rotate(-90deg);
+}
+
+/* Requirement and scenario headings have no bar: centre the chevron on the title and keep the heading's own margin small. */
+.openspec-document .os-section-header:not([data-bar]) {
+  align-items: center;
+}
+
+.openspec-document .os-section-header:not([data-bar]) .os-section-toggle {
+  margin-block-start: 0;
+}
+
+.openspec-document .os-section-header:not([data-bar]) .os-section-heading :is(h3, h4) {
+  margin-block: 0.375rem;
+}
+
+.openspec-document .os-section-count {
+  flex: none;
+  margin-block-start: 0.6875rem;
+  color: var(--os-count-text);
+  font-family: var(--app-font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.openspec-document .os-section-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 180ms ease, visibility 180ms ease;
+}
+
+/* Tailwind's preflight hides [hidden] with !important; folding needs the grid row to animate instead. */
+.openspec-document .os-section-body[hidden] {
+  display: grid !important;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+.openspec-document .os-section-body-inner {
+  min-width: 0;
+  min-height: 0;
+}
+
+.openspec-document .os-section-body[hidden] > .os-section-body-inner {
+  overflow: hidden;
+}
+
+/*
+ * Marks: the source text is styled in place. Frequent keywords (SHALL, WHEN, THEN, task IDs) change weight and colour
+ * only, with no fill, so a spec full of them stays calm; the rare ones (BREAKING, Verify:) keep a tint to stand out.
+ */
+.openspec-document .os-mark {
+  border-radius: 0.25rem;
+  padding-inline: 0.1875rem;
+  background: var(--os-tone-tint);
+  color: var(--os-tone-text);
+}
+
+.openspec-document .os-mark-requirement-tag,
+.openspec-document .os-mark-scenario-tag {
+  --os-tone: var(--os-neutral);
+  display: inline-block;
+  margin-inline-end: 0.375rem;
+  padding-inline: 0.4375rem;
+  border: 1px solid var(--os-line);
+  background: none;
+  color: var(--os-count-text);
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+}
+
+.openspec-document .os-mark-normative {
+  --os-tone: var(--os-neutral);
+  padding-inline: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--foreground) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.openspec-document .os-mark-scenario-condition,
+.openspec-document .os-mark-scenario-outcome {
+  padding-inline: 0;
+  background: none;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.openspec-document .os-mark-scenario-condition {
+  --os-tone: var(--os-teal);
+}
+
+.openspec-document .os-mark-scenario-outcome {
+  --os-tone: var(--os-violet);
+}
+
+.openspec-document .os-mark-breaking {
+  --os-tone: var(--os-rose);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.openspec-document .os-mark-verify {
+  --os-tone: var(--os-teal);
+  font-weight: 600;
+}
+
+.openspec-document .os-mark-task-id {
+  --os-tone: var(--os-neutral);
+  padding-inline: 0;
+  background: none;
+  color: var(--os-count-text);
+  font-family: var(--app-font-mono);
+  font-size: 0.8125em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Completed tasks read quieter than open ones; their text still meets the contrast requirement. */
+.openspec-document li.task-list-item:has(> input:checked, > p > input:checked) {
+  color: var(--os-quiet-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .openspec-document .os-section-body,
+  .openspec-document .os-section-chevron {
+    transition: none;
+  }
+}
+
+/*
+ * Compact profile, structure pass. The recognised-artifact chrome (title panel, section bars, requirement and scenario
+ * blocks) sets its own margins with higher specificity than the element rules above, so the compact values are restated
+ * here, after them. Hit targets keep their size; only the space around titles shrinks.
+ */
+.openspec-document.openspec-document-compact h1[data-slot] {
+  margin: 0 0 calc(var(--spacing) * 3);
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-2xl);
+  line-height: 1.3;
+}
+
+.openspec-document.openspec-document-compact .os-section-header[data-bar] {
+  margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 1.5);
+  padding-block: 0.125rem;
+}
+
+.openspec-document.openspec-document-compact .os-section-header[data-bar] .os-section-heading :is(h2, h3) {
+  font-size: var(--text-lg);
+}
+
+.openspec-document.openspec-document-compact .os-section-header:not([data-bar]) .os-section-heading :is(h3, h4) {
+  margin-block: 0.25rem;
+}
+
+.openspec-document.openspec-document-compact .os-section[data-kind='requirement'] {
+  margin-block: 0.5rem;
+}
+
+.openspec-document.openspec-document-compact .os-section[data-kind='scenario'] {
+  margin-inline-start: 0.5rem;
+  padding-inline-start: 0.625rem;
+}

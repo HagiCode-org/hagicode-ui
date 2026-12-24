@@ -1,0 +1,535 @@
+/*
+ * Closing format: Conclusion, Assumptions, Next step. `remarkFinalResponseShapes` marks the structure the
+ * output format already mandates, and this file gives each part the shape that tells its job:
+ *
+ *   conclusion   the bold lead sentence is the verdict, set as the headline of the panel
+ *   assumptions  each Assumption / Reason / Impact triple is one flat ledger row (hairline, no fill); "None" is one quiet line
+ *   next step    numbered actions on a rail; the first, recommended one is lifted onto its own fill
+ *
+ * Colors are theme tokens only. Specificity is raised with the section element on purpose: the renderer's own
+ * element classes (`my-2`, list utilities) and the unlayered `.prose` list color target the same elements, so
+ * colors that must win carry `!important` (see DESIGN.md, the prose rule note).
+ */
+
+/* Conclusion: the verdict. */
+
+/* `.markdown-content` raises the weight past the transcript rule that pins a paragraph to the inherited size. */
+.markdown-content section[data-final-section='conclusion'] > p[data-final-lead] {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+section[data-final-section='conclusion'] > p[data-final-lead] + ul,
+section[data-final-section='conclusion'] > p[data-final-lead] + ol {
+  margin-top: 0;
+}
+
+/* Assumptions: a ledger. Usually nothing needs a decision here, so it stays flat: hairlines, no fills, no tints. */
+
+section[data-final-section='assumptions'] ul[data-final-ledger] {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+section[data-final-section='assumptions'] li[data-assumption] {
+  padding: 0.375rem 0;
+}
+
+section[data-final-section='assumptions'] li[data-assumption] + li[data-assumption] {
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+section[data-final-section='assumptions'] ul[data-assumption-parts] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 4);
+  margin: 0.25rem 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+section[data-final-section='assumptions'] li[data-assumption-part] {
+  margin: 0;
+  color: color-mix(in oklab, var(--foreground) 80%, transparent) !important;
+}
+
+/* The three labels are plain muted text; the words carry the meaning, not a color. */
+section[data-final-section='assumptions'] strong[data-assumption-label] {
+  margin-inline-end: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground) !important;
+}
+
+/* The shape drops the source colon from the text; as plain labels they need it back, drawn so copy stays clean. */
+section[data-final-section='assumptions'] strong[data-assumption-label]::after {
+  content: ':';
+}
+
+/* "None": nothing to report is one quiet line, so a reader can skip the section at a glance. */
+
+section[data-final-section='assumptions'][data-final-empty='true'] {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+/* `.prose h2` sets `width: 100%`, which would push the line to the far edge. */
+section[data-final-section='assumptions'][data-final-empty='true'] > h2 {
+  width: auto;
+  margin-bottom: 0;
+}
+
+section[data-final-section='assumptions'][data-final-empty='true'] > p {
+  margin: 0;
+  color: var(--muted-foreground) !important;
+}
+
+/* Next step: a rail of actions. */
+
+section[data-final-section='next-step'] ol[data-final-steps] {
+  display: grid;
+  /* A grid track is `auto` by default and grows to its widest unbreakable word, which pushes a long token past the card. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 0 !important;
+  list-style: none;
+  counter-reset: final-step;
+}
+
+section[data-final-section='next-step'] li[data-step] {
+  position: relative;
+  min-width: 0;
+  min-height: 2rem;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5) calc(var(--spacing) * 1) calc(var(--spacing) * 10);
+  border-radius: 8px;
+  counter-increment: final-step;
+  color: color-mix(in oklab, var(--foreground) 88%, transparent) !important;
+  /* `break-words` only breaks a word that cannot fit a line of its own; `anywhere` also lowers the min-content width. */
+  overflow-wrap: anywhere;
+}
+
+/* A fenced block inside a step scrolls in its own box instead of widening the row. */
+section[data-final-section='next-step'] li[data-step] pre {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+section[data-final-section='next-step'] li[data-step]::before {
+  content: counter(final-step);
+  position: absolute;
+  top: 0.25rem;
+  left: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background-color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--foreground);
+}
+
+section[data-final-section='next-step'] li[data-step-primary] {
+  background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+section[data-final-section='next-step'] li[data-step-primary]::before {
+  background-color: color-mix(in oklab, var(--primary) 45%, transparent);
+}
+
+section[data-final-section='next-step'] strong[data-step-action] {
+  font-weight: 600;
+  color: var(--foreground) !important;
+}
+
+/* `.markdown-content` keeps the primary phrase size ahead of the transcript size pin (docs/design/transcript-rendering.md). */
+.markdown-content section[data-final-section='next-step'] li[data-step-primary] strong[data-step-action] {
+  font-size: 1rem;
+}
+
+/* One follow-up written as a sentence takes the primary row's fill, without a number. */
+section[data-final-section='next-step'] > p[data-step-primary] {
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  border-radius: 8px;
+  background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+/*
+ * Selectable steps: only in the live session panel, where the renderer gives them a selection context.
+ * The row stays a list item. The keycap is a real button (a 2rem hit area around the 1.5rem badge) that carries the
+ * focus ring and aria-pressed; the row also takes a plain pointer click as a larger target. Hover sharpens the
+ * surface without moving the row, and selecting a step fires a single finite lock-in (sheen sweep, border snap,
+ * keycap ignition, check stroke draw-in; the check glyph morphs within 160ms with no delay and not at all under reduced motion) that rests cleanly and never blocks rapid repeat toggling.
+ * Selected state has one strong accent signal, the solid keycap; the row border is neutral so the primary row keeps
+ * its own tint and stays distinguishable when several rows are selected.
+ */
+
+section[data-final-section='next-step'] li[data-step-control] {
+  cursor: pointer;
+  overflow: hidden;
+  padding-inline-end: calc(var(--spacing) * 7);
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 130ms ease-out;
+}
+
+section[data-final-section='next-step'] li[data-step-control]:hover {
+  background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+section[data-final-section='next-step'] li[data-step-primary][data-step-control]:not([data-step-selected='true']):hover {
+  background-color: color-mix(in oklab, var(--primary) 17%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 32%, transparent);
+}
+
+/* The button, not the row, takes focus. The ring sits inside its box so the row's overflow clip never cuts it. */
+section[data-final-section='next-step'] button[data-step-button] {
+  position: absolute;
+  top: 0;
+  left: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+section[data-final-section='next-step'] button[data-step-button]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Selected: a neutral fill and border. The primary row keeps its own 12% primary fill, so the two stay apart. */
+section[data-final-section='next-step'] li[data-step-control][data-step-selected='true'] {
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  /* The border token is the one the theme checker holds at 3:1 against the page; a foreground tint at 34% only reached 1.8:1 to 2.0:1. */
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+section[data-final-section='next-step'] li[data-step-primary][data-step-control][data-step-selected='true'] {
+  background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+section[data-final-section='next-step'] li[data-step-control][data-step-selected='true']:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 65%, var(--foreground));
+}
+
+@media (hover: none) {
+  section[data-final-section='next-step'] li[data-step-control] {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent);
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true'] {
+    box-shadow: inset 0 0 0 1.5px var(--border);
+  }
+}
+
+/* The key hint takes the place of the list counter for steps 1 to 9; later steps keep the counter. */
+section[data-final-section='next-step'] li[data-step][data-step-key]::before {
+  content: none;
+}
+
+section[data-final-section='next-step'] span[data-step-key-badge] {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 6px;
+  background-color: color-mix(in oklab, var(--background) 55%, var(--muted));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--foreground) 18%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--foreground);
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 140ms ease-out,
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+section[data-final-section='next-step'] li[data-step-primary][data-step-control] span[data-step-key-badge] {
+  background-color: color-mix(in oklab, var(--primary) 22%, var(--muted));
+  /* The foreground, not the primary text colour: on this tinted keycap the primary text fell to 3.4:1 in some themes. */
+  color: var(--foreground);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--primary) 36%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--primary) 28%, transparent);
+}
+
+section[data-final-section='next-step'] li[data-step-control]:hover span[data-step-key-badge],
+section[data-final-section='next-step'] button[data-step-button]:focus-visible span[data-step-key-badge] {
+  transform: translateY(-0.5px);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--primary) 42%, transparent),
+    inset 0 -1.5px 0 color-mix(in oklab, var(--primary) 34%, transparent);
+}
+
+section[data-final-section='next-step'] button[data-step-button]:active span[data-step-key-badge] {
+  transform: translateY(1px) scale(0.94);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 55%, transparent);
+  transition-duration: 70ms;
+}
+
+section[data-final-section='next-step'] li[data-step-control][data-step-selected='true'] span[data-step-key-badge],
+section[data-final-section='next-step'] li[data-step-control][data-step-selected='true']:not([data-step-key])::before {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--primary-foreground) 14%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+
+section[data-final-section='next-step'] svg[data-step-check],
+section[data-final-section='next-step'] svg[data-step-check-hint] {
+  position: absolute;
+  top: 50%;
+  right: 0.625rem;
+  translate: 0 -50%;
+  pointer-events: none;
+  color: var(--primary-text);
+}
+
+section[data-final-section='next-step'] svg[data-step-check-hint] {
+  opacity: 0;
+  transform: scale(0.86);
+  transition:
+    opacity 140ms ease-out,
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+section[data-final-section='next-step'] li[data-step-control]:hover svg[data-step-check-hint],
+section[data-final-section='next-step'] li[data-step-control]:has(button[data-step-button]:focus-visible) svg[data-step-check-hint] {
+  opacity: 0.42;
+  transform: scale(1);
+}
+
+@media (hover: none) {
+  section[data-final-section='next-step'] svg[data-step-check-hint] {
+    opacity: 0.28;
+    transform: scale(1);
+  }
+}
+
+/* One-shot lock-in sequence on unselected -> selected transition. */
+@media (prefers-reduced-motion: no-preference) {
+  section[data-final-section='next-step'] li[data-step-control][data-step-just-selected='true'] {
+    animation: nextStepRowLock 460ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-just-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 15%, color-mix(in oklab, var(--primary) 18%, transparent) 48%, color-mix(in oklab, var(--primary-foreground) 12%, transparent) 52%, transparent 82%);
+    animation: nextStepSheen 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-just-selected='true'] span[data-step-key-badge] {
+    animation: nextStepKeycapLock 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-just-selected='true'] svg[data-step-check] {
+    animation: nextStepCheckStamp 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-just-selected='true'] svg[data-step-check] path {
+    stroke-dasharray: 24;
+    animation: nextStepCheckDraw 160ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  section[data-final-section='next-step'] li[data-step-control],
+  section[data-final-section='next-step'] span[data-step-key-badge],
+  section[data-final-section='next-step'] svg[data-step-check-hint] {
+    transition:
+      background-color 140ms linear,
+      box-shadow 140ms linear,
+      color 140ms linear,
+      opacity 140ms linear;
+  }
+
+  section[data-final-section='next-step'] li[data-step-control]:hover span[data-step-key-badge],
+  section[data-final-section='next-step'] button[data-step-button]:focus-visible span[data-step-key-badge],
+  section[data-final-section='next-step'] button[data-step-button]:active span[data-step-key-badge] {
+    transform: none;
+  }
+
+  /* The Morph Once Rule: under reduced motion the check swaps in at once, with no draw, stamp or fade. */
+  section[data-final-section='next-step'] svg[data-step-check-hint] {
+    transition: none;
+  }
+}
+
+@keyframes nextStepRowLock {
+  from {
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--primary) 82%, transparent);
+  }
+}
+
+@keyframes nextStepSheen {
+  0% {
+    opacity: 0.95;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes nextStepKeycapLock {
+  0% {
+    transform: scale(0.88);
+  }
+  45% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes nextStepCheckStamp {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes nextStepCheckDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+ * The continuation footer under the next steps ("continue in a new session / proposal"). Its layout and colours are theme
+ * tokens in FinalResponseSection.tsx; the only rule here keeps it out of a printed page (in the print block below).
+ */
+
+/*
+ * Forced colors (Windows high contrast): the engine drops box-shadow and every background, so the selected fill, the
+ * inset border and the keycap fill vanish. The state is drawn with outlines and system colours instead: a hairline on
+ * every selectable row, a 2px Highlight outline when selected, a bordered keycap, and a Highlight keycap with
+ * HighlightText when selected. The check glyph already draws as a stroke.
+ */
+@media (forced-colors: active) {
+  section[data-final-section='next-step'] li[data-step-control] {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  section[data-final-section='next-step'] > p[data-step-primary] {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+
+  section[data-final-section='next-step'] span[data-step-key-badge] {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true'] span[data-step-key-badge],
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true']:not([data-step-key])::before {
+    forced-color-adjust: none;
+    border: 1px solid Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  section[data-final-section='next-step'] svg[data-step-check] {
+    color: Highlight;
+  }
+
+  section[data-final-section='next-step'] svg[data-step-check-hint] {
+    color: GrayText;
+  }
+
+  section[data-final-section='next-step'] button[data-step-button]:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/*
+ * Print: backgrounds are not printed by default, so the solid selected keycap would print white numerals on white
+ * paper. Every keycap becomes a ringed numeral, the selected one with a heavier ring, and the hover cue disappears.
+ */
+@media print {
+  section[data-final-section='next-step'] li[data-step-control] {
+    overflow: visible;
+  }
+
+  section[data-final-section='next-step'] > div[data-final-footer] {
+    display: none;
+  }
+
+  section[data-final-section='next-step'] span[data-step-key-badge],
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true'] span[data-step-key-badge],
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true']:not([data-step-key])::before {
+    border: 1px solid currentColor;
+    background: none;
+    box-shadow: none;
+    color: CanvasText;
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true'] span[data-step-key-badge],
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true']:not([data-step-key])::before {
+    border-width: 2px;
+  }
+
+  section[data-final-section='next-step'] li[data-step-control][data-step-selected='true'] {
+    box-shadow: none;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  section[data-final-section='next-step'] svg[data-step-check] {
+    color: CanvasText;
+  }
+
+  section[data-final-section='next-step'] svg[data-step-check-hint] {
+    display: none;
+  }
+}
