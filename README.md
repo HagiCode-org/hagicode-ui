@@ -60,7 +60,7 @@ An app without Tailwind (Astro, Docusaurus) can use `theme.css` alone.
 
 ## Demo
 
-Live examples: <https://ui.hagicode.com>. Each one lives in `demo/examples/`, and the page shows that file as its code.
+Live examples: <https://ui.hagicode.com>, a gallery of the 73 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
 
 ```bash
 pnpm run demo          # local dev server
