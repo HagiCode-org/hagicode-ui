@@ -2,7 +2,6 @@ import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } fr
 import { useUiText } from '../ui-text.js'
 import { renderMermaid, type MermaidHandle, type MermaidInteractionConfig, type MermaidLabelOverrides, type MermaidTokens } from '@hagicode/hagilight-mermaid'
 import { useColorMode } from '../color-mode.js'
-import { capToNaturalWidth } from './mermaid-natural-size.js'
 
 type MermaidPreset = NonNullable<Parameters<typeof renderMermaid>[2]>['preset']
 
@@ -41,18 +40,6 @@ const MERMAID_TOKENS: MermaidTokens = {
   primary: '--primary',
   accent: '--accent',
   primaryForeground: '--primary-foreground',
-}
-
-/** The enlarged viewer is a native dialog that the renderer appends inside the diagram. */
-const VIEWER_DIALOG_SELECTOR = 'dialog.mermaid-viewer'
-
-/**
- * Esc closes the enlarged viewer and nothing else. A drawer around the diagram listens for Esc on the
- * document during the capture phase, so the keydown stops at the window, which captures first.
- */
-function keepEscapeInViewer(event: KeyboardEvent) {
-  if (event.key !== 'Escape') return
-  if (event.target instanceof Element && event.target.closest(VIEWER_DIALOG_SELECTOR)) event.stopPropagation()
 }
 
 /**
@@ -121,6 +108,9 @@ export const MermaidDiagram = React.memo(
         tokens: MERMAID_TOKENS,
         interaction,
         entrance,
+        // Never wider than drawn, so a small diagram is not scaled up to the column.
+        fit: 'natural',
+        onViewerOpen,
         className: 'my-4',
       })
       handleRef.current = handle
@@ -135,37 +125,6 @@ export const MermaidDiagram = React.memo(
     useEffect(() => {
       handleRef.current?.update({ source: chart, mode, preset, labels })
     }, [chart, mode, preset, labels])
-
-    // The renderer reports no render, open or close event, so watch the host: cap each drawn diagram at its natural
-    // width, and follow the viewer's dialog. Removal of the dialog covers Esc, close and teardown.
-    useEffect(() => {
-      const host = hostRef.current
-      if (!host) return undefined
-
-      let release: (() => void) | null = null
-      const sync = () => {
-        capToNaturalWidth(host)
-        const viewerOpen = host.querySelector(VIEWER_DIALOG_SELECTOR) !== null
-        if (viewerOpen && !release) {
-          release = onViewerOpen?.() ?? (() => {})
-          window.addEventListener('keydown', keepEscapeInViewer, true)
-        } else if (!viewerOpen && release) {
-          release()
-          release = null
-          window.removeEventListener('keydown', keepEscapeInViewer, true)
-        }
-      }
-
-      const observer = new MutationObserver(sync)
-      observer.observe(host, { childList: true, subtree: true })
-      capToNaturalWidth(host)
-      return () => {
-        observer.disconnect()
-        release?.()
-        release = null
-        window.removeEventListener('keydown', keepEscapeInViewer, true)
-      }
-    }, [])
 
     return <div ref={hostRef} className={className} onDoubleClick={expandOnDoubleClick ? () => handleRef.current?.expand() : undefined} />
   }),
