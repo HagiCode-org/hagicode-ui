@@ -8,6 +8,9 @@ import { ConfirmDialog } from '../dist/confirm-dialog.js'
 import { RollingNumber } from '../dist/rolling-number.js'
 import { SettingsCard } from '../dist/settings-card.js'
 import { SettingsRow, SettingsToggleRow } from '../dist/settings-row.js'
+import { BreadcrumbEllipsis } from '../dist/breadcrumb.js'
+import { PaginationEllipsis } from '../dist/pagination.js'
+import { SidebarProvider, SidebarTrigger } from '../dist/sidebar.js'
 import { TabPanelFixed } from '../dist/tab-panel-fixed.js'
 
 test('a settings row takes the density of its card and an id of its own', () => {
@@ -42,4 +45,10 @@ test('a tab panel shows its first tab and names the overflow trigger', () => {
   assert.match(html, /data-slot="tab-strip"/)
   assert.match(html, /plan body/)
   assert.match(html, /aria-label="More"/)
+})
+
+test('the hidden names of icon-only parts can be translated', () => {
+  assert.match(renderToStaticMarkup(h(BreadcrumbEllipsis, { label: '更多' })), />更多</)
+  assert.match(renderToStaticMarkup(h(PaginationEllipsis)), />More pages</)
+  assert.match(renderToStaticMarkup(h(SidebarProvider, null, h(SidebarTrigger, { label: '切换侧栏' }))), />切换侧栏</)
 })
