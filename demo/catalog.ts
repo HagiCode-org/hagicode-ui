@@ -44,6 +44,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('actions', 'action-emphasis', 'Action emphasis', '操作强调', 'A glowing edge and a sheen for a call to action. Class names only, around any button.', '主要操作的发光边缘和光带。只提供类名，套在任意按钮外。', 'glow highlight sheen 强调 光效 发光'),
   entry('actions', 'responsive-overflow-actions', 'Overflow actions', '溢出操作栏', 'Actions that fold into a menu when the row is narrow.', '行宽不够时，操作自动收进菜单。', 'toolbar responsive more 工具栏 更多 折叠 响应式'),
   entry('actions', 'demo-bar', 'Demo bar', '演示工具条', 'Says a page is a demo, with links and actions; it collapses to one button. mountDemoBar adds it from plain code.', '说明当前页面是演示版，带链接和操作，可收起为一个按钮。mountDemoBar 可在普通脚本里挂载。', 'banner web demo toolbar notice 横幅 在线演示 提示条'),
+  entry('actions', 'demo-tour', 'Demo tours', '演示导览', 'The guided tours of a web demo, with search, catalogs, levels and tags.', '网页演示的导览列表，带搜索、分类、级别和标签。', 'guided tour onboarding search catalog tags 引导 流程 搜索 分类 标签'),
   entry('actions', 'back-to-top-button', 'Back to top', '回到顶部', 'Appears after scrolling a container. Pass label to translate it.', '容器滚动后出现。传入 label 可翻译文字。', 'scroll 滚动 返回顶部'),
 
   entry('forms', 'input', 'Input', '输入框', 'Single-line field with invalid and disabled states.', '单行输入，含校验错误和禁用状态。', 'text field textbox 文本框'),

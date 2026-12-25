@@ -69,6 +69,11 @@ body.driver-active [data-slot='demo-bar'] {
   display: none;
 }
 
+/* The large list of tours reaches the bottom of the window, where the demo bar would cover it. */
+body:has([data-slot='demo-tour-browser']) [data-slot='demo-bar'] {
+  display: none;
+}
+
 /* The consent popup stays answerable while a tour runs. */
 body.driver-active :is(.hagilight-consent-host, [data-hagilight-consent]) {
   z-index: 1000000001;

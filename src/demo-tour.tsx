@@ -1,10 +1,13 @@
 // The guided tours of the web demos: a named flow that driver.js narrates while the page is worked for the visitor.
 // The flows and their texts are the demo's own.
-import { useEffect, useRef } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { driver, type DriveStep } from 'driver.js'
-import { Button } from './button.js'
+import { DemoTourBrowser, DemoTourList, demoTourHref, type DemoTourBrowseLabels, type DemoTourCatalog, type DemoTourIcon } from './demo-tour-list.js'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './dialog.js'
+import { cn } from './utils.js'
+
+export { DemoTourBrowser, DemoTourList, demoTourHref, filterDemoTours } from './demo-tour-list.js'
+export type { DemoTourBrowseLabels, DemoTourBrowserProps, DemoTourCatalog, DemoTourIcon, DemoTourListProps, DemoTourQuery } from './demo-tour-list.js'
 
 /**
  * Done for the visitor when they move on from the step. `shortcut` sends the primary chord (Ctrl, or ⌘ on macOS) with
@@ -21,17 +24,28 @@ export interface DemoTourStep {
   act?: DemoTourAction
 }
 
+/** How much a visitor needs to know before a tour. */
+export type DemoTourLevel = 'beginner' | 'basic' | 'advanced'
+
 export interface DemoTour {
   /** The name in the link. Once a link is published it keeps naming the same tour. */
   id: string
   title: string
   summary: string
+  icon?: DemoTourIcon
+  /** The `id` of one of the catalogs. A tour without one is listed under all of them only. */
+  catalog?: string
+  /** Short labels in the app's language, shown on the tour and offered as filters. */
+  tags?: readonly string[]
+  level?: DemoTourLevel
+  /** More words the search matches, never shown: other names, the other language. */
+  keywords?: string
   /** Puts the demo in the state the tour starts from. Called before the app loads. */
   prepare?: () => void
   steps: readonly DemoTourStep[]
 }
 
-export interface DemoTourLabels {
+export interface DemoTourLabels extends DemoTourBrowseLabels {
   /** Heading of the list of tours. */
   heading: string
   next: string
@@ -45,6 +59,8 @@ export interface DemoTourLabels {
 export interface DemoToursOptions {
   /** Read on every use, so the texts follow the app's language. */
   tours: () => readonly DemoTour[]
+  /** The groups the tours are filed under, in the order they are listed. Read on every use. */
+  catalogs?: () => readonly DemoTourCatalog[]
   labels: () => DemoTourLabels
   /**
    * For a demo with a boot screen: a selector that matches once the page can be seen. A tour begins when it does, and
@@ -63,49 +79,11 @@ export interface DemoTours {
 }
 
 const PARAM = 'tour'
+// A longer list, or one with anything to filter by, gets the large dialog with search.
+const SHORT_LIST = 6
 // The app may still be loading at the first step; a later one only waits for the action before it.
 const FIRST_WAIT_MS = 30_000
 const STEP_WAIT_MS = 10_000
-
-/** The link that starts a tour. It loads the demo afresh, so every run begins in the same state. */
-export function demoTourHref(id: string): string {
-  return `/?${new URLSearchParams({ [PARAM]: id })}`
-}
-
-export interface DemoTourListProps {
-  tours: readonly DemoTour[]
-  stepCount: string
-}
-
-/** The tours as links, one row each. */
-export function DemoTourList({ tours, stepCount }: DemoTourListProps) {
-  const list = useRef<HTMLUListElement>(null)
-  // A tour starts from a load. An app that routes its own links would take the click and only change the address, so
-  // the click stops at `window`, which hears it before any listener of the app's on `document`.
-  useEffect(() => {
-    const keep = (event: Event) => {
-      if (list.current?.contains(event.target as Node)) event.stopPropagation()
-    }
-    window.addEventListener('click', keep, true)
-    return () => window.removeEventListener('click', keep, true)
-  }, [])
-
-  return (
-    <ul ref={list} data-slot="demo-tour-list" className="m-0 flex list-none flex-col gap-2 overflow-y-auto p-0">
-      {tours.map((tour) => (
-        <li key={tour.id}>
-          <Button asChild variant="outline" className="h-auto w-full flex-col items-start gap-0.5 px-3 py-2.5 text-left whitespace-normal">
-            <a href={demoTourHref(tour.id)}>
-              <span className="text-sm font-semibold">{tour.title}</span>
-              <span className="text-[0.8125rem] leading-5 font-normal text-muted-foreground">{tour.summary}</span>
-              <span className="text-xs font-normal text-muted-foreground">{stepCount.replace('{{total}}', String(tour.steps.length))}</span>
-            </a>
-          </Button>
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`)
 
@@ -244,7 +222,7 @@ function run(tour: DemoTour, labels: DemoTourLabels, onFail: DemoToursOptions['o
  * The guided tours of a demo. A tour starts from a link (`?tour=<id>`), which `open()` also leads to. Call this before
  * the app is imported: it reads the address and runs the named tour's `prepare`.
  */
-export function createDemoTours({ tours, labels, readySelector, onFail }: DemoToursOptions): DemoTours {
+export function createDemoTours({ tours, catalogs, labels, readySelector, onFail }: DemoToursOptions): DemoTours {
   // Read now: the app's router may rewrite the address while it loads.
   let requested = new URL(window.location.href).searchParams.get(PARAM)
   const find = () => tours().find((tour) => tour.id === requested)
@@ -259,13 +237,26 @@ export function createDemoTours({ tours, labels, readySelector, onFail }: DemoTo
       root = createRoot(host)
     }
     const text = labels()
+    const all = tours()
+    const groups = catalogs?.() ?? []
+    const large = all.length > SHORT_LIST || all.some((tour) => tour.level || tour.tags?.length || groups.some((group) => group.id === tour.catalog))
     root.render(
       <Dialog open={open} onOpenChange={render}>
-        <DialogContent closeLabel={text.close} className="flex flex-col" aria-describedby={undefined}>
+        <DialogContent
+          closeLabel={text.close}
+          className={cn('flex flex-col', large && 'h-[min(44rem,90dvh)] max-w-5xl gap-3 max-sm:w-[calc(100vw-1rem)]')}
+          aria-describedby={undefined}
+          // The search field would raise the keyboard of a touch screen over the list.
+          onOpenAutoFocus={(event) => {
+            if (!large || !window.matchMedia('(pointer: coarse)').matches) return
+            event.preventDefault()
+            ;(event.currentTarget as HTMLElement).focus()
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{text.heading}</DialogTitle>
           </DialogHeader>
-          <DemoTourList tours={tours()} stepCount={text.stepCount} />
+          {large ? <DemoTourBrowser tours={all} catalogs={groups} labels={text} /> : <DemoTourList tours={all} catalogs={groups} stepCount={text.stepCount} />}
         </DialogContent>
       </Dialog>,
     )

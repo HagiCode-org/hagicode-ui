@@ -137,6 +137,40 @@ const tours = createDemoTours({
 void import('../main').then(tours.start)
 ```
 
+A demo with many tours files them in catalogs and gives each what helps to find it. All of it is optional:
+
+```ts
+import { MessageSquare } from 'lucide-react'
+
+createDemoTours({
+  catalogs: () => [{ id: 'sessions', title: 'Sessions', icon: MessageSquare }],
+  tours: () => [
+    {
+      id: 'send-message',
+      title: 'Send a message',
+      summary: 'Watch the reply arrive',
+      icon: MessageSquare, // else the catalog's
+      catalog: 'sessions',
+      level: 'beginner', // or 'basic', 'advanced'
+      tags: ['chat'],
+      keywords: 'prompt ask', // searched, never shown
+      steps: [],
+    },
+  ],
+  labels: () => ({ heading: 'Guided tours', next: 'Next', done: 'Done', close: 'Close', stepCount: '{{total}} steps' }),
+})
+```
+
+- The list opens as a large dialog with a search field once there are more than six tours, or any has a catalog, a level
+  or tags; a shorter plain list stays small. Only the filters the tours carry are shown. The demo bar is hidden while
+  the large dialog is open.
+- The search needs every word to appear in the title, summary, tags, catalog title or `keywords`. Enter starts the first
+  match. Catalog, level and tags narrow each other; any one of the chosen tags is enough.
+- `title`, `summary`, `tags` and catalog titles are in the app's language. The texts of search and filters default to
+  English: pass `search`, `clearSearch`, `all`, `beginner`, `basic`, `advanced`, `catalogs`, `level`, `tags`, `empty`,
+  `clear` and `tourCount` in `labels` to translate them.
+- `DemoTourBrowser` and `filterDemoTours` are exported for a demo that places the list itself.
+
 - `target` is the `data-tour` value of an element in the app. The first visible one is taken, and the tour waits for it.
   For `press` it goes on the control itself: the press is not passed down to a button inside.
 - `act` is `press`, `fill` (an `input` or `textarea`) or `shortcut` (`{ type: 'shortcut', code: 'KeyK' }`, which sends the primary chord, Ctrl or ⌘, with that key code to the page). It runs when the visitor moves on from the step, so a shortcut that opens a panel is set on the step before the panel's own step. There is no way back a step, since what was done stays done.
