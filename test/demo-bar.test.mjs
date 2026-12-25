@@ -26,12 +26,14 @@ test('a message stands in for the notice, on the collapsed bar too', () => {
   }
 })
 
-test('it floats above the consent popup by default, and the top row covers nothing', () => {
+test('it floats by default, clear of the consent popup, and the top row covers nothing', () => {
   const floating = renderToStaticMarkup(h(DemoBar, { notice: 'A demo' }))
   assert.match(floating, /data-placement="floating"/)
+  // Narrow windows lift the bar above the popup; wide ones keep it at the bottom, left of the popup.
   assert.match(floating, /--hagilight-consent-clearance/)
+  assert.match(floating, /min-\[75rem\]:in-\[\[data-hagilight-consent-open\]\]:bottom-3/)
   const top = renderToStaticMarkup(h(DemoBar, { notice: 'A demo', placement: 'top' }))
-  assert.doesNotMatch(top, /\bfixed\b/)
+  assert.doesNotMatch(top, /\bfixed\b|consent/)
 })
 
 test('it can be collapsed only when something takes the change, under the name given', () => {

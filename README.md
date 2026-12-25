@@ -166,7 +166,10 @@ bar.flash('The demo does not do this.')
 The visitor can collapse the bar to one button that shows `title`; the choice lasts as long as the tab, and
 `onCollapsedChange` reports it. `update` changes the texts, for example after a language change. `placement: 'top'` gives a full-width row above the
 app instead of the floating bar. The bar takes its colours from the app's theme tokens, so the app's stylesheet has to
-be on the page. A floating bar stays above an open Hagilight consent popup (`--hagilight-consent-clearance`).
+be on the page. While a Hagilight consent popup is open, a floating bar stays at the bottom and centres in the room left of the popup
+in a window 75rem or wider; in a narrower one it moves above the popup (`--hagilight-consent-clearance`). A `className`
+that sets the bar's `bottom` or `left` has to repeat the `min-[75rem]:in-[[data-hagilight-consent-open]]:` variants to
+hold on wide windows.
 
 ## Text
 

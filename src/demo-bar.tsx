@@ -26,8 +26,8 @@ export interface DemoBarProps extends Omit<React.ComponentProps<'div'>, 'childre
   message?: React.ReactNode
   items?: readonly DemoBarItem[]
   /**
-   * `floating` (default) lies over the bottom of the page, above an open consent popup. `top` is a full-width row in
-   * the flow, so it covers nothing.
+   * `floating` (default) lies over the bottom of the page. While a consent popup is open it moves left of the popup in a
+   * window 75rem or wider, and above it in a narrower one. `top` is a full-width row in the flow, so it covers nothing.
    */
   placement?: 'floating' | 'top'
   collapsed?: boolean
@@ -39,8 +39,13 @@ export interface DemoBarProps extends Omit<React.ComponentProps<'div'>, 'childre
   expandLabel?: string
 }
 
+// The consent popup takes only the bottom right corner (24rem wide, 1rem in from the edge). A window wide enough for
+// both keeps the bar on the bottom edge, centred in what the popup and a 0.75rem gap leave; a narrower one lifts it.
+const besideConsent =
+  'min-[75rem]:in-[[data-hagilight-consent-open]]:bottom-3 min-[75rem]:in-[[data-hagilight-consent-open]]:left-[calc(50vw-12.875rem)] min-[75rem]:in-[[data-hagilight-consent-open]]:max-w-[calc(100vw-25.75rem-24px)]'
+
 const placements = {
-  floating: 'fixed bottom-[calc(12px+var(--hagilight-consent-clearance,0px))] left-1/2 w-max max-w-[calc(100vw-24px)] -translate-x-1/2',
+  floating: `fixed bottom-[calc(12px+var(--hagilight-consent-clearance,0px))] left-1/2 w-max max-w-[calc(100vw-24px)] -translate-x-1/2 ${besideConsent}`,
   top: 'relative w-full flex-none',
 }
 
