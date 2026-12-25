@@ -13,7 +13,7 @@ Guide for coding agents working in this repository. The user-facing overview is 
 - Root stylesheets (`theme.css`, `tailwind.css`, `source.css`, `shell.css`, `toast.css`, `view-standby.css`, `press-bloom.css`, `markdown*.css`, `mermaid.css`, `agent-work.css`, `semantic-marks.css`): imported by the consuming app.
 - `demo/`: the demo site. `demo/examples/*.tsx` are the examples; `demo/catalog.ts` lists them with bilingual names and summaries; `demo/gallery.tsx`, `demo/detail.tsx` and `demo/app.tsx` render them.
 - `test/`: `node --test` files. `scripts/sync-theme.mjs`: generates `theme.css`.
-- `PRODUCT.md`: design context for the demo site.
+- `PRODUCT.md`: who the components and the demo site are for, and their product constraints. `DESIGN.md`: their visual rules (colour, type, spacing, elevation, components). `.impeccable/design.json` is generated from `DESIGN.md`.
 - `.github/workflows/` (GitHub Actions) and `.gitea/workflows/` (the NAS).
 
 ## Commands
@@ -36,6 +36,7 @@ Run `pnpm test` before reporting a change as done. It is the same gate the npm w
 - A new demo example needs one entry in `demo/catalog.ts` with both `en` and `zh` names and summaries. `test/demo-catalog.test.mjs` fails if an example file and its catalog entry disagree.
 - Some `test/customizations.test.mjs` cases read a component's source text and match strings. Renaming a class or a helper there can fail a test that is about behaviour, so check the test before a refactor.
 - Styles live in the root stylesheets, which the app imports (see the README's "Use" section).
+- Before changing a component or the demo site, read `PRODUCT.md` and `DESIGN.md`; each covers the components and the site. A change that alters a rule they state updates that file too.
 
 ## Theme tokens
 
