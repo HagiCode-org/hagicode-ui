@@ -20,7 +20,7 @@ test('an item with an address is a new-tab link with its attributes, any other o
 
 test('a message stands in for the notice', () => {
   const html = renderToStaticMarkup(h(DemoBar, { notice: 'A demo', message: 'Not here' }))
-  assert.match(html, /<span role="status">Not here<\/span>/)
+  assert.match(html, /<span role="status"[^>]*>Not here<\/span>/)
   assert.doesNotMatch(html, /A demo/)
 })
 
@@ -35,4 +35,10 @@ test('it floats above the consent popup by default, and the top row covers nothi
 test('the close button appears only when closing does something, under the name given', () => {
   assert.doesNotMatch(renderToStaticMarkup(h(DemoBar, { notice: 'A demo' })), /<button/)
   assert.match(renderToStaticMarkup(h(DemoBar, { notice: 'A demo', closeLabel: 'Hide', onClose: () => {} })), /aria-label="Hide"/)
+})
+
+test('on a narrow page the close button keeps to the corner, never a line of its own', () => {
+  const html = renderToStaticMarkup(h(DemoBar, { notice: 'A demo', onClose: () => {} }))
+  assert.match(html, /<button [^>]*max-sm:absolute/)
+  assert.match(html, /<span role="status" class="[^"]*max-sm:w-full/)
 })

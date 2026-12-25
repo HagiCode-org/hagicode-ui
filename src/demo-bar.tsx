@@ -56,7 +56,10 @@ export function DemoBar({ notice, message, items = [], placement = 'floating', c
       )}
       {...props}
     >
-      <span role="status">{message ?? notice}</span>
+      {/* On a phone the notice has a line of its own, clear of the close button in the corner. */}
+      <span role="status" className={cn(onClose && 'max-sm:w-full max-sm:px-6 max-sm:text-center')}>
+        {message ?? notice}
+      </span>
       {items.map(({ label, href, onClick, primary, attributes }) => {
         const look = cn(primary ? cn(accentText, 'font-semibold underline') : 'font-normal text-muted-foreground underline')
         return href ? (
@@ -72,7 +75,7 @@ export function DemoBar({ notice, message, items = [], placement = 'floating', c
         )
       })}
       {onClose && (
-        <Button type="button" variant="ghost" size="icon-xs" aria-label={closeLabel} className="text-muted-foreground" onClick={onClose}>
+        <Button type="button" variant="ghost" size="icon-xs" aria-label={closeLabel} className="text-muted-foreground max-sm:absolute max-sm:top-0.5 max-sm:right-1" onClick={onClose}>
           <XIcon />
         </Button>
       )}
