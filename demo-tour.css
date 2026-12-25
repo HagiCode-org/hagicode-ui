@@ -1,0 +1,80 @@
+/* Styles of `@hagicode/ui/demo-tour`: the driver.js popover in the theme's colours. A demo imports it once. */
+@import 'driver.js/dist/driver.css';
+
+.driver-popover.hagi-demo-tour {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  max-width: min(22rem, calc(100vw - 24px));
+  font-family: inherit;
+}
+
+.hagi-demo-tour .driver-popover-title {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding-inline-end: 1.5rem;
+}
+
+.hagi-demo-tour .driver-popover-description,
+.hagi-demo-tour .driver-popover-progress-text,
+.hagi-demo-tour .driver-popover-close-btn {
+  font-family: inherit;
+  color: var(--muted-foreground);
+}
+
+.hagi-demo-tour .driver-popover-close-btn:hover,
+.hagi-demo-tour .driver-popover-close-btn:focus {
+  color: var(--popover-foreground);
+}
+
+.hagi-demo-tour .driver-popover-close-btn:focus-visible,
+.hagi-demo-tour .driver-popover-footer-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.hagi-demo-tour .driver-popover-footer .driver-popover-next-btn {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-shadow: none;
+}
+
+.hagi-demo-tour .driver-popover-arrow-side-left {
+  border-left-color: var(--popover);
+}
+
+.hagi-demo-tour .driver-popover-arrow-side-right {
+  border-right-color: var(--popover);
+}
+
+.hagi-demo-tour .driver-popover-arrow-side-top {
+  border-top-color: var(--popover);
+}
+
+.hagi-demo-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--popover);
+}
+
+/* The demo bar lies above everything and would cover the popover; the tour has its own way out. */
+body.driver-active [data-slot='demo-bar'] {
+  display: none;
+}
+
+/* The consent popup stays answerable while a tour runs. */
+body.driver-active :is(.hagilight-consent-host, [data-hagilight-consent]) {
+  z-index: 1000000001;
+}
+
+body.driver-active [data-hagilight-consent],
+body.driver-active [data-hagilight-consent] * {
+  pointer-events: auto;
+}

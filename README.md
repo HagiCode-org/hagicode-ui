@@ -2,9 +2,9 @@
 
 HagiCode design tokens and React components: base controls, Markdown and agent views.
 
-Components: `accordion`, `action-emphasis`, `action-empty-state`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `button-press-bloom`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `confirm-dialog`, `context-menu`, `dialog`, `disabled-tooltip-wrapper`, `field`, `field-row`, `fieldset-card`, `form`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `choice-rail-layout`, `utils` and `floating-layer`).
+Components: `accordion`, `action-emphasis`, `action-empty-state`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `button-press-bloom`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `demo-bar`, `demo-tour`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `confirm-dialog`, `context-menu`, `dialog`, `disabled-tooltip-wrapper`, `field`, `field-row`, `fieldset-card`, `form`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `choice-rail-layout`, `utils` and `floating-layer`).
 
-Optional peers: `vaul` for `drawer`; `morphicons` for `morph-icon`, `accordion`, `collapsible-chevron` and `toaster`; `sonner` for `toaster`; `@base-ui/react` for `combobox`; `framer-motion` for `rolling-number` and `tab-panel-fixed`; `react-hook-form` for `form`; `input-otp` for `input-otp`; `react-resizable-panels` for `resizable`.
+Optional peers: `vaul` for `drawer`; `morphicons` for `morph-icon`, `accordion`, `collapsible-chevron` and `toaster`; `sonner` for `toaster`; `@base-ui/react` for `combobox`; `framer-motion` for `rolling-number` and `tab-panel-fixed`; `react-hook-form` for `form`; `input-otp` for `input-otp`; `react-resizable-panels` for `resizable`; `driver.js` for `demo-tour`.
 
 `source.css` also brings in `view-standby.css`, `toast.css` and `press-bloom.css`. The click bloom starts once `installButtonPressBloom()` from `button-press-bloom` is called; it covers every `button` and `role="button"`, raw ones included. `Toaster` takes `theme` and `position` (sonner's six anchors plus `center-left` and `center-right`); raise `--toast-clear-bottom` in `:root` to clear a fixed bar.
 
@@ -105,6 +105,42 @@ Pushing `main` deploys the site: `.github/workflows/demo-deploy-gh-pages.yml` pu
 ## Brand colors
 
 Override the tokens after the imports, in **both** `:root` and `.dark`. Changing the accent means setting `--primary`, `--primary-foreground`, `--primary-text` and `--ring`.
+
+## Demo tours
+
+`@hagicode/ui/demo-tour` runs named, guided tours of a web demo: it highlights one element after another, explains it,
+and clicks or types for the visitor on Next. A tour starts from `?tour=<id>` (or the list `open()` shows, which links
+there), so every run begins from a fresh load. The demo owns the tours and every text.
+
+```ts
+import '@hagicode/ui/demo-tour.css'
+import { createDemoTours } from '@hagicode/ui/demo-tour'
+
+// Before the app is imported: reads `?tour=` and runs that tour's `prepare`.
+const tours = createDemoTours({
+  tours: () => [
+    {
+      id: 'send-message',
+      title: 'Send a message',
+      summary: 'Watch the reply arrive',
+      steps: [
+        { target: 'composer-input', title: 'Write', body: 'Say what you want.', act: { type: 'fill', value: 'Hello' } },
+        { target: 'composer-send', title: 'Send', body: 'The agent gets it.', act: { type: 'press' } },
+        { target: 'conversation-history', title: 'Reply', body: 'It streams in.' },
+      ],
+    },
+  ],
+  labels: () => ({ heading: 'Guided tours', next: 'Next', done: 'Done', close: 'Close', stepCount: '{{total}} steps' }),
+})
+// A demo bar item: { label: 'Guided tours', onClick: tours.open }
+void import('../main').then(tours.start)
+```
+
+- `target` is the `data-tour` value of an element in the app. The first visible one is taken, and the tour waits for it.
+  For `press` it goes on the control itself: the press is not passed down to a button inside.
+- `act` is `press` or `fill` (an `input` or `textarea`). There is no way back a step, since what was done stays done.
+- A tour that cannot find or work its element ends and calls `onFail`.
+- Needs `driver.js` 1.14 or newer, and Tailwind as for the other components.
 
 ## Demo bar
 
