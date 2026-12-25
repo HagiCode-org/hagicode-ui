@@ -18,10 +18,12 @@ test('an item with an address is a new-tab link with its attributes, any other o
   assert.match(html, /<button [^>]*type="button"[^>]*>Reset<\/button>/)
 })
 
-test('a message stands in for the notice', () => {
-  const html = renderToStaticMarkup(h(DemoBar, { notice: 'A demo', message: 'Not here' }))
-  assert.match(html, /<span role="status"[^>]*>Not here<\/span>/)
-  assert.doesNotMatch(html, /A demo/)
+test('a message stands in for the notice, on the collapsed bar too', () => {
+  for (const collapsed of [false, true]) {
+    const html = renderToStaticMarkup(h(DemoBar, { notice: 'A demo', message: 'Not here', collapsed }))
+    assert.match(html, /<span role="status"[^>]*>Not here<\/span>/)
+    assert.doesNotMatch(html, /A demo/)
+  }
 })
 
 test('it floats above the consent popup by default, and the top row covers nothing', () => {
@@ -32,13 +34,16 @@ test('it floats above the consent popup by default, and the top row covers nothi
   assert.doesNotMatch(top, /\bfixed\b/)
 })
 
-test('the close button appears only when closing does something, under the name given', () => {
+test('it can be collapsed only when something takes the change, under the name given', () => {
   assert.doesNotMatch(renderToStaticMarkup(h(DemoBar, { notice: 'A demo' })), /<button/)
-  assert.match(renderToStaticMarkup(h(DemoBar, { notice: 'A demo', closeLabel: 'Hide', onClose: () => {} })), /aria-label="Hide"/)
+  const html = renderToStaticMarkup(h(DemoBar, { notice: 'A demo', collapseLabel: 'Fold', onCollapsedChange: () => {} }))
+  assert.match(html, /<button [^>]*aria-label="Fold"[^>]*aria-expanded="true"/)
 })
 
-test('on a narrow page the close button keeps to the corner, never a line of its own', () => {
-  const html = renderToStaticMarkup(h(DemoBar, { notice: 'A demo', onClose: () => {} }))
-  assert.match(html, /<button [^>]*max-sm:absolute/)
-  assert.match(html, /<span role="status" class="[^"]*max-sm:w-full/)
+test('a collapsed bar is one button with the title, which says it expands', () => {
+  const html = renderToStaticMarkup(h(DemoBar, { title: 'Demo', notice: 'Made-up data', items, collapsed: true, expandLabel: 'Open', onCollapsedChange: () => {} }))
+  assert.equal(html.match(/<button/g).length, 1)
+  assert.match(html, /<button [^>]*aria-expanded="false"/)
+  assert.match(html, />Demo<\/span><span class="sr-only">Open</)
+  assert.doesNotMatch(html, /Made-up data|<a /)
 })

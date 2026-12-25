@@ -115,14 +115,17 @@ the bar lives in a React root of its own, so the app under demonstration stays u
 import { mountDemoBar } from '@hagicode/ui/demo-bar'
 
 const bar = mountDemoBar({
-  notice: 'Online demo with made-up data.',
-  closeLabel: 'Hide',
+  title: 'Online demo',
+  notice: 'All data here is made up.',
+  collapseLabel: 'Collapse',
+  expandLabel: 'Expand',
   items: [{ label: 'Download', href: 'https://hagicode.com', primary: true }],
 })
 bar.flash('The demo does not do this.')
 ```
 
-`update` changes the texts, for example after a language change. `placement: 'top'` gives a full-width row above the
+The visitor can collapse the bar to one button that shows `title`; the choice lasts as long as the tab, and
+`onCollapsedChange` reports it. `update` changes the texts, for example after a language change. `placement: 'top'` gives a full-width row above the
 app instead of the floating bar. The bar takes its colours from the app's theme tokens, so the app's stylesheet has to
 be on the page. A floating bar stays above an open Hagilight consent popup (`--hagilight-consent-clearance`).
 
@@ -130,7 +133,7 @@ be on the page. A floating bar stays above an open Hagilight consent popup (`--h
 
 Components ship no i18n and default to English. The Markdown and agent views take an app's translator through
 `UiTextProvider` (`ui-text`; the keys are listed in `ui-text-en`), and read light or dark from the `.dark` class or
-`ColorModeProvider` (`color-mode`). For the base components, pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `cancelText`, `confirmText`, `closeLabel` and `skipLabel` to `ConfirmDialog`; `label` to `SidebarTrigger`, `BreadcrumbEllipsis` and `PaginationEllipsis`; `text` to `PaginationPrevious` and `PaginationNext`; `notice`, `closeLabel` and the `items` labels to `DemoBar`; `labels` and `locale` to `ImageLightbox`. The moved presentational components have no text of their own either: `ActionEmptyState` takes `title`, `description`, `actionLabel` and `secondaryActionLabel`; `FieldRow`, `TextField` and `SelectField` take `label`, `hint` and `error`; `FieldsetCard` takes `title`; `SkillIcon` takes `name` (its initials are derived from it); `SettingsPageHeader` takes `description` and `actions`.
+`ColorModeProvider` (`color-mode`). For the base components, pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `cancelText`, `confirmText`, `closeLabel` and `skipLabel` to `ConfirmDialog`; `label` to `SidebarTrigger`, `BreadcrumbEllipsis` and `PaginationEllipsis`; `text` to `PaginationPrevious` and `PaginationNext`; `title`, `notice`, `collapseLabel`, `expandLabel` and the `items` labels to `DemoBar`; `labels` and `locale` to `ImageLightbox`. The moved presentational components have no text of their own either: `ActionEmptyState` takes `title`, `description`, `actionLabel` and `secondaryActionLabel`; `FieldRow`, `TextField` and `SelectField` take `label`, `hint` and `error`; `FieldsetCard` takes `title`; `SkillIcon` takes `name` (its initials are derived from it); `SettingsPageHeader` takes `description` and `actions`.
 
 ## Class hooks
 

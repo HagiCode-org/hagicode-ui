@@ -1,8 +1,8 @@
-// The strip of the web demos: it says the page is a demo and holds the way out to the real product.
+// The bar of the web demos: it says the page is a demo and holds the way out to the real product.
 import * as React from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { XIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import { Button } from './button.js'
 import { cn } from './utils.js'
 
@@ -17,7 +17,9 @@ export interface DemoBarItem {
   attributes?: Record<`data-${string}`, string>
 }
 
-export interface DemoBarProps extends Omit<React.ComponentProps<'div'>, 'children'> {
+export interface DemoBarProps extends Omit<React.ComponentProps<'div'>, 'children' | 'title'> {
+  /** A short name of the demo: the heading of the bar, and what is left of it when collapsed. */
+  title?: React.ReactNode
   /** Tells the visitor that this is a demo. */
   notice: React.ReactNode
   /** Shown in place of `notice` while set, for example after an action the demo does not perform. */
@@ -28,76 +30,125 @@ export interface DemoBarProps extends Omit<React.ComponentProps<'div'>, 'childre
    * the flow, so it covers nothing.
    */
   placement?: 'floating' | 'top'
-  /** Accessible name of the close button. */
-  closeLabel?: string
-  /** The close button is shown when this is set. */
-  onClose?: () => void
+  collapsed?: boolean
+  /** The bar can be collapsed and expanded when this is set. */
+  onCollapsedChange?: (collapsed: boolean) => void
+  /** Accessible name of the button that collapses the bar. */
+  collapseLabel?: string
+  /** Accessible name added to the collapsed bar. */
+  expandLabel?: string
 }
 
 const placements = {
-  floating:
-    'fixed bottom-[calc(10px+var(--hagilight-consent-clearance,0px))] left-1/2 w-max max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-lg border shadow-md',
-  top: 'relative w-full flex-none border-b',
+  floating: 'fixed bottom-[calc(12px+var(--hagilight-consent-clearance,0px))] left-1/2 w-max max-w-[calc(100vw-24px)] -translate-x-1/2',
+  top: 'relative w-full flex-none',
 }
 
-// Falls back to the fill colour in an app that has no separate text tone.
-const accentText = 'text-[var(--primary-text,var(--primary))]'
+export function DemoBar({
+  title,
+  notice,
+  message,
+  items = [],
+  placement = 'floating',
+  collapsed = false,
+  onCollapsedChange,
+  collapseLabel = 'Collapse',
+  expandLabel = 'Expand',
+  className,
+  ...props
+}: DemoBarProps) {
+  const top = placement === 'top'
+  const root = {
+    'data-slot': 'demo-bar',
+    'data-placement': placement,
+    'data-collapsed': collapsed,
+    ...props,
+  }
+  // Above the app's own layers, and clickable while a modal dialog turns pointer events off on the page.
+  const layer = cn('pointer-events-auto z-[2147483000] box-border', placements[placement])
 
-export function DemoBar({ notice, message, items = [], placement = 'floating', closeLabel = 'Close', onClose, className, ...props }: DemoBarProps) {
+  if (collapsed) {
+    // The arrow points where the bar will open.
+    const Arrow = top ? ChevronDownIcon : ChevronUpIcon
+    return (
+      <div {...root} className={cn(layer, className)}>
+        <Button
+          type="button"
+          aria-expanded={false}
+          className={cn('h-auto max-w-full gap-2 py-1.5 text-sm font-semibold whitespace-normal', top ? 'w-full rounded-none' : 'min-h-11 px-4 shadow-lg')}
+          onClick={() => onCollapsedChange?.(false)}
+        >
+          <span role="status">{message ?? title ?? notice}</span>
+          <span className="sr-only">{expandLabel}</span>
+          <Arrow />
+        </Button>
+      </div>
+    )
+  }
+
+  const Arrow = top ? ChevronUpIcon : ChevronDownIcon
   return (
     <div
-      data-slot="demo-bar"
-      data-placement={placement}
+      {...root}
       className={cn(
-        // Above the app's own layers, and clickable while a modal dialog turns pointer events off on the page.
-        'pointer-events-auto z-[2147483000] box-border flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-border bg-popover px-3 py-0.5 text-xs leading-5 text-popover-foreground',
-        placements[placement],
+        layer,
+        'flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 border-primary bg-popover px-4 py-2.5 text-popover-foreground',
+        top ? 'border-b-2' : 'rounded-xl border-2 shadow-lg max-sm:w-[calc(100vw-24px)]',
         className,
       )}
-      {...props}
     >
-      {/* On a phone the notice has a line of its own, clear of the close button in the corner. */}
-      <span role="status" className={cn(onClose && 'max-sm:w-full max-sm:px-6 max-sm:text-center')}>
-        {message ?? notice}
-      </span>
-      {items.map(({ label, href, onClick, primary, attributes }) => {
-        const look = cn(primary ? cn(accentText, 'font-semibold underline') : 'font-normal text-muted-foreground underline')
-        return href ? (
-          <Button key={label} asChild variant="link" size="xs" className={cn('px-1', look)}>
-            <a href={href} target="_blank" rel="noopener" onClick={onClick} {...attributes}>
+      {/* On a phone the text and the buttons take a row each, and the toggle sits in the corner. */}
+      <div className={cn('flex min-w-0 flex-col max-sm:w-full', onCollapsedChange && 'max-sm:pr-9')}>
+        {title && <span className="text-sm leading-5 font-semibold">{title}</span>}
+        <span role="status" className={cn('text-[0.8125rem] leading-5', message ? 'font-medium' : 'text-muted-foreground')}>
+          {message ?? notice}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2 max-sm:w-full max-sm:*:flex-1">
+        {items.map(({ label, href, onClick, primary, attributes }) => {
+          const look = { variant: primary ? 'default' : 'outline', size: 'lg', className: cn('px-3.5 max-sm:h-11', primary && 'font-semibold') } as const
+          return href ? (
+            <Button key={label} asChild {...look}>
+              <a href={href} target="_blank" rel="noopener" onClick={onClick} {...attributes}>
+                {label}
+              </a>
+            </Button>
+          ) : (
+            <Button key={label} type="button" {...look} onClick={onClick} {...attributes}>
               {label}
-            </a>
-          </Button>
-        ) : (
-          <Button key={label} type="button" variant="link" size="xs" className={cn('px-1', look)} onClick={onClick} {...attributes}>
-            {label}
-          </Button>
-        )
-      })}
-      {onClose && (
-        <Button type="button" variant="ghost" size="icon-xs" aria-label={closeLabel} className="text-muted-foreground max-sm:absolute max-sm:top-0.5 max-sm:right-1" onClick={onClose}>
-          <XIcon />
+            </Button>
+          )
+        })}
+      </div>
+      {onCollapsedChange && (
+        <Button type="button" variant="ghost" size="icon-lg" aria-label={collapseLabel} aria-expanded className="max-sm:absolute max-sm:top-1.5 max-sm:right-1.5" onClick={() => onCollapsedChange(true)}>
+          <Arrow />
         </Button>
       )}
     </div>
   )
 }
 
-export type MountDemoBarOptions = Omit<DemoBarProps, 'message'> & {
+export type MountDemoBarOptions = Omit<DemoBarProps, 'message' | 'collapsed'> & {
   /** Where the bar is put: appended for `floating`, prepended for `top`. Default `document.body`. */
   target?: HTMLElement
 }
 
 export interface DemoBarHandle {
-  /** Changes some props, for example the texts after a language change. A closed bar stays closed. */
+  /** Whether the visitor has the bar collapsed. */
+  readonly collapsed: boolean
+  /** Changes some props, for example the texts after a language change. */
   update: (props: Partial<Omit<MountDemoBarOptions, 'target' | 'placement'>>) => void
-  /** Shows `message` in place of the notice for a while, bringing a closed bar back. */
+  /** Shows `message` in place of the notice for a while; a collapsed bar shows it too. */
   flash: (message: React.ReactNode, duration?: number) => void
 }
 
+// The choice lasts as long as the tab, so it survives the reload of a demo reset or a language change.
+const COLLAPSED_KEY = 'hagicode-demo-bar-collapsed'
+
 /**
  * Puts a `DemoBar` on a page from plain code, in a React root of its own, so the app under demonstration stays
- * unmodified. The bar has a close button; `onClose` is called after it closes.
+ * unmodified. The visitor can collapse the bar; `onCollapsedChange` is called after they do, or expand it again.
  */
 export function mountDemoBar({ target = document.body, ...options }: MountDemoBarOptions): DemoBarHandle {
   const host = document.createElement('div')
@@ -108,27 +159,37 @@ export function mountDemoBar({ target = document.body, ...options }: MountDemoBa
   const root = createRoot(host)
   let props = options
   let message: React.ReactNode
-  let closed = false
+  let collapsed = false
   let timer: ReturnType<typeof setTimeout> | undefined
-
-  const render = () => {
-    const close = () => {
-      closed = true
-      // Synchronous, so `onClose` sees the page without the bar.
-      flushSync(render)
-      props.onClose?.()
-    }
-    root.render(closed ? null : <DemoBar {...props} message={message} onClose={close} />)
+  try {
+    collapsed = sessionStorage.getItem(COLLAPSED_KEY) === 'true'
+  } catch {
+    // Storage is blocked: the bar starts expanded.
   }
+
+  const toggle = (next: boolean) => {
+    collapsed = next
+    try {
+      sessionStorage.setItem(COLLAPSED_KEY, String(next))
+    } catch {
+      // Storage is blocked: the choice lasts until the page goes away.
+    }
+    // Synchronous, so the callback sees the page with the new bar.
+    flushSync(render)
+    props.onCollapsedChange?.(next)
+  }
+  const render = () => root.render(<DemoBar {...props} message={message} collapsed={collapsed} onCollapsedChange={toggle} />)
   render()
 
   return {
+    get collapsed() {
+      return collapsed
+    },
     update: (next) => {
       props = { ...props, ...next }
       render()
     },
     flash: (next, duration = 4000) => {
-      closed = false
       message = next
       clearTimeout(timer)
       timer = setTimeout(() => {
