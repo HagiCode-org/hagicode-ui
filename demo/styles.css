@@ -4,6 +4,16 @@
 @import '@hagicode/ui/theme.css';
 @import '@hagicode/ui/tailwind.css';
 
+/* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
+@theme {
+  --breakpoint-3xl: 128rem;
+}
+
+/* Read by the view stylesheets; the same stack as this site's `font-mono`. */
+:root {
+  --app-font-mono: var(--font-mono);
+}
+
 @layer base {
   * {
     @apply border-border;

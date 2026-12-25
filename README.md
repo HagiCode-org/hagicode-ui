@@ -70,6 +70,22 @@ thinking block use them too), and `@hagicode/hagilight-mermaid` for diagrams.
 import { Button } from '@hagicode/ui/button'
 ```
 
+Two things the package leaves to the app:
+
+```css
+@theme {
+  --breakpoint-3xl: 128rem;             /* the roomier `3xl:` spacing of some components */
+}
+
+:root {
+  --app-font-mono: var(--font-mono);    /* the monospace stack of the view stylesheets */
+}
+```
+
+Without the breakpoint, `ConfirmDialog`, `SettingsCard`, the final response sections and the search tool results keep
+their smaller size at every width. Without `--app-font-mono`, `agent-work.css`, `mermaid.css`, `openspec.css` and
+`stage-result.css` draw their monospace text in the inherited font.
+
 An app with its own Tailwind mapping imports `@hagicode/ui/source.css` instead of `tailwind.css`.
 Both bring in `shell.css`, the surface styles of dialogs, sheets, drawers, popovers and tooltips.
 An app without Tailwind (Astro, Docusaurus) can use `theme.css` alone.
