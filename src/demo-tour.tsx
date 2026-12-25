@@ -1,5 +1,6 @@
 // The guided tours of the web demos: a named flow that driver.js narrates while the page is worked for the visitor.
 // The flows and their texts are the demo's own.
+import { useEffect, useRef } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { driver, type DriveStep } from 'driver.js'
 import { Button } from './button.js'
@@ -75,8 +76,19 @@ export interface DemoTourListProps {
 
 /** The tours as links, one row each. */
 export function DemoTourList({ tours, stepCount }: DemoTourListProps) {
+  const list = useRef<HTMLUListElement>(null)
+  // A tour starts from a load. An app that routes its own links would take the click and only change the address, so
+  // the click stops at `window`, which hears it before any listener of the app's on `document`.
+  useEffect(() => {
+    const keep = (event: Event) => {
+      if (list.current?.contains(event.target as Node)) event.stopPropagation()
+    }
+    window.addEventListener('click', keep, true)
+    return () => window.removeEventListener('click', keep, true)
+  }, [])
+
   return (
-    <ul data-slot="demo-tour-list" className="m-0 flex list-none flex-col gap-2 overflow-y-auto p-0">
+    <ul ref={list} data-slot="demo-tour-list" className="m-0 flex list-none flex-col gap-2 overflow-y-auto p-0">
       {tours.map((tour) => (
         <li key={tour.id}>
           <Button asChild variant="outline" className="h-auto w-full flex-col items-start gap-0.5 px-3 py-2.5 text-left whitespace-normal">

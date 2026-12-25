@@ -110,7 +110,8 @@ Override the tokens after the imports, in **both** `:root` and `.dark`. Changing
 
 `@hagicode/ui/demo-tour` runs named, guided tours of a web demo: it highlights one element after another, explains it,
 and clicks or types for the visitor on Next. A tour starts from `?tour=<id>` (or the list `open()` shows, which links
-there), so every run begins from a fresh load. The demo owns the tours and every text.
+there), so every run begins from a fresh load: the list keeps its links from the app's own link handlers. The demo
+owns the tours and every text.
 
 ```ts
 import '@hagicode/ui/demo-tour.css'
