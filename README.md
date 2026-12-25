@@ -139,6 +139,8 @@ void import('../main').then(tours.start)
 - `target` is the `data-tour` value of an element in the app. The first visible one is taken, and the tour waits for it.
   For `press` it goes on the control itself: the press is not passed down to a button inside.
 - `act` is `press` or `fill` (an `input` or `textarea`). There is no way back a step, since what was done stays done.
+- A demo with a boot screen passes `readySelector`, such as `'.app[data-booted]'`: the tour begins once it matches.
+- An element wider than the box that scrolls it is shown from its start, not from its middle.
 - A tour that cannot find or work its element ends and calls `onFail`.
 - Needs `driver.js` 1.14 or newer, and Tailwind as for the other components.
 

@@ -42,6 +42,11 @@ export interface DemoToursOptions {
   /** Read on every use, so the texts follow the app's language. */
   tours: () => readonly DemoTour[]
   labels: () => DemoTourLabels
+  /**
+   * For a demo with a boot screen: a selector that matches once the page can be seen. A tour begins when it does, and
+   * fails when it never does. Without it the tour begins at once.
+   */
+  readySelector?: string
   /** The element of a step never showed, or could not be worked: the tour has ended there. */
   onFail?: (tour: DemoTour, step: DemoTourStep) => void
 }
@@ -117,6 +122,32 @@ function press(control: HTMLElement): boolean {
 
 const stopPropagation = (event: Event) => event.stopPropagation()
 
+/** Calls `ready` once the page has an element the selector matches, or `never` when the time runs out first. */
+function whenMatches(selector: string, ready: () => void, never: () => void) {
+  if (document.querySelector(selector)) return ready()
+  const observer = new MutationObserver(() => {
+    if (!document.querySelector(selector)) return
+    observer.disconnect()
+    clearTimeout(timer)
+    ready()
+  })
+  const timer = setTimeout(() => {
+    observer.disconnect()
+    never()
+  }, FIRST_WAIT_MS)
+  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true })
+}
+
+/** Whether a box around the element scrolls, or could be scrolled, sideways and is too narrow to show all of it. */
+function isWiderThanView(element: Element): boolean {
+  const { width } = element.getBoundingClientRect()
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    if (box.scrollWidth <= box.clientWidth || width <= box.clientWidth) continue
+    if (box === document.documentElement || getComputedStyle(box).overflowX !== 'visible') return true
+  }
+  return false
+}
+
 /** Takes the tour's name out of the address, so a reload does not run it again. */
 function forget() {
   const url = new URL(window.location.href)
@@ -150,6 +181,11 @@ function run(tour: DemoTour, labels: DemoTourLabels, onFail: DemoToursOptions['o
     element: () => findTarget(step.target) as Element,
     waitForElement: index === 0 ? FIRST_WAIT_MS : STEP_WAIT_MS,
     popover: { title: escapeHtml(step.title), description: escapeHtml(step.body), onNextClick: () => next(index) },
+    // driver.js centres what it scrolls to, which hides where a too wide element starts: a line of code, a table row.
+    // Read by driver.js after this call and before it scrolls.
+    onHighlightStarted: (element, driveStep) => {
+      if (element) driveStep.scrollIntoView = isWiderThanView(element) ? { inline: 'start' } : undefined
+    },
   }))
 
   const tourDriver = driver({
@@ -185,7 +221,7 @@ function run(tour: DemoTour, labels: DemoTourLabels, onFail: DemoToursOptions['o
  * The guided tours of a demo. A tour starts from a link (`?tour=<id>`), which `open()` also leads to. Call this before
  * the app is imported: it reads the address and runs the named tour's `prepare`.
  */
-export function createDemoTours({ tours, labels, onFail }: DemoToursOptions): DemoTours {
+export function createDemoTours({ tours, labels, readySelector, onFail }: DemoToursOptions): DemoTours {
   // Read now: the app's router may rewrite the address while it loads.
   let requested = new URL(window.location.href).searchParams.get(PARAM)
   const find = () => tours().find((tour) => tour.id === requested)
@@ -218,8 +254,13 @@ export function createDemoTours({ tours, labels, onFail }: DemoToursOptions): De
       if (requested === null) return
       const tour = find()
       requested = null
-      if (tour) run(tour, labels(), onFail)
-      else forget()
+      if (!tour) return forget()
+      const begin = () => run(tour, labels(), onFail)
+      if (!readySelector) return begin()
+      whenMatches(readySelector, begin, () => {
+        forget()
+        onFail?.(tour, tour.steps[0]!)
+      })
     },
   }
 }
