@@ -92,7 +92,7 @@ An app without Tailwind (Astro, Docusaurus) can use `theme.css` alone.
 
 ## Demo
 
-Live examples: <https://ui.hagicode.com>, a gallery of the 81 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
+Live examples: <https://ui.hagicode.com>, a gallery of the 82 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
 
 ```bash
 pnpm run demo          # local dev server
@@ -106,11 +106,31 @@ Pushing `main` deploys the site: `.github/workflows/demo-deploy-gh-pages.yml` pu
 
 Override the tokens after the imports, in **both** `:root` and `.dark`. Changing the accent means setting `--primary`, `--primary-foreground`, `--primary-text` and `--ring`.
 
+## Demo bar
+
+The web demos share `@hagicode/ui/demo-bar`. A demo's entry calls `mountDemoBar` with its own notice, links and actions;
+the bar lives in a React root of its own, so the app under demonstration stays unmodified:
+
+```ts
+import { mountDemoBar } from '@hagicode/ui/demo-bar'
+
+const bar = mountDemoBar({
+  notice: 'Online demo with made-up data.',
+  closeLabel: 'Hide',
+  items: [{ label: 'Download', href: 'https://hagicode.com', primary: true }],
+})
+bar.flash('The demo does not do this.')
+```
+
+`update` changes the texts, for example after a language change. `placement: 'top'` gives a full-width row above the
+app instead of the floating bar. The bar takes its colours from the app's theme tokens, so the app's stylesheet has to
+be on the page. A floating bar stays above an open Hagilight consent popup (`--hagilight-consent-clearance`).
+
 ## Text
 
 Components ship no i18n and default to English. The Markdown and agent views take an app's translator through
 `UiTextProvider` (`ui-text`; the keys are listed in `ui-text-en`), and read light or dark from the `.dark` class or
-`ColorModeProvider` (`color-mode`). For the base components, pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `cancelText`, `confirmText`, `closeLabel` and `skipLabel` to `ConfirmDialog`; `label` to `SidebarTrigger`, `BreadcrumbEllipsis` and `PaginationEllipsis`; `text` to `PaginationPrevious` and `PaginationNext`; `labels` and `locale` to `ImageLightbox`. The moved presentational components have no text of their own either: `ActionEmptyState` takes `title`, `description`, `actionLabel` and `secondaryActionLabel`; `FieldRow`, `TextField` and `SelectField` take `label`, `hint` and `error`; `FieldsetCard` takes `title`; `SkillIcon` takes `name` (its initials are derived from it); `SettingsPageHeader` takes `description` and `actions`.
+`ColorModeProvider` (`color-mode`). For the base components, pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `cancelText`, `confirmText`, `closeLabel` and `skipLabel` to `ConfirmDialog`; `label` to `SidebarTrigger`, `BreadcrumbEllipsis` and `PaginationEllipsis`; `text` to `PaginationPrevious` and `PaginationNext`; `notice`, `closeLabel` and the `items` labels to `DemoBar`; `labels` and `locale` to `ImageLightbox`. The moved presentational components have no text of their own either: `ActionEmptyState` takes `title`, `description`, `actionLabel` and `secondaryActionLabel`; `FieldRow`, `TextField` and `SelectField` take `label`, `hint` and `error`; `FieldsetCard` takes `title`; `SkillIcon` takes `name` (its initials are derived from it); `SettingsPageHeader` takes `description` and `actions`.
 
 ## Class hooks
 
