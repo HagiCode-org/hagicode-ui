@@ -6,8 +6,11 @@ import { driver, type DriveStep } from 'driver.js'
 import { Button } from './button.js'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './dialog.js'
 
-/** Done for the visitor when they move on from the step. */
-export type DemoTourAction = { type: 'press' } | { type: 'fill'; value: string }
+/**
+ * Done for the visitor when they move on from the step. `shortcut` sends the primary chord (Ctrl, or ⌘ on macOS) with
+ * the key `code`, such as `KeyK`, to the page: the way a keyboard shortcut of the app is reached.
+ */
+export type DemoTourAction = { type: 'press' } | { type: 'fill'; value: string } | { type: 'shortcut'; code: string }
 
 export interface DemoTourStep {
   /** The `data-tour` value of the element the step is about, the control itself when it is pressed. The first visible one is taken. */
@@ -132,6 +135,14 @@ function press(control: HTMLElement): boolean {
   return true
 }
 
+/** Sends the primary chord with a key code to the page, as the visitor's keyboard would. The app listens on `document`. */
+function shortcut(code: string): boolean {
+  const mac = /Mac|iPhone|iPad|iPod/.test(navigator.platform)
+  const key = code.startsWith('Key') ? code.slice(3).toLowerCase() : code
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key, code, ctrlKey: !mac, metaKey: mac, bubbles: true, cancelable: true }))
+  return true
+}
+
 const stopPropagation = (event: Event) => event.stopPropagation()
 
 /** Calls `ready` once the page has an element the selector matches, or `never` when the time runs out first. */
@@ -183,7 +194,7 @@ function run(tour: DemoTour, labels: DemoTourLabels, onFail: DemoToursOptions['o
     const step = tour.steps[index]!
     if (step.act) {
       const element = findTarget(step.target)
-      const done = element && (step.act.type === 'fill' ? fill(element, step.act.value) : press(element))
+      const done = step.act.type === 'shortcut' ? shortcut(step.act.code) : element && (step.act.type === 'fill' ? fill(element, step.act.value) : press(element))
       if (!done) return fail(step)
     }
     tourDriver.moveNext()

@@ -139,7 +139,7 @@ void import('../main').then(tours.start)
 
 - `target` is the `data-tour` value of an element in the app. The first visible one is taken, and the tour waits for it.
   For `press` it goes on the control itself: the press is not passed down to a button inside.
-- `act` is `press` or `fill` (an `input` or `textarea`). There is no way back a step, since what was done stays done.
+- `act` is `press`, `fill` (an `input` or `textarea`) or `shortcut` (`{ type: 'shortcut', code: 'KeyK' }`, which sends the primary chord, Ctrl or ⌘, with that key code to the page). It runs when the visitor moves on from the step, so a shortcut that opens a panel is set on the step before the panel's own step. There is no way back a step, since what was done stays done.
 - A demo with a boot screen passes `readySelector`, such as `'.app[data-booted]'`: the tour begins once it matches.
 - An element wider than the box that scrolls it is shown from its start, not from its middle.
 - A tour that cannot find or work its element ends and calls `onFail`.
