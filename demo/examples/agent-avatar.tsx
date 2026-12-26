@@ -1,4 +1,4 @@
-import { AgentAvatar, AgentAvatarBadge } from '@hagicode/ui/agent-avatar'
+import { AgentAvatar, AgentAvatarBadge, AgentAvatarCornerBadge, resolveAgentAvatarCornerSize } from '@hagicode/ui/agent-avatar'
 
 export default function Example() {
   return (
@@ -10,6 +10,12 @@ export default function Example() {
       <AgentAvatarBadge overlay="completed" size="md">
         <AgentAvatar name="Open Code" />
       </AgentAvatarBadge>
+      <div className="relative">
+        <AgentAvatar name="Aya" size="2xl" />
+        <AgentAvatarCornerBadge>
+          <AgentAvatar name="Codex" size={resolveAgentAvatarCornerSize('2xl')} />
+        </AgentAvatarCornerBadge>
+      </div>
     </div>
   )
 }

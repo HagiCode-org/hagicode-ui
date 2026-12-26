@@ -197,6 +197,13 @@ export const ENTRIES: readonly Entry[] = [
   entry('navigation', 'session-list-collapsed', 'Collapsed session list', '收起的会话条', 'A rail of round session icons with status rings and tooltips.', '圆形会话图标竖条，带状态光圈和悬停提示。', 'rail collapsed sidebar icons 收起 侧边栏 图标'),
   entry('layout', 'session-list-header', 'Session list header', '会话列表头部', 'Title, layout switcher, create actions and an optional summary.', '标题、布局切换、创建按钮和可选的摘要区。', 'header toolbar achievement summary collapse 头部 工具栏 成就 收起'),
   entry('data', 'session-list-item', 'Session row', '会话列表行', 'A session card or row with a status, a time and keyboard support.', '带状态、时间和键盘操作的会话卡片或行。', 'card row list conversation keyboard 卡片 列表 会话 键盘'),
+  entry('data', 'hero-selection-card', 'Hero card', 'Hero 选择卡', 'The card a hero is picked with: selected, loading, disabled and marked states.', '挑选 Hero 的卡片：选中、加载、禁用和聚焦标记状态。', 'hero picker card choose spotlight 英雄 选择 卡片'),
+  entry('data', 'hero-status-markers', 'Hero markers', 'Hero 状态标记', 'Corner chips for the default hero and the Ctrl+Enter target.', '默认 Hero 和 Ctrl+Enter 目标的角标。', 'default star quick submit marker 默认 星标 快捷提交'),
+  entry('navigation', 'hero-roster-motion', 'Roster motion', '名册移动动效', 'Flies a card between two lists and lets the others glide into place.', '卡片在两个列表间飞行，其余卡片平滑补位。', 'animation transfer flip move 动画 移动 阵容'),
+  entry('data', 'agent-cli-feature-indicators', 'CLI feature slots', 'CLI 能力指示', 'One slot per capability, filled or dashed, with its reason.', '每项能力一个格子，实心或虚线，可带原因说明。', 'capability support matrix agent 能力 支持 指示'),
+  entry('data', 'model-capability-summary', 'Model capabilities', '模型能力摘要', 'One quiet line of what a model can do, the rest in its tooltip.', '一行列出模型已知能力，完整说明在提示里。', 'model llm reasoning context 模型 能力 上下文'),
+  entry('feedback', 'model-catalog-status', 'Model list status', '模型目录状态', 'Connection, last refresh and last failure of a model list.', '模型列表的连接、刷新时间和失败原因。', 'catalog refresh stale error 目录 刷新 错误'),
+  entry('actions', 'hero-split-button', 'Hero split button', 'Hero 分裂按钮', 'One click starts with the hero, the chevron opens the others.', '点头像直接开始，点箭头选其他 Hero。', 'split dropdown create session 分裂按钮 新建'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name

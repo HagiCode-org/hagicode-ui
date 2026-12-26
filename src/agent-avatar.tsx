@@ -118,3 +118,40 @@ export function AgentAvatarBadge({ children, size = 'sm', overlay = null, fitCon
     </div>
   )
 }
+
+export type AgentAvatarCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+
+/** Sizes of the larger avatars a corner mark can sit on, beyond which the mark grows a step. */
+const CORNER_SIZE_BY_AVATAR_SIZE: Partial<Record<AgentAvatarSize, AgentAvatarSize>> = {
+  xl: 'xs',
+  '2xl': 'xs',
+}
+
+const CORNER_CLASSES: Record<AgentAvatarCorner, string> = {
+  'top-left': 'top-0 left-0',
+  'top-right': 'top-0 right-0',
+  'bottom-left': 'bottom-0 left-0',
+  'bottom-right': 'bottom-0 right-0',
+}
+
+/**
+ * The size of the agent icon that sits on the corner of an avatar of the given size token. `thumbnail` is a size of hero
+ * avatars; unmapped sizes take the smallest icon.
+ */
+export function resolveAgentAvatarCornerSize(avatarSize?: AgentAvatarSize | 'thumbnail' | null): AgentAvatarSize {
+  if (avatarSize === 'thumbnail') return 'icon'
+  return (avatarSize ? CORNER_SIZE_BY_AVATAR_SIZE[avatarSize] : undefined) ?? 'icon'
+}
+
+export interface AgentAvatarCornerBadgeProps extends ComponentProps<'div'> {
+  corner?: AgentAvatarCorner
+}
+
+/** Places an agent icon on one corner of another avatar. The parent is the relatively positioned avatar frame. */
+export function AgentAvatarCornerBadge({ corner = 'bottom-right', className, children, ...props }: AgentAvatarCornerBadgeProps) {
+  return (
+    <div data-slot="agent-cli-corner-badge" data-corner={corner} {...props} className={cn('pointer-events-none absolute z-10 flex rounded-full shadow-sm ring-2 ring-background', CORNER_CLASSES[corner], className)}>
+      {children}
+    </div>
+  )
+}

@@ -18,6 +18,7 @@
 @import '@hagicode/ui/header-saga-status.css';
 @import '@hagicode/ui/side-dock.css';
 @import '@hagicode/ui/session-list-header.css';
+@import '@hagicode/ui/hero-spotlight.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {

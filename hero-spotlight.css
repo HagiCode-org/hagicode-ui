@@ -1,0 +1,191 @@
+/* ==================== Hero spotlight (default and Ctrl/⌘+Enter heroes) ====================
+ * The hero panel marks two cards: the runtime default and the hero Ctrl/⌘+Enter would start with. A 20px corner
+ * icon alone is easy to miss, so each marked card takes a resting tint, ring and glow, and plays one arrival
+ * when the panel opens (or when the mark moves to it): the card rises in, its ring pulses twice, a light band
+ * crosses it once, and the corner markers pop in last. Everything is event-driven and finite (Finite Motion
+ * Rule); only translate, scale, opacity and box-shadow move. Tones keep their meaning: Signal Gold for the
+ * default (reward, spotlight), Evergreen Signal for the Enter target (the next action).
+ */
+
+button[data-hero-spotlight] {
+  --spot-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --spot-gold: var(--signal-gold, var(--status-warning));
+  --spot-key: var(--primary);
+  --spot-tone: var(--spot-gold);
+  --spot-ring: var(--spot-gold);
+  --spot-delay: 0.15s;
+  --spot-rest:
+    0 0 0 1.5px color-mix(in oklab, var(--spot-tone) 62%, transparent),
+    0 10px 20px -12px color-mix(in oklab, var(--spot-tone) 70%, transparent);
+
+  border-color: color-mix(in oklab, var(--spot-tone) 70%, var(--border));
+  background: color-mix(in oklab, var(--spot-tone) 12%, var(--background));
+  box-shadow: var(--spot-rest);
+  animation:
+    heroSpotlightRise 0.7s var(--spot-ease) var(--spot-delay) backwards,
+    heroSpotlightRing 1.5s var(--spot-ease) calc(var(--spot-delay) + 0.2s) 2;
+}
+
+button[data-hero-spotlight="quick-submit"] {
+  --spot-tone: var(--spot-key);
+  --spot-ring: var(--spot-key);
+}
+
+/* One card that is both: gold card, the Enter ring in the action colour. */
+button[data-hero-spotlight="both"] {
+  --spot-ring: var(--spot-key);
+}
+
+button[data-hero-spotlight]:not(:disabled):hover {
+  background: color-mix(in oklab, var(--spot-tone) 19%, var(--background));
+}
+
+/* The drawer slides up first; the arrival starts once it has settled. */
+[data-placement="inline"] button[data-hero-spotlight] {
+  --spot-delay: 0.38s;
+}
+
+/* The light band that crosses the card once. */
+button[data-hero-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  translate: -120% 0;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    color-mix(in oklab, var(--spot-tone) 40%, white) 50%,
+    transparent 68%
+  );
+  animation: heroSpotlightSweep 0.95s var(--spot-ease) calc(var(--spot-delay) + 0.3s);
+}
+
+@keyframes heroSpotlightRise {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+    scale: 0.88;
+  }
+  55% {
+    opacity: 1;
+    translate: 0 -0.12rem;
+    scale: 1.045;
+  }
+}
+
+@keyframes heroSpotlightRing {
+  0% {
+    box-shadow:
+      0 0 0 0 color-mix(in oklab, var(--spot-ring) 75%, transparent),
+      var(--spot-rest);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0.5rem transparent,
+      var(--spot-rest);
+  }
+}
+
+@keyframes heroSpotlightSweep {
+  0% {
+    opacity: 0.85;
+    translate: -120% 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 120% 0;
+  }
+}
+
+/* ---------- Corner markers: solid tone chips instead of the neutral outline icon ---------- */
+
+.hero-status-marker {
+  --marker-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --marker-tone: var(--signal-gold, var(--status-warning));
+  --marker-fg: var(--fx-ink-marker);
+  border-color: color-mix(in oklab, var(--marker-tone) 70%, var(--fx-black));
+  background: var(--marker-tone);
+  color: var(--marker-fg);
+  box-shadow: 0 3px 8px -2px color-mix(in oklab, var(--marker-tone) 75%, transparent);
+  animation: heroSpotlightMarkerPop 0.55s var(--marker-ease) var(--marker-delay, 0.55s) backwards;
+}
+
+.hero-status-marker[data-kind="quick-submit"] {
+  --marker-tone: var(--primary);
+  --marker-fg: var(--primary-foreground);
+  --marker-delay: 0.7s;
+}
+
+.hero-status-marker:hover {
+  background: color-mix(in oklab, var(--marker-tone) 88%, var(--fx-white));
+}
+
+[data-placement="inline"] .hero-status-marker {
+  --marker-delay: 0.78s;
+}
+
+[data-placement="inline"] .hero-status-marker[data-kind="quick-submit"] {
+  --marker-delay: 0.93s;
+}
+
+@keyframes heroSpotlightMarkerPop {
+  from {
+    opacity: 0;
+    scale: 0;
+    rotate: -40deg;
+  }
+}
+
+/* Reduced motion keeps the tint, ring and chips; the arrival is a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  button[data-hero-spotlight] {
+    animation: heroSpotlightFade 0.2s linear;
+  }
+
+  button[data-hero-spotlight]::after {
+    display: none;
+  }
+
+  .hero-status-marker {
+    animation: none;
+  }
+}
+
+@keyframes heroSpotlightFade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ==================== Hero commit (the hero a task is started with) ====================
+ * The card of the hero that was used holds the selected look and presses in once (heroCommitMotion.ts); while the
+ * request runs the rest of the panel steps back, and the avatar frame keeps a ring so the choice reads at a glance.
+ * Held for the length of the request, then the drawer folds away: nothing here loops.
+ */
+
+[data-committing] button[data-hero-id]:not([data-hero-committed]),
+[data-committing] button[data-hero-quick-more] {
+  opacity: 0.42;
+  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button[data-hero-committed] [data-hero-commit-avatar] {
+  border-color: color-mix(in oklab, var(--primary) 70%, var(--border));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 34%, transparent);
+}
+
+/* The footer's hero chip holds the selected look after the press-in, as the panel's cards do; the ring matches where
+ * the press-in settles, so the hold takes over without a jump. */
+button[data-hero-chip][data-hero-committed] {
+  border-color: color-mix(in oklab, var(--primary) 70%, var(--border));
+  background: color-mix(in oklab, var(--primary) 10%, var(--background));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 20%, transparent);
+}
+
+/* The footer's create button is disabled while it works; the hero it works with stays at full strength. */
+button[data-hero-committed]:disabled {
+  opacity: 1;
+}
