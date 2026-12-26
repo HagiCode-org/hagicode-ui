@@ -460,9 +460,9 @@ Besides the theme, these read tokens the app may define: `--creation-badge-borde
 
 `conversation/conversation-skeleton`, `conversation/document-block-renderer`, `conversation/orphan-tool-result-block`,
 `conversation/message-debug-metadata-panel`, `conversation/conversation-awaiting-reply` (`awaiting-reply.css`),
-`conversation/quota-notification-card`, `conversation/code-execution-block-renderer` and
+`conversation/code-execution-block-renderer` and
 `conversation/result-block-renderer`. The app hands them plain data: it decides whether a block is worth drawing, turns a
-tool result into text, loads quota profiles and draws Markdown through `renderCode` / `renderMarkdown`.
+tool result into text and draws Markdown through `renderCode` / `renderMarkdown`.
 
 ## Tool and skill views
 

@@ -1,4 +1,4 @@
-// The small blocks of a transcript: documents, orphan results, debug metadata, waiting, quota, code runs and results.
+// The small blocks of a transcript: documents, orphan results, debug metadata, waiting, code runs and results.
 import { click, h, mount, settle } from './dom.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -8,7 +8,6 @@ import { ConversationSkeleton } from '../dist/conversation/conversation-skeleton
 import { DocumentBlockRenderer } from '../dist/conversation/document-block-renderer.js'
 import { MessageDebugMetadataPanel, normalizeDebugMetadata } from '../dist/conversation/message-debug-metadata-panel.js'
 import { OrphanToolResultBlock } from '../dist/conversation/orphan-tool-result-block.js'
-import { QuotaNotificationCard } from '../dist/conversation/quota-notification-card.js'
 import { ResultBlockRenderer } from '../dist/conversation/result-block-renderer.js'
 
 const $ = (testId) => document.querySelector(`[data-testid="${testId}"]`)
@@ -55,32 +54,6 @@ test('the waiting row counts from the start of the run', async () => {
   assert.equal($('conversation-awaiting-reply-elapsed').textContent, '00:30')
   await view.rerender(h(ConversationAwaitingReply, { leaving: true }))
   assert.equal($('conversation-awaiting-reply').dataset.motion, 'leave')
-  await view.unmount()
-})
-
-test('the quota notice offers the other profiles and reports the picking', async () => {
-  const calls = []
-  const view = await mount(
-    h(QuotaNotificationCard, {
-      quotaState: { state: 'Suspended', profileId: 'standard' },
-      profiles: [{ id: 'standard', name: 'Standard' }, { id: 'priority', name: 'Priority' }],
-      getProfileName: (profile) => `${profile.name}!`,
-      onPickingProfileChange: (picking) => calls.push(`picking ${picking}`),
-      onSwitchProfile: (id) => calls.push(`switch ${id}`),
-      onContinueThisWindow: () => calls.push('continue'),
-    }),
-  )
-  assert.match($('quota-notification-card').textContent, /Quota notice - Suspended.*System/)
-  await click($('quota-override-continue'))
-  await click($('quota-override-switch'))
-  assert.equal($('quota-switch-option-standard'), null)
-  assert.equal($('quota-switch-option-priority').textContent, 'Priority!')
-  await click($('quota-switch-option-priority'))
-  assert.deepEqual(calls, ['continue', 'picking true', 'picking false', 'switch priority'])
-  await view.rerender(h(QuotaNotificationCard, { quotaState: { state: 'Active' } }))
-  assert.equal(view.container.innerHTML, '')
-  await view.rerender(h(QuotaNotificationCard, { quotaState: { state: 'NotInEffect' } }))
-  assert.equal($('quota-override-continue'), null)
   await view.unmount()
 })
 
