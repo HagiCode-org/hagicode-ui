@@ -1,0 +1,458 @@
+/* ==================== Queue surface ====================
+   One grammar for everything that waits to be sent: the composer trigger, the popover list,
+   the steer-state badge and the "queued" empty state share a rail (a node per message, joined
+   by a quiet line) so the order of the queue reads at a glance: the first node is what goes
+   out next.
+
+   Colour comes from theme tokens only. Motion is event-driven and finite (The Finite Motion
+   Rule): a count rolls once, a new row arrives once, a row that leaves exits once and the
+   rows below close up with a transform. Every frame is transform and opacity. */
+
+.queue-surface {
+  --queue-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --queue-enter: 240ms;
+  --queue-exit: 180ms;
+  --queue-node: 10px;
+  --queue-gutter: 24px;
+  --queue-rail-line: color-mix(in oklab, var(--border) 78%, var(--foreground) 22%);
+  --queue-rail-live: var(--primary);
+}
+
+/* ==================== Trigger ==================== */
+
+.queue-trigger {
+  --queue-trigger-fill: color-mix(in oklab, var(--primary) 9%, var(--card));
+  --queue-trigger-line: color-mix(in oklab, var(--primary) 30%, var(--border));
+  --queue-trigger-ink: color-mix(in oklab, var(--primary-text) 78%, var(--foreground));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  border: 1px solid var(--queue-trigger-line);
+  background-color: var(--queue-trigger-fill);
+  color: var(--queue-trigger-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.queue-trigger:hover,
+.queue-trigger[data-state='open'] {
+  --queue-trigger-fill: color-mix(in oklab, var(--primary) 16%, var(--card));
+  --queue-trigger-line: color-mix(in oklab, var(--primary) 52%, var(--border));
+}
+
+.queue-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.queue-trigger[data-joined='true'] {
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.queue-trigger__chevron {
+  color: color-mix(in oklab, var(--queue-trigger-ink) 72%, transparent);
+  transition: transform 200ms var(--queue-ease);
+}
+
+.queue-trigger[data-state='open'] .queue-trigger__chevron {
+  transform: rotate(180deg);
+}
+
+/* The count: a one-shot roll when the number changes, never on first render. */
+.queue-count {
+  display: inline-block;
+  min-width: 1ch;
+  text-align: center;
+}
+
+.queue-count[data-roll='up'] {
+  animation: queue-count-roll-up var(--queue-enter, 240ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.queue-count[data-roll='down'] {
+  animation: queue-count-roll-down var(--queue-enter, 240ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes queue-count-roll-up {
+  from {
+    opacity: 0;
+    transform: translateY(55%);
+  }
+}
+
+@keyframes queue-count-roll-down {
+  from {
+    opacity: 0;
+    transform: translateY(-55%);
+  }
+}
+
+/* ==================== Popover ==================== */
+
+.queue-popover {
+  display: flex;
+  max-height: min(26rem, 70vh);
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.queue-popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 2) calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, var(--popover));
+}
+
+.queue-popover__body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 24%, transparent) transparent;
+}
+
+.queue-popover__section + .queue-popover__section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in oklab, var(--border) 70%, var(--popover));
+}
+
+.queue-popover__section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.queue-popover__section-note {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+/* ==================== Rail rows ==================== */
+
+.queue-rail {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue-row {
+  position: relative;
+  padding: 2px 0 12px calc(var(--queue-gutter) + 8px);
+}
+
+.queue-row:last-child {
+  padding-bottom: 2px;
+}
+
+/* The line that joins this node to the next one. */
+.queue-row::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--queue-gutter) / 2 - 0.5px);
+  top: 12px;
+  bottom: -4px;
+  width: 1px;
+  background-color: var(--queue-rail-line);
+}
+
+.queue-row:last-child::before {
+  display: none;
+}
+
+/* The node: filled for what goes out next, hollow for what waits, dashed for what is scheduled. */
+.queue-row__node {
+  position: absolute;
+  left: calc(var(--queue-gutter) / 2 - var(--queue-node) / 2);
+  top: 7px;
+  box-sizing: border-box;
+  width: var(--queue-node);
+  height: var(--queue-node);
+  border-radius: 999px;
+  border: 1.5px solid var(--queue-rail-line);
+  background-color: var(--popover);
+}
+
+.queue-row[data-position='next'] .queue-row__node {
+  border-color: var(--queue-rail-live);
+  background-color: var(--queue-rail-live);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.queue-row[data-position='scheduled'] .queue-row__node {
+  border-style: dashed;
+}
+
+.queue-row[data-position='scheduled']::before {
+  background: none;
+  width: 0;
+  border-left: 1px dashed var(--queue-rail-line);
+}
+
+.queue-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 24px;
+}
+
+.queue-row__position {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.queue-row[data-position='next'] .queue-row__position {
+  color: var(--primary-text);
+}
+
+.queue-row__time {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.queue-row__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.queue-row__content {
+  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.queue-row__reason {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.queue-row__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.queue-row__action:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+  color: var(--foreground);
+}
+
+.queue-row__action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.queue-row__action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.queue-row__action[data-tone='steer'] {
+  border-color: color-mix(in oklab, var(--primary) 34%, var(--border));
+  color: var(--primary-text);
+}
+
+.queue-row__action[data-tone='steer']:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 56%, var(--border));
+  color: var(--primary-text);
+}
+
+.queue-row__action[data-tone='cancel']:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--status-error) 12%, transparent);
+  color: var(--destructive);
+}
+
+/* A hand without hover keeps a larger target (The Touch Input Rule). */
+@media (hover: none) and (pointer: coarse) {
+  .queue-row__action {
+    height: 36px;
+    min-width: 36px;
+  }
+}
+
+/* ==================== Motion ==================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A message that joined the queue while the list is open arrives from below. */
+  .queue-row[data-phase='enter'] {
+    animation: queue-row-enter var(--queue-enter) var(--queue-ease) both;
+  }
+
+  /* A message that left the queue exits once. Sent or steered rises toward the run; cancelled slides away. */
+  .queue-row[data-phase='exit'] {
+    pointer-events: none;
+    animation: queue-row-exit-up var(--queue-exit) var(--queue-ease) both;
+  }
+
+  .queue-row[data-phase='exit'][data-exit='cancelled'] {
+    animation-name: queue-row-exit-away;
+  }
+
+  .queue-popover__empty,
+  .queue-empty-state {
+    animation: queue-settle 220ms var(--queue-ease) both;
+  }
+
+  /* The first node of the empty state breathes out once, then rests. */
+  .queue-empty-state__node[data-position='next'] {
+    animation: queue-node-cue 650ms var(--queue-ease) 240ms both;
+  }
+
+  .queue-empty-state__node:not([data-position='next']) {
+    animation: queue-settle 220ms var(--queue-ease) both;
+  }
+
+  .queue-empty-state__node:nth-of-type(2) {
+    animation-delay: 60ms;
+  }
+
+  .queue-empty-state__node:nth-of-type(3) {
+    animation-delay: 120ms;
+  }
+
+  .queue-badge[data-settle='true'] {
+    animation: queue-settle 200ms var(--queue-ease) both;
+  }
+}
+
+@keyframes queue-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes queue-row-exit-up {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes queue-row-exit-away {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes queue-settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes queue-node-cue {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 34%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 0%, transparent);
+  }
+}
+
+/* ==================== Conversation empty state ==================== */
+
+.queue-empty-state {
+  display: flex;
+  min-height: 200px;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, var(--background));
+  border-radius: 18px;
+  background-color: color-mix(in oklab, var(--primary) 4%, var(--background));
+  text-align: center;
+}
+
+.queue-empty-state__rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 7);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+.queue-empty-state__rail::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 1px;
+  background-color: var(--queue-rail-line);
+}
+
+.queue-empty-state__node {
+  position: relative;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--queue-rail-line);
+  background-color: var(--background);
+}
+
+.queue-empty-state__node[data-position='next'] {
+  border-color: var(--queue-rail-live);
+  background-color: var(--queue-rail-live);
+}
+
+/* ==================== Badge ==================== */
+
+.queue-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

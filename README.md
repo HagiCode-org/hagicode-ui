@@ -402,3 +402,9 @@ the files and show what was attached, from URLs the app resolves. `FavoritesList
 
 Besides the theme, these read three kinds of token the app defines: `--proposal-button-border` (the badge),
 `--status-success-dark` (the checklist's tick) and `--repo-access-read` / `--repo-access-write` (the setup counts).
+
+## Send queue
+
+`conversation/queue-trigger`, `conversation/queue-popover`, `conversation/steer-state-badge`, `conversation/queued-empty-state`
+(all `queue.css`) and `conversation/mode-badge` show what waits to be sent. The app keeps the queue: it keys the rows with
+`buildQueueRowKeys` (`conversation/queue-row-motion`), says what each row shows and cancels or steers it.

@@ -218,6 +218,11 @@ export const ENTRIES: readonly Entry[] = [
   entry('overlays', 'favorite-load-confirm-dialog', 'Overwrite confirm', '覆盖确认框', 'Asks before a saved setup replaces a filled form.', '载入收藏会覆盖表单时先确认。', 'confirm replace overwrite 确认 覆盖'),
   entry('overlays', 'save-favorite-prompt', 'Save favorite', '保存收藏', 'Asks for the name to save under, with its own check.', '询问收藏名称并校验。', 'prompt name input dialog 名称 输入 对话框'),
   entry('actions', 'recent-setups-strip', 'Recent setups', '最近配置', 'One-click chips for the latest target combinations.', '最近用过的目标组合，一键套用。', 'history chips shortcut repositories 历史 快捷 仓库'),
+  entry('agent', 'queue-trigger', 'Queue trigger', '队列按钮', 'The composer button that says how many messages wait; the count rolls when it changes.', '输入区的排队按钮，数量变化时滚动一次。', 'queue count composer button 队列 排队 计数'),
+  entry('agent', 'queue-popover', 'Queue list', '排队弹层', 'What is sent next, what waits and what is scheduled, with steer and cancel.', '下一条、等待中和定时的消息，可引导或取消。', 'queue popover pending scheduled steer cancel 队列 排队 定时 引导 取消'),
+  entry('agent', 'steer-state-badge', 'Steer state', '引导状态', 'Where a steered message stands: sent, delivered or back in the queue.', '引导消息的去向：已发送、已送达或回到队列。', 'steer badge delivered 引导 状态 徽标'),
+  entry('agent', 'queued-empty-state', 'Waiting conversation', '排队中的会话', 'What a conversation shows while its first messages wait.', '首批消息还在排队时会话里显示的内容。', 'queue empty state waiting 空状态 排队 等待'),
+  entry('agent', 'mode-badge', 'Message mode', '消息模式', 'Whether a message was sent read-only or with editing allowed.', '消息以只读还是可编辑方式发送。', 'readonly edit badge 只读 编辑 徽标'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name

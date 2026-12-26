@@ -22,6 +22,7 @@
 @import '@hagicode/ui/matrix.css';
 @import '@hagicode/ui/submit-dispatch-stage.css';
 @import '@hagicode/ui/creation-checklist-panel.css';
+@import '@hagicode/ui/queue.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {
