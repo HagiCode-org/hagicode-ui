@@ -1,0 +1,6 @@
+.git
+.wrangler
+.deja
+**/node_modules
+**/dist
+*.tgz
