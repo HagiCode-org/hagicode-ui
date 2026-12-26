@@ -176,6 +176,14 @@ export const ENTRIES: readonly Entry[] = [
   entry('agent', 'tool-summary-card', 'Tool summary card', '工具调用卡片', 'One tool call as a clickable card.', '一次工具调用显示为可点击的卡片。', 'tool call card 工具 卡片'),
   entry('agent', 'process-tree-row', 'Process tree row', '进程树行', 'A process with its figures and actions to stop it. Import process-tree.css.', '一个进程及其占用和终止操作。需要引入 process-tree.css。', 'process pid cpu memory kill 进程 内存 终止'),
   entry('agent', 'file-diff-view', 'File diff', '文件差异', 'One file\'s unified or split diff with word marks and syntax colours. Needs the optional react-diff-view and refractor peers; import file-diff-view.css.', '单个文件的统一或左右对比，带词级标记和语法高亮。需要可选依赖 react-diff-view 和 refractor，并引入 file-diff-view.css。', 'diff compare changes git 对比 改动'),
+  entry('feedback', 'status-notice', 'Status notices', '状态提示', 'A loading line, toned notices, a failed read with retry and a titled empty list.', '加载行、带色调的提示条、带重试的读取失败和带标题的空列表。', 'loading empty warning error alert retry stale 加载 空态 警告 错误 重试 过期'),
+  entry('feedback', 'error-fallback', 'Error fallbacks', '错误兜底', 'What an error boundary shows for a view, a layout region or a status bar.', '错误边界在视图、布局分区和状态栏上显示的兜底内容。', 'error boundary crash retry stack 错误边界 崩溃 重试 堆栈'),
+  entry('feedback', 'tab-error-fallback', 'Tab error card', '标签页错误卡', 'A settings tab that failed to render, with retry and technical details.', '设置标签页渲染失败时的卡片，带重试和技术详情。', 'error boundary settings tab crash 错误 设置页 崩溃 重试'),
+  entry('feedback', 'startup-status', 'Startup screens', '启动页', 'The full screen while a service starts, and the one for a service that stayed unreachable.', '服务启动时的全屏等待页，以及一直连不上时的失败页。', 'splash loading launch retry reload 启动 等待 失败 重新加载'),
+  entry('overlays', 'discard-changes-dialog', 'Discard changes', '放弃修改确认', 'Asks before leaving a form with unsaved changes.', '离开有未保存修改的表单前先询问。', 'unsaved dirty leave confirm alert dialog 未保存 离开 确认 弹窗'),
+  entry('overlays', 'type-to-confirm-dialog', 'Type to confirm', '输入名称确认', 'A destructive confirmation that needs the name typed out.', '需要输入名称才能执行的危险操作确认框。', 'delete destructive confirm dialog 删除 危险 确认 弹窗'),
+  entry('overlays', 'blocked-action-dialog', 'Blocked action', '操作受阻提示', 'Says why an action cannot run yet and lists what is in the way.', '说明操作为什么还不能执行，并列出阻碍它的条目。', 'blocked dialog list sessions 阻止 弹窗 列表 未归档'),
+  entry('overlays', 'rebase-dialog', 'Rebase dialog', '变基确认框', 'The two branches of a rebase and whether the working tree allows it.', '变基的两个分支，以及工作区是否允许执行。', 'git rebase branch confirm 变基 分支 确认 弹窗'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name
