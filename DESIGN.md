@@ -184,7 +184,8 @@ from the web app's themes; the light and dark value of a role share one token na
 badge variants.
 
 Some views also read tokens the consuming app defines: `--game-success`, `--game-warning`, `--monospecs-primary`,
-`--proposal-button-border`, `--status-success-dark`, `--repo-access-read` and `--repo-access-write`.
+`--proposal-button-border` and `--status-success-dark`. `repository-access.css` defines the two scope colours,
+`--repo-access-read` (information) and `--repo-access-write` (success), which other views read too.
 The demo site's blue and violet presets override the accent tokens to show re-theming; they are not part of the
 package.
 
@@ -202,6 +203,7 @@ shades. `proposal-name-info.tsx` keeps its green copied button, `session-list-it
 row, and `session-list-header.css` a `white` mix in its sweep. `hero-spotlight.css` mixes `white` into its light band,
 and `hero-commit-motion.ts` mixes `black` into the flying avatar's shadow. `status-tone.ts` keeps the palette shades the web app tells session statuses apart by. `creation-checklist-panel.tsx`
 keeps its emerald done chips and `image-preview-item.tsx` a red failed mark. `conversation/mode-badge.tsx` keeps the sky shades of its read-only pill.
+`repository-card.css` mixes `white` into the hinted card's light band.
 
 **The Text Accent Rule.** Accent-coloured text uses `text-primary-text`, never `text-primary`. `bg-primary`, rings
 and borders keep `--primary`.
@@ -231,7 +233,8 @@ which the app defines.
 browser's font size. The one exception is a decorative miniature with no readable copy, such as the button drawn inside
 `theme-preview-card`.
 
-**The Three Weights Rule.** Only 400, 500 and 600. No `font-bold`, no light weights.
+**The Three Weights Rule.** Only 400, 500 and 600. No `font-bold`, no light weights. One exception, not a precedent: the count in the middle of the
+`all-scope.css` galaxy keeps the web app's 700.
 
 A few view stylesheets still size text in `px` or `em`. Move them to rem when you touch them. `openspec-viewer.css` keeps the web app's `em` rhythm, so a document scales with its own size.
 

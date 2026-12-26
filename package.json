@@ -56,6 +56,9 @@
     "./dynamic-kit-notice.css": "./dynamic-kit-notice.css",
     "./skill-load.css": "./skill-load.css",
     "./openspec-viewer.css": "./openspec-viewer.css",
+    "./repository-access.css": "./repository-access.css",
+    "./repository-card.css": "./repository-card.css",
+    "./all-scope.css": "./all-scope.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -104,6 +107,9 @@
     "dynamic-kit-notice.css",
     "skill-load.css",
     "openspec-viewer.css",
+    "repository-access.css",
+    "repository-card.css",
+    "all-scope.css",
     "README.md",
     "NOTICE"
   ],

@@ -28,6 +28,8 @@
 @import '@hagicode/ui/skill-load.css';
 @import '@hagicode/ui/openspec-viewer.css';
 @import '@hagicode/ui/openspec.css';
+@import '@hagicode/ui/repository-card.css';
+@import '@hagicode/ui/all-scope.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {
@@ -44,8 +46,6 @@
   --monospecs-primary: oklch(0.6 0.16 300);
   --proposal-button-border: color-mix(in oklab, var(--primary) 80%, transparent);
   --status-success-dark: rgb(22, 163, 74);
-  --repo-access-read: color-mix(in oklab, var(--status-info) 70%, var(--foreground));
-  --repo-access-write: color-mix(in oklab, var(--status-success) 70%, var(--foreground));
 }
 
 /* The repository card the app styles; the card skeleton draws inside it. */

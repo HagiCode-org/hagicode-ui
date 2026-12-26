@@ -1,0 +1,18 @@
+/* ============================================================================
+   Access-role colors
+   Reference (read) and editable (write) are fixed semantic roles, NOT theme
+   accents: several themes make --primary green, which used to make the two
+   borders indistinguishable. Hues sit ~100deg apart (blue vs green) and the
+   selected border is a full-strength 2px ring, so the roles also survive
+   deuteranopia via lightness + the Eye / Pencil icon and badge text.
+   ============================================================================ */
+
+:root {
+  --repo-access-read: color-mix(in oklab, var(--status-info) 70%, var(--foreground));
+  --repo-access-write: color-mix(in oklab, var(--status-success) 70%, var(--foreground));
+}
+
+.dark {
+  --repo-access-read: color-mix(in oklab, var(--status-info) 70%, var(--foreground));
+  --repo-access-write: color-mix(in oklab, var(--status-success) 70%, var(--foreground));
+}
