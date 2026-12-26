@@ -3,6 +3,9 @@
 @import 'shadcn/tailwind.css';
 @import '@hagicode/ui/theme.css';
 @import '@hagicode/ui/tailwind.css';
+@import '@hagicode/ui/meter.css';
+@import '@hagicode/ui/progress-ring.css';
+@import '@hagicode/ui/stat-readout.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {

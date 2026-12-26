@@ -112,6 +112,12 @@ export const ENTRIES: readonly Entry[] = [
   entry('data', 'rolling-number', 'Rolling number', '滚动数字', 'A number that rolls to its new value without moving its neighbours. Needs the optional framer-motion peer.', '数字滚动到新值，不挤动旁边内容。需要可选依赖 framer-motion。', 'counter animation 计数器 动效'),
   entry('data', 'morph-icon', 'Morph icon', '变形图标', 'A glyph that morphs once when its state changes. Needs the optional morphicons peer.', '状态变化时变形一次的图标。需要可选依赖 morphicons。', 'icon animation 图标 动效'),
 
+  entry('feedback', 'progress-ring', 'Progress ring', '进度环', 'The circular share of done items, with one cue when it rises. Import progress-ring.css.', '圆环显示完成比例，进度上升时播放一次提示。需要引入 progress-ring.css。', 'ring circle done 圆环 完成度'),
+  entry('feedback', 'meter', 'Meter', '条形计量', 'A bar or a stacked bar with a rolling figure. Import meter.css.', '单条或堆叠条形，配滚动数字。需要引入 meter.css。', 'bar gauge bullet stacked count up 条形图 占比 计数'),
+  entry('data', 'stat-readout', 'Stat readout', '数值读数', 'A figure with its glyph, caption, notch gauge and change cue. Import stat-readout.css.', '带图标、说明、刻度条和变化提示的数值。需要引入 stat-readout.css。', 'kpi metric card gauge 指标 卡片 刻度'),
+  entry('layout', 'flip-list', 'Flip list', '滑动重排列表', 'Rows slide to their new places when the order changes.', '顺序变化时，各行滑到新位置。', 'reorder sort animation 排序 动画'),
+  entry('navigation', 'section-nav', 'Section nav', '章节导航条', 'A sticky row of chips that follows the section being read.', '吸顶的章节标签，跟随当前阅读位置。', 'scrollspy anchor jump 锚点 跳转 目录'),
+  entry('forms', 'use-composed-input', 'Input method state', '输入法组合状态', 'A hook that knows when an input method is composing.', '判断输入法是否正在组字的 Hook。', 'ime composition pinyin hook 拼音 中文输入'),
   entry('feedback', 'alert', 'Alert', '提示条', 'Inline message, default or destructive.', '页面内提示，默认或危险样式。', 'banner warning error 警告 横幅'),
   entry('feedback', 'toaster', 'Toaster', '轻提示', 'Toasts with a tone rail and lifetime line. Needs the optional sonner peer.', '带色条和倒计时线的弹出提示。需要可选依赖 sonner。', 'toast notification snackbar message 通知 消息'),
   entry('feedback', 'progress', 'Progress', '进度条', 'Determinate progress bar.', '确定进度的进度条。', 'loading bar 加载'),

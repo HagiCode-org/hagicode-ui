@@ -1,0 +1,174 @@
+/* ProgressRing: the circular share of done items. The ring enters once per entry key; a rise plays one cue (the arc
+ * travels, a spark rides its head, a ring leaves the edge) and finishing stamps the check. Nothing loops. Under reduced
+ * motion the arc jumps and each cue is one still ring that fades. */
+
+.hagi-ring {
+  --ring-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ring-tone: var(--signal-gold, var(--status-warning));
+}
+
+.hagi-ring[data-tier="mid"] {
+  --ring-tone: var(--command-blue, var(--status-info));
+}
+
+.hagi-ring[data-tier="done"] {
+  --ring-tone: var(--status-success);
+}
+
+.hagi-ring[data-enter] {
+  animation: hagiRingEnter 0.32s var(--ring-ease) backwards;
+}
+
+@keyframes hagiRingEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hagi-ring__arc {
+  /* Mixed toward the foreground so the thin gold arc keeps its contrast on a light surface. */
+  stroke: color-mix(in oklab, var(--ring-tone) 72%, var(--foreground));
+  transition:
+    stroke-dashoffset 0.56s var(--ring-ease),
+    stroke 0.3s ease;
+}
+
+.hagi-ring__head {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 0.56s var(--ring-ease);
+}
+
+.hagi-ring__spark {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ring-tone) 55%, var(--fx-white));
+  opacity: 0;
+  animation: hagiRingSpark 0.86s ease-out both;
+}
+
+@keyframes hagiRingSpark {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  18% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+
+  62% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.hagi-ring__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--ring-tone);
+  opacity: 0;
+  pointer-events: none;
+  animation: hagiRingPulse 0.7s var(--ring-ease) 0.18s both;
+}
+
+.hagi-ring__pulse[data-late="true"] {
+  --saga-reach: 2.1;
+  animation-delay: 0.46s;
+}
+
+@keyframes hagiRingPulse {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(var(--saga-reach, 1.75));
+  }
+}
+
+.hagi-ring__check[data-stamp="true"] {
+  animation: hagiRingStamp 0.42s var(--ring-ease) 0.34s backwards;
+}
+
+@keyframes hagiRingStamp {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hagi-ring__arc,
+  .hagi-ring__head {
+    transition: none;
+  }
+
+  .hagi-ring__spark {
+    display: none;
+  }
+
+  .hagi-ring[data-enter] {
+    animation: hagiRingEnterFade 0.2s ease-out backwards;
+  }
+
+  .hagi-ring__pulse {
+    animation: hagiRingStill 0.5s ease-out both;
+  }
+
+  .hagi-ring__pulse[data-late="true"] {
+    display: none;
+  }
+
+  .hagi-ring__check[data-stamp="true"] {
+    animation: none;
+  }
+}
+
+@keyframes hagiRingStill {
+  from {
+    opacity: 0.55;
+    transform: scale(1.35);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes hagiRingEnterFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

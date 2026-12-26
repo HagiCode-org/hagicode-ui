@@ -1,0 +1,100 @@
+/* Meter and SegmentedMeter: bars on a quiet track. A fill's width is its value and is never animated; it arrives by a
+ * clip-path wipe with a spark on its head. An app that staggers a whole page sets --meter-base on an ancestor. */
+
+.hagi-meter__track {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--muted);
+}
+
+/* The fill: its width is the value, set by layout. The travel is a clip-path wipe, so the head arrives, not the box. */
+.hagi-meter__bar {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  animation: hagi-meter-wipe 760ms var(--meter-ease, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  animation-delay: calc(var(--meter-base, 0ms) + var(--meter-delay, 0ms));
+}
+
+/* Segments of a stacked bar sit flush inside the track, so they are cut square and the track rounds the ends. */
+.hagi-meter__bar--segment {
+  border-radius: 0;
+}
+
+@keyframes hagi-meter-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The spark rides the head: the same distance and ease as the wipe, and it fades over the last stretch of the way. */
+.hagi-meter__travel {
+  position: absolute;
+  inset: 0;
+  /* Hidden at rest: only the ride shows it. */
+  opacity: 0;
+  pointer-events: none;
+  animation: hagi-meter-travel 760ms var(--meter-ease, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  animation-delay: calc(var(--meter-base, 0ms) + var(--meter-delay, 0ms));
+}
+
+.hagi-meter__spark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1.75rem;
+  background: linear-gradient(90deg, transparent, var(--fx-gloss-50, rgb(255 255 255 / 0.5)));
+}
+
+@keyframes hagi-meter-travel {
+  from {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 1;
+  }
+
+  92% {
+    transform: translate3d(-8%, 0, 0);
+    opacity: 1;
+  }
+
+  to {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+/* Yesterday's mark on a gauge: a hairline that stands a little taller than the track and drops in once the bar is in. */
+.hagi-meter__mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--foreground);
+  opacity: 0.85;
+  animation: hagi-meter-mark 360ms var(--meter-ease, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  animation-delay: calc(var(--meter-base, 0ms) + var(--meter-delay, 0ms) + 520ms);
+}
+
+@keyframes hagi-meter-mark {
+  from {
+    transform: translate3d(0, -4px, 0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hagi-meter__bar,
+  .hagi-meter__travel,
+  .hagi-meter__mark {
+    animation: none;
+  }
+}
