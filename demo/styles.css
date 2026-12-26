@@ -29,6 +29,7 @@
 @import '@hagicode/ui/openspec-viewer.css';
 @import '@hagicode/ui/openspec.css';
 @import '@hagicode/ui/repository-card.css';
+@import '@hagicode/ui/repository-list.css';
 @import '@hagicode/ui/all-scope.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */

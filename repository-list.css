@@ -1,0 +1,102 @@
+/* The scrolling list of a scope picker and the More toggle under it: `repository-selection-panel`, `other-projects-selector`. */
+
+/* Custom scrollbar for repository list */
+.repositoryListScroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block-end: 0.75rem;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  scroll-behavior: smooth;
+}
+
+.repositoryListScroll--hidden {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.repositoryListScroll--hidden::-webkit-scrollbar {
+  display: none;
+}
+
+.repositoryListScroll--visible {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
+  overflow-y: scroll;
+}
+
+.repositoryListScroll--visible::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+
+.monospecs-repository-more {
+  display: flex;
+  flex-direction: column;
+}
+
+.monospecs-repository-more__toggle {
+  scroll-margin-block: 0.75rem;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+  text-align: left;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--accent) 22%, var(--card) 78%),
+      color-mix(in oklab, var(--card) 94%, var(--muted) 6%)
+    );
+  color: var(--foreground);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.monospecs-repository-more__toggle:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border) 55%);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--accent) 30%, var(--card) 70%),
+      color-mix(in oklab, var(--card) 90%, var(--muted) 10%)
+    );
+}
+
+.monospecs-repository-more__toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.monospecs-repository-more__toggle:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.monospecs-repository-more__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.monospecs-repository-more__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.monospecs-repository-more__summary {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}

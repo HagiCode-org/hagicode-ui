@@ -59,6 +59,7 @@
     "./repository-access.css": "./repository-access.css",
     "./repository-card.css": "./repository-card.css",
     "./all-scope.css": "./all-scope.css",
+    "./repository-list.css": "./repository-list.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -110,6 +111,7 @@
     "repository-access.css",
     "repository-card.css",
     "all-scope.css",
+    "repository-list.css",
     "README.md",
     "NOTICE"
   ],
