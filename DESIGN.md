@@ -197,7 +197,8 @@ in `conversation/tool-status-config.ts`, `markdown/document-markdown.tsx` and `m
 `white` mix in `shell.css`. The glyph avatars of `hero-avatar.tsx` keep the web app's nine palette tones with `dark:`
 partners, and the preview card of `hero-avatar-thumbnail-tile.tsx` keeps a `dark:bg-slate-950/40` well. `rebase-dialog.tsx` keeps the web app's
 emerald shades for a clean tree and a successful run, and `conversation-mode-switch.tsx` its emerald (edit) and sky (read)
-shades.
+shades. `proposal-name-info.tsx` keeps its green copied button, `session-list-item.tsx` the purple of a just-finished
+row, and `session-list-header.css` a `white` mix in its sweep.
 
 **The Text Accent Rule.** Accent-coloured text uses `text-primary-text`, never `text-primary`. `bg-primary`, rings
 and borders keep `--primary`.

@@ -191,6 +191,12 @@ export const ENTRIES: readonly Entry[] = [
   entry('navigation', 'use-side-dock-state', 'Side dock state', '侧边栏状态', 'Open state and chosen tab, kept per session.', '按会话记住开合状态和所选标签。', 'hook tab open session 钩子 状态 会话'),
   entry('feedback', 'use-disclosure-presence', 'Disclosure presence', '收起退场状态', 'Keeps a closing body mounted until its transition has played.', '让正在收起的内容保持挂载，直到过渡播放完毕。', 'hook collapse exit animation mount reduced motion 钩子 收起 退场 动画'),
   entry('agent', 'process-tree-glance', 'Process glance', '进程摘要', 'The process count, CPU and memory of a session, as a tab figure and a line.', '会话的进程数、CPU 和内存，用作标签上的数字和一行摘要。', 'process cpu memory orphan dock 进程 内存 孤儿'),
+  entry('data', 'session-status-pill', 'Session status pill', '会话状态胶囊', 'A status badge that folds into a round chip inside a narrow session card.', '窄会话卡里收成圆标的状态徽标。', 'badge status chip narrow container 徽标 状态 圆标'),
+  entry('feedback', 'session-list-states', 'Session list states', '会话列表空态与错误', 'The empty and failed states of a narrow session list.', '窄会话列表的空态和加载失败。', 'empty error retry list 空态 错误 重试 列表'),
+  entry('data', 'proposal-name-info', 'Proposal name row', '提案名称行', 'A proposal name with a copy button, for a detail panel.', '详情面板里带复制按钮的提案名称。', 'copy proposal name detail 复制 提案 名称'),
+  entry('navigation', 'session-list-collapsed', 'Collapsed session list', '收起的会话条', 'A rail of round session icons with status rings and tooltips.', '圆形会话图标竖条，带状态光圈和悬停提示。', 'rail collapsed sidebar icons 收起 侧边栏 图标'),
+  entry('layout', 'session-list-header', 'Session list header', '会话列表头部', 'Title, layout switcher, create actions and an optional summary.', '标题、布局切换、创建按钮和可选的摘要区。', 'header toolbar achievement summary collapse 头部 工具栏 成就 收起'),
+  entry('data', 'session-list-item', 'Session row', '会话列表行', 'A session card or row with a status, a time and keyboard support.', '带状态、时间和键盘操作的会话卡片或行。', 'card row list conversation keyboard 卡片 列表 会话 键盘'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name

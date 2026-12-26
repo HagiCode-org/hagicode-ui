@@ -46,6 +46,7 @@
     "./saga-progress.css": "./saga-progress.css",
     "./header-saga-status.css": "./header-saga-status.css",
     "./side-dock.css": "./side-dock.css",
+    "./session-list-header.css": "./session-list-header.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -84,6 +85,7 @@
     "saga-progress.css",
     "header-saga-status.css",
     "side-dock.css",
+    "session-list-header.css",
     "README.md",
     "NOTICE"
   ],
