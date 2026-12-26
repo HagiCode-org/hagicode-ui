@@ -60,10 +60,18 @@
   --fx-white: white;
   --fx-gloss-12: rgba(255, 255, 255, 0.12);
   --fx-black: black;
+  --fx-blue-12: rgba(59,130,246,0.12);
+  --fx-blue-16: rgba(59,130,246,0.16);
   --fx-gloss-45: rgba(255,255,255,0.45);
+  --fx-gloss-96: rgba(255,255,255,0.96);
   --fx-ink-08: rgba(15,23,42,0.08);
   --fx-ink-45: rgba(15,23,42,0.45);
+  --fx-ink-84: rgba(15,23,42,0.84);
+  --fx-ink-96: rgba(15,23,42,0.96);
   --fx-night: rgba(2,6,23,1);
+  --fx-slate-12: rgba(148,163,184,0.12);
+  --fx-slate-24: rgba(148,163,184,0.24);
+  --fx-slate-50-88: rgba(248,250,252,0.88);
   --fx-tool-edit: #2196F3;
   --fx-tool-fetch: #3F51B5;
   --fx-tool-glob: #607D8B;

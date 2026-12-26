@@ -194,7 +194,8 @@ literal, no `bg-white` or `bg-black`, and no Tailwind palette shade in a new com
 
 Existing exceptions, not a precedent: the `bg-black/10` scrim behind overlays; palette shades with `dark:` partners
 in `conversation/tool-status-config.ts`, `markdown/document-markdown.tsx` and `markdown/image-link.tsx`; and a 4%
-`white` mix in `shell.css`.
+`white` mix in `shell.css`. The glyph avatars of `hero-avatar.tsx` keep the web app's nine palette tones with `dark:`
+partners, and the preview card of `hero-avatar-thumbnail-tile.tsx` keeps a `dark:bg-slate-950/40` well.
 
 **The Text Accent Rule.** Accent-coloured text uses `text-primary-text`, never `text-primary`. `bg-primary`, rings
 and borders keep `--primary`.
