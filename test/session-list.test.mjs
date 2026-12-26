@@ -44,6 +44,9 @@ test('the proposal name row hides a blank name and swaps the copy button once co
   assert.equal(button(false).title, 'Copy name')
   assert.equal(button(true).title, 'Copied')
   assert.match(button(true).className, /bg-green-600/)
+  const code = (testId) => render(h(ProposalNameInfo, { proposalName: 'a', isCopied: false, onCopy: () => {}, testId })).querySelector('code')
+  assert.equal(code(undefined).dataset.testid, 'proposal-name')
+  assert.equal(code('app-name').dataset.testid, 'app-name')
 })
 
 test('the rail rings by running, then completed, then active, and reports the picked id', async () => {
@@ -65,12 +68,17 @@ test('the rail rings by running, then completed, then active, and reports the pi
 
 test('the header draws the summary and the collapse button only when it has them', async () => {
   const bare = render(h(SessionListHeader, {})).firstElementChild
-  assert.deepEqual([bare.dataset.kanban, bare.dataset.summaryActive, bare.querySelector('button'), bare.querySelector('h2')], ['false', 'false', null, null])
+  assert.deepEqual([bare.dataset.board, bare.dataset.summaryActive, bare.querySelector('button'), bare.querySelector('h2')], ['false', 'false', null, null])
   const view = await mount(h(SessionListHeader, { title: 'Sessions', isBoard: true, summary: 'three', summaryKey: '1', onCollapse: () => {} }))
   await settle()
-  assert.equal($('kanban-header-summary-region').dataset.pulse, 'true')
+  assert.equal($('session-list-header-summary').dataset.pulse, 'true')
   assert.ok(view.container.querySelector('button[aria-label="Collapse list"]'))
   await view.unmount()
+  const named = render(h(SessionListHeader, { summary: 'three', summaryTestId: 'app-summary' }, h('i'))).firstElementChild
+  assert.ok(named.querySelector('[data-testid="app-summary"]'))
+  // The app marks the button groups to be drawn compact; no test id is read for style.
+  assert.match(named.firstElementChild.className, /\[&_\[data-header-button-group\]_button\]:size-7/)
+  assert.doesNotMatch(named.firstElementChild.className, /data-testid/)
   const css = readFileSync(new URL('../session-list-header.css', import.meta.url), 'utf8')
   assert.match(css, /prefers-reduced-motion: reduce/)
   assert.doesNotMatch(css, /infinite/)

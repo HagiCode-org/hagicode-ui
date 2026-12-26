@@ -138,7 +138,7 @@ export function CreationChecklistPanel({
                       data-icon="check"
                       data-visible={item.done ? 'true' : 'false'}
                       className={cn(
-                        'absolute -bottom-1 -right-1 grid size-3 place-items-center rounded-full bg-[var(--status-success-dark)] text-[var(--fx-white)] ring-2 ring-popover',
+                        'absolute -bottom-1 -right-1 grid size-3 place-items-center rounded-full bg-[var(--status-success-dark,var(--status-success))] text-[var(--fx-white)] ring-2 ring-popover',
                         BADGE_MOTION_CLASS,
                       )}
                     >

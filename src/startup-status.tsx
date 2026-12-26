@@ -41,6 +41,20 @@ export interface StartupFailureProps {
   retryingLabel?: ReactNode
   onReload: () => void
   reloadLabel?: ReactNode
+  /** Test ids of the two buttons and of the technical reason. */
+  testIds?: StartupFailureTestIds
+}
+
+export interface StartupFailureTestIds {
+  retry?: string
+  reload?: string
+  details?: string
+}
+
+const DEFAULT_TEST_IDS: Required<StartupFailureTestIds> = {
+  retry: 'startup-retry',
+  reload: 'startup-reload',
+  details: 'startup-details',
 }
 
 /** The full screen for a service that stayed unreachable: retry in place or reload, with the reason on demand. */
@@ -55,7 +69,10 @@ export function StartupFailure({
   retryingLabel = 'Retrying…',
   onReload,
   reloadLabel = 'Reload',
+  testIds,
 }: StartupFailureProps) {
+  const ids = { ...DEFAULT_TEST_IDS, ...testIds }
+
   return (
     <div className={screenClassName}>
       <div className="w-full max-w-md text-center" role="alert">
@@ -63,11 +80,11 @@ export function StartupFailure({
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{hint}</p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <Button type="button" data-primary="true" data-testid="app-startup-retry" disabled={retrying} onClick={onRetry}>
+          <Button type="button" data-primary="true" data-testid={ids.retry} disabled={retrying} onClick={onRetry}>
             {retrying ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <RefreshCcw className="h-4 w-4" aria-hidden="true" />}
             {retrying ? retryingLabel : retryLabel}
           </Button>
-          <Button type="button" variant="outline" data-testid="app-startup-reload" disabled={retrying} onClick={onReload}>
+          <Button type="button" variant="outline" data-testid={ids.reload} disabled={retrying} onClick={onReload}>
             {reloadLabel}
           </Button>
         </div>
@@ -75,7 +92,7 @@ export function StartupFailure({
         {message ? (
           <details className="mt-5 text-left text-xs text-muted-foreground">
             <summary className="cursor-pointer select-none rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">{detailsLabel}</summary>
-            <p className="mt-2 break-words font-mono leading-5" data-testid="app-startup-details">
+            <p className="mt-2 break-words font-mono leading-5" data-testid={ids.details}>
               {message}
             </p>
           </details>

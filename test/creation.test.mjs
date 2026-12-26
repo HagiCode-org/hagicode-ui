@@ -99,3 +99,12 @@ test('the stylesheets keep their reduced-motion rules', () => {
     assert.ok(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').includes('prefers-reduced-motion: reduce'), file)
   }
 })
+
+test('tokens the app may leave undefined fall back to the theme', () => {
+  assert.match(CREATION_BADGE_CLASS_NAME, /border-\[color:var\(--creation-badge-border,color-mix\(in_oklab,var\(--primary\)_80%,transparent\)\)\]/)
+  const panel = render(h(TooltipProvider, null, h(CreationChecklistPanel, { items: [{ id: 'a', label: 'A', done: true }] })))
+  assert.match(panel.querySelector('[data-icon="check"]').className, /bg-\[var\(--status-success-dark,var\(--status-success\)\)\]/)
+  const ring = readFileSync(new URL('../progress-ring.css', import.meta.url), 'utf8')
+  assert.match(ring, /scale\(var\(--ring-reach, 1\.75\)\)/)
+  assert.doesNotMatch(ring, /saga/)
+})

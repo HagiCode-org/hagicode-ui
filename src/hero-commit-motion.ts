@@ -8,6 +8,9 @@
 // Both beats belong to the hero, not to the gesture: a click on a card and Ctrl/⌘+Enter in the form reach the
 // same funnel, so the same card plays. `translate`, `scale`, `opacity` and `box-shadow` only, on elements the
 // page does not lay out; each plays once and rests.
+//
+// The hero cards are this package's, so they are found by their own attributes. The list the avatar flies to is the
+// app's: it says how to find the session's card and the hero slot in it (`HeroFlightTarget`).
 
 import { prefersReducedMotion } from './hero-roster-motion.js'
 
@@ -21,10 +24,6 @@ export const HERO_ID_ATTR = 'data-hero-id'
 export const HERO_AVATAR_ATTR = 'data-hero-commit-avatar'
 // Overlays inside the frame (status markers) that stay out of the flying copy.
 export const HERO_OMIT_ATTR = 'data-hero-commit-omit'
-// The small hero avatar on a session card in the list: where the flight lands.
-export const SESSION_HERO_AVATAR_ATTR = 'data-session-hero-avatar'
-// A session's card in the list.
-export const SESSION_CARD_ATTR = 'data-session-card-id'
 // How long a creation flow waits for the new card to reach the list before the drawer closes anyway.
 export const HERO_CARD_WAIT_MS = 240
 
@@ -184,15 +183,23 @@ export function captureHeroCommit(heroId: string): void {
   pending = { ...flight, frame, rect, timer: window.setTimeout(discardPendingHeroCommit, PENDING_TTL_MS) }
 }
 
+/** Where a flight lands: how the app finds a session's card and the hero slot in it. */
+export interface HeroFlightTarget {
+  /** Every card the page shows for the session, an empty list while it has none. The first one laid out is used. */
+  findCards: (sessionId: string) => Iterable<HTMLElement>
+  /** The small hero avatar on a card. Without one the flight lands at the card's left edge. */
+  findAvatarSlot?: (card: HTMLElement) => HTMLElement | null
+}
+
 // The hero's avatar leaves the panel and lands in the session card's hero slot (or the card's left edge when it has
 // none). Returns true once the flight has started; the new card's slot waits invisible and answers on arrival.
-export function flyHeroIntoSessionCard(card: HTMLElement): boolean {
+export function flyHeroIntoSessionCard(card: HTMLElement, findAvatarSlot?: HeroFlightTarget['findAvatarSlot']): boolean {
   const flight = pending
   if (!flight || !flight.frame.isConnected || !canAnimate(flight.ghost)) {
     return false
   }
 
-  const slot = card.querySelector<HTMLElement>(`[${SESSION_HERO_AVATAR_ATTR}]`)
+  const slot = findAvatarSlot?.(card) ?? null
   const cardRect = card.getBoundingClientRect()
   const slotRect = slot && isShown(slot) ? slot.getBoundingClientRect() : null
   const targetWidth = slotRect?.width ?? 20
@@ -276,25 +283,23 @@ const isInsideList = (card: Element): boolean => {
 }
 
 // The first card for the session that is laid out; a session shown in two views answers where it is visible.
-const findSessionCard = (sessionId: string): HTMLElement | null => {
-  const selector = `[${SESSION_CARD_ATTR}="${sessionId.replace(/["\\]/g, '\\$&')}"]`
-  return Array.from(document.querySelectorAll<HTMLElement>(selector)).find((card) => card.getBoundingClientRect().width > 0) ?? null
-}
+const findShownCard = (sessionId: string, target: HeroFlightTarget): HTMLElement | null =>
+  Array.from(target.findCards(sessionId)).find((card) => card.getBoundingClientRect().width > 0) ?? null
 
 // Waits for the new session's card, scrolls it into view and flies the captured avatar to it. Call it before the
 // drawer closes. Resolves false when nothing flew.
-export async function flyHeroToNewSessionCard(sessionId: string | null | undefined): Promise<boolean> {
+export async function flyHeroToNewSessionCard(sessionId: string | null | undefined, target: HeroFlightTarget): Promise<boolean> {
   if (!pending || !sessionId) {
     return false
   }
 
   try {
     const deadline = Date.now() + HERO_CARD_WAIT_MS
-    let card = findSessionCard(sessionId)
+    let card = findShownCard(sessionId, target)
     while (!card && Date.now() < deadline) {
       // A timer, not a frame: a hidden tab never draws frames, and the drawer must still close.
       await new Promise<void>((resolve) => window.setTimeout(resolve, 16))
-      card = findSessionCard(sessionId)
+      card = findShownCard(sessionId, target)
     }
     if (!card) {
       return false
@@ -302,7 +307,7 @@ export async function flyHeroToNewSessionCard(sessionId: string | null | undefin
     if (!isInsideList(card)) {
       card.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
-    return isInsideList(card) && isShown(card) && flyHeroIntoSessionCard(card)
+    return isInsideList(card) && isShown(card) && flyHeroIntoSessionCard(card, target.findAvatarSlot)
   } catch (error) {
     // The motion is a courtesy: a failure must never keep a drawer from closing.
     console.warn('[heroCommitMotion] flight skipped', error)

@@ -39,7 +39,7 @@ export interface ConversationSendSteerButtonProps {
   }
   /** The action that takes the primary part while Steer is offered; the other one takes the icon-only part */
   defaultAction?: SendSteerDefaultAction
-  /** Test ids for the group and both parts. Defaults to the Conversation composer's ids. */
+  /** Test ids for the group, both parts and the Send glyph. */
   testIds?: ConversationSendSteerTestIds
   /** The guided-tour anchor of the Send part. */
   'data-tour'?: string
@@ -49,12 +49,14 @@ export interface ConversationSendSteerTestIds {
   group?: string
   send?: string
   steer?: string
+  glyph?: string
 }
 
 const DEFAULT_TEST_IDS: Required<ConversationSendSteerTestIds> = {
-  group: 'chat-send-steer-button',
-  send: 'chat-send-button',
-  steer: 'chat-steer-button',
+  group: 'send-steer-button',
+  send: 'send-button',
+  steer: 'steer-button',
+  glyph: 'send-glyph',
 }
 
 const PRIMARY_PART_CLASS = 'h-full min-w-0 justify-center rounded-none px-3 text-sm font-medium focus-visible:z-10 focus-visible:ring-inset'
@@ -148,7 +150,7 @@ export function ConversationSendSteerButton({
     >
       {/* The spinner is a busy indicator and stays a spinner; the glyph under it is the one that morphs, so the check lands the moment the spinner leaves. */}
       <span className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center">
-        <MorphIcon state={sendGlyphState} glyphs={SEND_GLYPHS} fallback={SEND_FALLBACK} className={cn('h-4 w-4', sending && 'opacity-0')} data-testid="chat-send-glyph" data-state={sendGlyphState} />
+        <MorphIcon state={sendGlyphState} glyphs={SEND_GLYPHS} fallback={SEND_FALLBACK} className={cn('h-4 w-4', sending && 'opacity-0')} data-testid={ids.glyph} data-state={sendGlyphState} />
         {sending ? <Loader2 className="absolute inset-0 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
       </span>
       {steerIsPrimary ? null : <span className="truncate">{sendLabel}</span>}

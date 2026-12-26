@@ -8,7 +8,7 @@ import { Bot } from 'lucide-react'
 import { AgentAvatarCornerBadge, resolveAgentAvatarCornerSize } from '../dist/agent-avatar.js'
 import { AgentCliFeatureIndicators } from '../dist/agent-cli-feature-indicators.js'
 import { DropdownMenu } from '../dist/dropdown-menu.js'
-import { HERO_EASE, SESSION_CARD_ATTR, captureHeroCommit, discardPendingHeroCommit, flyHeroToNewSessionCard, playHeroLock } from '../dist/hero-commit-motion.js'
+import { HERO_EASE, captureHeroCommit, discardPendingHeroCommit, flyHeroToNewSessionCard, playHeroLock } from '../dist/hero-commit-motion.js'
 import { captureRosterTransfer, playRosterTransfer } from '../dist/hero-roster-motion.js'
 import { HeroSelectionCard } from '../dist/hero-selection-card.js'
 import { COMPACT_HERO_CARD_STYLE } from '../dist/hero-selection-card-layout.js'
@@ -118,9 +118,8 @@ test('motion does nothing it cannot do: no animate, no captured card', async () 
   element.animate = undefined
   playHeroLock(element)
   captureHeroCommit('nobody')
-  assert.equal(await flyHeroToNewSessionCard('s1'), false)
+  assert.equal(await flyHeroToNewSessionCard('s1', { findCards: () => [] }), false)
   discardPendingHeroCommit()
-  assert.equal(SESSION_CARD_ATTR, 'data-session-card-id')
   assert.match(HERO_EASE, /cubic-bezier/)
 
   // A roster move whose receiving card is filtered out still answers for the area.
@@ -129,6 +128,48 @@ test('motion does nothing it cannot do: no animate, no captured card', async () 
   const cleanup = playRosterTransfer(root, captureRosterTransfer(root, 'aya', 'assigned'), (zone) => landed.push(zone))
   cleanup()
   assert.deepEqual(landed, ['assigned'])
+})
+
+test('the flight lands where the app says the session’s card and hero slot are', async () => {
+  const rect = (left, width) => ({ left, top: 0, width, height: width, right: left + width, bottom: width })
+  const place = (element, box) => Object.assign(element, { getBoundingClientRect: () => box, animate: () => ({ finished: Promise.resolve() }) })
+  const prototype = window.HTMLElement.prototype
+  const { animate, getBoundingClientRect } = prototype
+  const reduced = window.matchMedia
+  window.matchMedia = () => ({ matches: false })
+  prototype.animate = () => ({ finished: Promise.resolve() })
+  prototype.getBoundingClientRect = () => rect(10, 40)
+
+  const holder = document.createElement('div')
+  holder.innerHTML = '<button data-hero-id="aya"><span data-hero-commit-avatar=""><img></span></button>'
+  const slot = document.createElement('span')
+  const hidden = place(document.createElement('div'), rect(0, 0))
+  const card = place(document.createElement('div'), rect(200, 120))
+  card.appendChild(place(slot, rect(210, 20)))
+  let popped = 0
+  slot.animate = () => ((popped += 1), { finished: Promise.resolve() })
+  document.body.append(holder, hidden, card)
+
+  try {
+    const asked = []
+    captureHeroCommit('aya')
+    const flown = await flyHeroToNewSessionCard('s1', {
+      findCards: (id) => (asked.push(id), [hidden, card]),
+      findAvatarSlot: (found) => (assert.equal(found, card), slot),
+    })
+    assert.equal(flown, true)
+    assert.deepEqual(asked, ['s1'])
+    assert.equal(popped, 1)
+    await act(async () => undefined)
+    assert.equal(document.querySelector('[data-hero-flight]'), null)
+  } finally {
+    discardPendingHeroCommit()
+    Object.assign(prototype, { animate, getBoundingClientRect })
+    window.matchMedia = reduced
+    holder.remove()
+    hidden.remove()
+    card.remove()
+  }
 })
 
 test('the spotlight stylesheet keeps its states and stills them for reduced motion', () => {

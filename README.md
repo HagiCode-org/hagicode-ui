@@ -122,7 +122,9 @@ built on `alert-dialog` or `dialog`. `ConfirmDialog` stays the plain two-button 
 ## Composer and side dock
 
 `ConversationModeSwitch`, `ConversationSendSteerButton` and `QuickSendSteerButtons` sit under a composer. The app says
-what can be sent or steered and why not; `data-tour` lands on the Send part of the merged button.
+what can be sent or steered and why not; `data-tour` lands on the Send part of the merged button. Test ids have
+neutral defaults; an app that needs its own passes `testIds` (both buttons), `testId` (`SessionSideDock`,
+`ProposalNameInfo`), `summaryTestId` (`SessionListHeader`) or `testIds` (`StartupFailure`).
 
 `SessionSideDock` fuses a few lists above a composer into a banner that opens into tabs, and needs `side-dock.css`.
 The app builds the tabs, keeps their state with `useSideDockState` and puts its own attributes (such as a guided-tour
@@ -138,7 +140,8 @@ Context Menu key, moves the status into the head row below 17rem, and needs `run
 `StatusPill` is the status badge for it; both rely on the `@container/session-card` name the row sets.
 
 `SessionListHeader` (`session-list-header.css`) and `SessionListCollapsed` frame the list; the collapsed rail scrolls
-with the app's `scrollbar-hide` class where it has one. `SessionListEmptyState`, `SessionListErrorState` and
+with the app's `scrollbar-hide` class where it has one. The header draws the buttons under a
+`data-header-button-group` element at its compact size. `SessionListEmptyState`, `SessionListErrorState` and
 `ProposalNameInfo` are the smaller parts.
 
 ## Hero picking
@@ -150,8 +153,10 @@ chips (`data-hero-chip`, `data-hero-quick-more`, `data-committing`). `hero-selec
 `hero-selection-card-layout` hold the summary helpers and the compact width.
 
 `hero-commit-motion` flies the chosen avatar into the new session's card: call `captureHeroCommit` where the choice is
-made and `flyHeroToNewSessionCard` before the drawer closes. It finds its targets by `data-hero-id`,
-`data-hero-commit-avatar`, `data-session-card-id` and `data-session-hero-avatar`. `hero-roster-motion` moves a card
+made and `flyHeroToNewSessionCard` before the drawer closes. It finds the hero cards by `data-hero-id` and
+`data-hero-commit-avatar`; the app passes a `HeroFlightTarget` that finds the session's card (`findCards`) and the
+avatar slot in it (`findAvatarSlot`). `SessionListItem` marks them `data-session-card-id` and
+`data-session-hero-avatar`. `hero-roster-motion` moves a card
 between two lists (`data-roster-card`, `data-roster-zone`); the app styles `.hero-roster-ghost` and the landing.
 
 `HeroSplitButton`, `AgentCliFeatureIndicators`, `ModelCapabilitySummary` and `ModelCatalogStatus` take what to show
@@ -441,8 +446,9 @@ drawer; the app passes each checklist item its icon. `ImageUploadButton`, `Image
 the files and show what was attached, from URLs the app resolves. `FavoritesListPopover`, `FavoriteLoadConfirmDialog`,
 `SaveFavoritePrompt` and `RecentSetupsStrip` offer saved and recent setups; the app summarises them and applies them.
 
-Besides the theme, these read three kinds of token the app defines: `--proposal-button-border` (the badge),
-`--status-success-dark` (the checklist's tick) and `--repo-access-read` / `--repo-access-write` (the setup counts).
+Besides the theme, these read tokens the app may define: `--creation-badge-border` (the badge; a tint of
+`--primary` without it), `--status-success-dark` (the checklist's tick; `--status-success` without it) and
+`--repo-access-read` / `--repo-access-write` (the setup counts).
 
 ## Send queue
 

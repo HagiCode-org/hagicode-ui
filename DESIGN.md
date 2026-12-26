@@ -185,7 +185,7 @@ from the web app's themes; the light and dark value of a role share one token na
 badge variants.
 
 Some views also read tokens the consuming app defines: `--game-success`, `--game-warning`, `--monospecs-primary`,
-`--proposal-button-border` and `--status-success-dark`. `repository-access.css` defines the two scope colours,
+`--creation-badge-border` and `--status-success-dark`. `repository-access.css` defines the two scope colours,
 `--repo-access-read` (information) and `--repo-access-write` (success), which other views read too.
 The demo site's blue and violet presets override the accent tokens to show re-theming; they are not part of the
 package.

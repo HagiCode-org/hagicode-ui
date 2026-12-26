@@ -92,7 +92,7 @@
 }
 
 .hagi-ring__pulse[data-late="true"] {
-  --saga-reach: 2.1;
+  --ring-reach: 2.1;
   animation-delay: 0.46s;
 }
 
@@ -104,7 +104,7 @@
 
   to {
     opacity: 0;
-    transform: scale(var(--saga-reach, 1.75));
+    transform: scale(var(--ring-reach, 1.75));
   }
 }
 

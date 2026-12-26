@@ -71,8 +71,11 @@ test('the startup screens say what is happening and lock both actions while retr
   assert.match(render(h(StartupWaiting, { slow: true })).innerHTML, /motion-reduce:animate-none/)
   const failure = render(h(StartupFailure, { message: 'Failed to fetch', retrying: true, onRetry: () => {}, onReload: () => {} }))
   assert.equal(failure.querySelectorAll('button[disabled]').length, 2)
-  assert.equal(failure.querySelector('[data-testid="app-startup-details"]').textContent, 'Failed to fetch')
+  assert.equal(failure.querySelector('[data-testid="startup-details"]').textContent, 'Failed to fetch')
   assert.equal(render(h(StartupFailure, { retrying: false, onRetry: () => {}, onReload: () => {} })).querySelector('details'), null)
+  const ids = (testIds) => [...render(h(StartupFailure, { message: 'x', retrying: false, onRetry: () => {}, onReload: () => {}, testIds })).querySelectorAll('[data-testid]')].map((node) => node.dataset.testid)
+  assert.deepEqual(ids(), ['startup-retry', 'startup-reload', 'startup-details'])
+  assert.deepEqual(ids({ retry: 'a', reload: 'b', details: 'c' }), ['a', 'b', 'c'])
 })
 
 test('discarding changes confirms or keeps editing, and closes either way', async () => {

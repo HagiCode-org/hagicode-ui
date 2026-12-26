@@ -88,3 +88,13 @@ test('the stylesheets keep the hooks, the zero-specificity defaults and reduced 
   assert.match(arrival, /@property --remote-arrival-angle/)
   assert.match(arrival, /prefers-reduced-motion: reduce/)
 })
+
+test('the default wording names no file of an app, and the app’s wording replaces it', async () => {
+  for (const mode of ['complete', 'warning']) {
+    const view = await mount(section({ mode }))
+    assert.doesNotMatch(view.container.textContent, /\.md\b/, mode)
+    await view.rerender(section({ mode, labels: { infoMessage: 'see plan.md', warningMessage: 'no plan.md' } }))
+    assert.match(view.container.textContent, /plan\.md/, mode)
+    await view.unmount()
+  }
+})

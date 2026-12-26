@@ -13,10 +13,12 @@ export interface ProposalNameInfoProps {
   copyTitle?: string
   copiedTitle?: string
   className?: string
+  /** Test id of the element that holds the name. */
+  testId?: string
 }
 
 /** A read-only detail row with a proposal's name and a copy button. `ProposalNameSection` is the section with a path. */
-export function ProposalNameInfo({ proposalName, isCopied, onCopy, label = 'Proposal name', copyTitle = 'Copy name', copiedTitle = 'Copied', className }: ProposalNameInfoProps) {
+export function ProposalNameInfo({ proposalName, isCopied, onCopy, label = 'Proposal name', copyTitle = 'Copy name', copiedTitle = 'Copied', className, testId = 'proposal-name' }: ProposalNameInfoProps) {
   const trimmedName = proposalName?.trim() ?? ''
 
   if (!trimmedName) {
@@ -39,7 +41,7 @@ export function ProposalNameInfo({ proposalName, isCopied, onCopy, label = 'Prop
         >
           {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
         </Button>
-        <code data-testid="session-detail-proposal-name" className="bg-muted px-2 py-1 rounded text-xs break-all font-mono flex-1 min-w-0">
+        <code data-testid={testId} className="bg-muted px-2 py-1 rounded text-xs break-all font-mono flex-1 min-w-0">
           {trimmedName}
         </code>
       </div>

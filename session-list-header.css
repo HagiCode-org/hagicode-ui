@@ -29,7 +29,7 @@
   }
 }
 
-.sessionlist-header-shell[data-kanban="true"][data-summary-active="true"]::after {
+.sessionlist-header-shell[data-board="true"][data-summary-active="true"]::after {
   content: "";
   position: absolute;
   inset: auto 1rem 0.4rem auto;

@@ -200,6 +200,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('data', 'hero-selection-card', 'Hero card', 'Hero 选择卡', 'The card a hero is picked with: selected, loading, disabled and marked states.', '挑选 Hero 的卡片：选中、加载、禁用和聚焦标记状态。', 'hero picker card choose spotlight 英雄 选择 卡片'),
   entry('data', 'hero-status-markers', 'Hero markers', 'Hero 状态标记', 'Corner chips for the default hero and the Ctrl+Enter target.', '默认 Hero 和 Ctrl+Enter 目标的角标。', 'default star quick submit marker 默认 星标 快捷提交'),
   entry('navigation', 'hero-roster-motion', 'Roster motion', '名册移动动效', 'Flies a card between two lists and lets the others glide into place.', '卡片在两个列表间飞行，其余卡片平滑补位。', 'animation transfer flip move 动画 移动 阵容'),
+  entry('navigation', 'hero-commit-motion', 'Hero flight', 'Hero 飞入动效', 'The picked avatar locks in, then flies into the new session card.', '选中的头像先锁定，再飞进新会话的卡片。', 'animation fly commit session avatar 动画 飞行 头像 会话'),
   entry('data', 'agent-cli-feature-indicators', 'CLI feature slots', 'CLI 能力指示', 'One slot per capability, filled or dashed, with its reason.', '每项能力一个格子，实心或虚线，可带原因说明。', 'capability support matrix agent 能力 支持 指示'),
   entry('data', 'model-capability-summary', 'Model capabilities', '模型能力摘要', 'One quiet line of what a model can do, the rest in its tooltip.', '一行列出模型已知能力，完整说明在提示里。', 'model llm reasoning context 模型 能力 上下文'),
   entry('feedback', 'model-catalog-status', 'Model list status', '模型目录状态', 'Connection, last refresh and last failure of a model list.', '模型列表的连接、刷新时间和失败原因。', 'catalog refresh stale error 目录 刷新 错误'),

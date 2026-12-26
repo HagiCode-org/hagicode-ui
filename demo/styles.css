@@ -47,8 +47,6 @@
 /* Tokens of the web app that a few components read. */
 :root {
   --monospecs-primary: oklch(0.6 0.16 300);
-  --proposal-button-border: color-mix(in oklab, var(--primary) 80%, transparent);
-  --status-success-dark: rgb(22, 163, 74);
 }
 
 /* The repository card the app styles; the card skeleton draws inside it. */

@@ -42,14 +42,29 @@ export interface QuickSendSteerButtonsProps {
   /** 'default' inside the drawer dock, 'sm' in the context menu and in a tile */
   size?: 'default' | 'sm'
   labels?: Partial<QuickSendSteerLabels>
+  /** Test ids for the group and both buttons. The group exists only while Steer is offered. */
+  testIds?: QuickSendSteerTestIds
+}
+
+export interface QuickSendSteerTestIds {
+  group?: string
+  send?: string
+  steer?: string
+}
+
+const DEFAULT_TEST_IDS: Required<QuickSendSteerTestIds> = {
+  group: 'quick-send-steer-buttons',
+  send: 'quick-send-button',
+  steer: 'quick-steer-button',
 }
 
 /**
  * Steer and Send as two buttons in one group, Steer first. Each keeps its own label, test id, busy state and accessible
  * name. A blocked Steer names its reason in its tooltip and its accessible name.
  */
-export function QuickSendSteerButtons({ sendRef, steerRef, sendLabel = 'Send', sending, sendDisabled, onSend, steer, size = 'default', labels }: QuickSendSteerButtonsProps) {
+export function QuickSendSteerButtons({ sendRef, steerRef, sendLabel = 'Send', sending, sendDisabled, onSend, steer, size = 'default', labels, testIds }: QuickSendSteerButtonsProps) {
   const text = { ...DEFAULT_LABELS, ...labels }
+  const ids = { ...DEFAULT_TEST_IDS, ...testIds }
   const steerLabel = text.steer
   const blockReason = steer?.reason ?? null
   // An empty draft leaves Steer disabled with no reason: the disabled state is the hint
@@ -58,7 +73,7 @@ export function QuickSendSteerButtons({ sendRef, steerRef, sendLabel = 'Send', s
   const buttonClass = cn('shrink-0', size === 'default' ? 'min-w-24' : 'px-2')
 
   const sendButton = (
-    <Button ref={sendRef} type="button" size={size} onClick={onSend} disabled={sendDisabled} className={buttonClass} aria-busy={sending} data-testid="quick-session-send-button">
+    <Button ref={sendRef} type="button" size={size} onClick={onSend} disabled={sendDisabled} className={buttonClass} aria-busy={sending} data-testid={ids.send}>
       {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Send className="h-3.5 w-3.5" aria-hidden="true" />}
       {sendLabel}
     </Button>
@@ -70,7 +85,7 @@ export function QuickSendSteerButtons({ sendRef, steerRef, sendLabel = 'Send', s
   }
 
   return (
-    <ButtonGroup data-testid="quick-send-steer-buttons">
+    <ButtonGroup data-testid={ids.group}>
       <Button
         ref={steerRef}
         type="button"
@@ -87,7 +102,7 @@ export function QuickSendSteerButtons({ sendRef, steerRef, sendLabel = 'Send', s
         title={steerReasonText ?? undefined}
         aria-label={steerReasonText ? `${steerLabel} (${steerReasonText})` : steerLabel}
         aria-busy={steer.steering}
-        data-testid="quick-session-steer-button"
+        data-testid={ids.steer}
       >
         {steer.steering ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <CornerDownRight className="h-3.5 w-3.5" aria-hidden="true" />}
         {steerLabel}

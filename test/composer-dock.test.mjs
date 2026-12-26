@@ -35,21 +35,21 @@ test('send and steer share one control, a blocked part names its reason, and the
   const calls = []
   const props = { sending: false, sendDisabled: false, onSend: () => calls.push('send'), 'data-tour': 'composer-send', sentCue: 0 }
   const view = await mount(h(ConversationSendSteerButton, props))
-  assert.equal($('chat-send-button').dataset.tour, 'composer-send')
-  assert.equal($('chat-steer-button'), null)
-  await click($('chat-send-button'))
+  assert.equal($('send-button').dataset.tour, 'composer-send')
+  assert.equal($('steer-button'), null)
+  await click($('send-button'))
   await view.rerender(h(ConversationSendSteerButton, { ...props, sentCue: 1 }))
-  assert.equal($('chat-send-glyph').dataset.state, 'sent')
+  assert.equal($('send-glyph').dataset.state, 'sent')
   await act(async () => new Promise((resolve) => setTimeout(resolve, SENT_CUE_HOLD_MS + 50)))
-  assert.equal($('chat-send-glyph').dataset.state, 'send')
+  assert.equal($('send-glyph').dataset.state, 'send')
 
   const steer = { reasonText: 'No run', steering: false, disabled: false, onSteer: () => calls.push('steer') }
   await view.rerender(h(ConversationSendSteerButton, { ...props, sendDisabled: true, sendReasonText: 'Type first', defaultAction: 'steer', steer }))
-  assert.equal($('chat-send-steer-button').firstElementChild.dataset.testid, 'chat-steer-button')
-  assert.equal($('chat-steer-button').getAttribute('aria-label'), 'Steer (No run)')
-  assert.equal($('chat-send-button').getAttribute('aria-disabled'), 'true')
-  await click($('chat-send-button'))
-  await click($('chat-steer-button'))
+  assert.equal($('send-steer-button').firstElementChild.dataset.testid, 'steer-button')
+  assert.equal($('steer-button').getAttribute('aria-label'), 'Steer (No run)')
+  assert.equal($('send-button').getAttribute('aria-disabled'), 'true')
+  await click($('send-button'))
+  await click($('steer-button'))
   assert.deepEqual(calls, ['send'])
   await view.unmount()
 })
@@ -58,9 +58,9 @@ test('the quick pair drops Steer for an agent without it and words a block', () 
   const alone = render(h(QuickSendSteerButtons, { sending: false, sendDisabled: false, onSend: () => {} }))
   assert.equal(alone.querySelectorAll('button').length, 1)
   const pair = (reason) => render(h(QuickSendSteerButtons, { sending: false, sendDisabled: false, onSend: () => {}, steer: { steering: false, reason, onSteer: () => {} } }))
-  assert.equal(pair('empty').querySelector('[data-testid="quick-session-steer-button"]').getAttribute('aria-label'), 'Steer')
-  assert.equal(pair('empty').querySelector('[data-testid="quick-session-steer-button"]').getAttribute('aria-disabled'), 'true')
-  assert.match(pair('noRun').querySelector('[data-testid="quick-session-steer-button"]').getAttribute('aria-label'), /No run is active/)
+  assert.equal(pair('empty').querySelector('[data-testid="quick-steer-button"]').getAttribute('aria-label'), 'Steer')
+  assert.equal(pair('empty').querySelector('[data-testid="quick-steer-button"]').getAttribute('aria-disabled'), 'true')
+  assert.match(pair('noRun').querySelector('[data-testid="quick-steer-button"]').getAttribute('aria-label'), /No run is active/)
 })
 
 test('the dock state is closed for every new session and falls back to an available tab', async () => {
@@ -143,4 +143,22 @@ test('the process figures count live rows, warn of orphans and say why there are
   assert.match(line.textContent, /claudeCPU15\.0%Memory20 KB/)
   assert.equal(renderToStaticMarkup(h(ProcessTreeTabGlance, { headline: { ...headline, platform: 'unsupported' } })), '')
   assert.match(render(h(ProcessTreeSummaryLine, { headline: { rootState: 'none', nodes: [] } })).textContent, /No process is running/)
+})
+
+test('the composer buttons take the app’s test ids in place of the neutral ones', () => {
+  const testIds = { group: 'app-group', send: 'app-send', steer: 'app-steer' }
+  const steer = { reasonText: null, steering: false, disabled: false }
+  const merged = render(h(ConversationSendSteerButton, { sending: false, sendDisabled: false, onSend: () => {}, steer, testIds: { ...testIds, glyph: 'app-glyph' } }))
+  const pair = render(h(QuickSendSteerButtons, { sending: false, sendDisabled: false, onSend: () => {}, steer: { steering: false, reason: null, onSteer: () => {} }, testIds }))
+  for (const id of ['app-group', 'app-send', 'app-steer', 'app-glyph']) assert.ok(merged.querySelector(`[data-testid="${id}"]`), id)
+  for (const id of ['app-group', 'app-send', 'app-steer']) assert.ok(pair.querySelector(`[data-testid="${id}"]`), id)
+  const neutral = render(h(QuickSendSteerButtons, { sending: false, sendDisabled: false, onSend: () => {} }))
+  assert.equal(neutral.querySelector('button').dataset.testid, 'quick-send-button')
+})
+
+test('the side dock is named neutrally unless the app names it', () => {
+  const tabs = [{ id: 'a', label: 'a', ariaLabel: 'a', glance: 'a', renderBody: () => null }]
+  const props = { variant: 'card', tabs, activeTab: 'a', open: false, onSelectTab: () => {}, onToggle: () => {} }
+  assert.equal(render(h(SessionSideDock, props)).firstElementChild.dataset.testid, 'side-dock')
+  assert.equal(render(h(SessionSideDock, { ...props, testId: 'app-dock' })).firstElementChild.dataset.testid, 'app-dock')
 })

@@ -43,6 +43,8 @@ export interface SessionSideDockProps<T extends string = string> {
   labels?: Partial<SideDockLabels>
   /** Attributes the app puts on a tab and on its banner chip, such as a guided-tour anchor. */
   tabAttributes?: (id: T) => Record<`data-${string}`, string>
+  /** Test id of the dock itself. */
+  testId?: string
 }
 
 /**
@@ -53,7 +55,7 @@ export interface SessionSideDockProps<T extends string = string> {
  * Open, the bar is a tablist with manual activation: arrow keys, Home and End move focus, Enter or Space picks the
  * tab. Picking the open tab again closes the dock, and so does the chevron at the end of the bar.
  */
-export function SessionSideDock<T extends string = string>({ variant, tabs, activeTab, open, onSelectTab, onToggle, labels, tabAttributes }: SessionSideDockProps<T>) {
+export function SessionSideDock<T extends string = string>({ variant, tabs, activeTab, open, onSelectTab, onToggle, labels, tabAttributes, testId = 'side-dock' }: SessionSideDockProps<T>) {
   const text = { ...DEFAULT_LABELS, ...labels }
   const baseId = useId()
   const bodyId = `${baseId}-body`
@@ -143,7 +145,7 @@ export function SessionSideDock<T extends string = string>({ variant, tabs, acti
       data-variant={variant}
       data-open={open ? 'true' : 'false'}
       aria-label={text.region}
-      data-testid="conversation-side-dock"
+      data-testid={testId}
     >
       {open ? (
         <div className="side-dock-bar">
