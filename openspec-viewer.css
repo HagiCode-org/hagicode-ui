@@ -1,0 +1,223 @@
+@import './semantic-marks.css';
+
+/* Radix's inline table layout lets long code widen and clip the document. */
+.openspec-document-scroll [data-slot='scroll-area-viewport'] > div {
+  display: block !important;
+}
+
+/* Use the full available viewport width for proposal documents. */
+[data-slot='scroll-area-viewport'] .openspec-file-content {
+  max-width: 100%;
+}
+
+.openspec-document {
+  min-width: 0;
+  /* Reading uses a 16px floor; the 20px h2 preserves the existing preview scale. */
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* Annotation wrappers retain the document's block spacing in both viewer modes. */
+.openspec-document p {
+  display: block;
+  margin-block: 0.75em;
+}
+
+.openspec-document :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.5em 0.5em;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.openspec-document h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.openspec-document h2 {
+  padding-block-end: 0.5em;
+  border-color: var(--border);
+  font-size: 1.25rem;
+}
+
+.openspec-document h3 {
+  font-size: 1.125rem;
+}
+
+.openspec-document :is(h4, h5, h6) {
+  font-size: 1rem;
+}
+
+.openspec-document > :first-child :is(h1, h2, h3, h4, h5, h6, p) {
+  margin-block-start: 0;
+}
+
+.openspec-document :is(ul, ol) {
+  margin: 0.75em 0;
+  padding-inline-start: 1.5em;
+}
+
+.openspec-document li {
+  margin-block: 0.375em;
+  padding-inline-start: 0.25em;
+}
+
+.openspec-document li :is(p, ul, ol) {
+  margin-block: 0.375em;
+}
+
+.openspec-document ul:has(> .task-list-item, > .group > div > .task-list-item) {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.openspec-document .task-list-item {
+  padding-inline-start: 1.75em;
+}
+
+.openspec-document .task-list-item input[type='checkbox'] {
+  margin-inline: -1.75em 0.75em;
+  vertical-align: -0.125em;
+}
+
+.openspec-document code {
+  font-family: var(--app-font-mono);
+  font-size: 0.875em;
+  box-decoration-break: clone;
+}
+
+.openspec-document .code-block-wrapper {
+  overflow-x: auto;
+  margin-block: 1em;
+  padding: 1em 1.25em;
+  border-radius: var(--radius);
+  background: var(--muted);
+  font-family: var(--app-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  overflow-wrap: normal;
+}
+
+/* The syntax theme supplies inline font styles; keep the document's code role. */
+.openspec-document .code-block-wrapper :is(pre, code),
+.openspec-document .code-block-wrapper > div {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+.openspec-document .code-block-wrapper code {
+  background: transparent !important;
+}
+
+.openspec-document blockquote {
+  margin-block: 1em;
+  font-style: normal;
+}
+
+.openspec-document blockquote p {
+  margin-block: 0.375em;
+}
+
+.openspec-document table {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.openspec-document :is(th, td) {
+  padding: 0.625em 0.875em;
+  text-align: start;
+  vertical-align: top;
+}
+
+.openspec-document a {
+  text-underline-offset: 0.2em;
+}
+
+.openspec-document a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/*
+ * Compact reading profile for narrow panes (the Saga key-file tabs). It keeps the proposal viewer's markup and tokens and
+ * only tightens the rhythm: Body Compact text, a 1.6 line height, and heading and block margins about a third smaller, so a
+ * title sits close to the text it introduces. Sizes follow the density tier through the --text-* steps.
+ */
+.openspec-document.openspec-document-compact {
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.openspec-document-compact p {
+  margin-block: 0.5em;
+}
+
+.openspec-document-compact :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1em 0.375em;
+  line-height: 1.3;
+}
+
+.openspec-document-compact h1 {
+  font-size: var(--text-2xl);
+}
+
+.openspec-document-compact h2 {
+  padding-block-end: 0.25em;
+  font-size: var(--text-xl);
+}
+
+.openspec-document-compact h3 {
+  font-size: var(--text-lg);
+}
+
+.openspec-document-compact :is(h4, h5, h6) {
+  font-size: var(--text-base);
+}
+
+.openspec-document-compact > :first-child :is(h1, h2, h3, h4, h5, h6, p) {
+  margin-block-start: 0;
+}
+
+.openspec-document-compact :is(ul, ol) {
+  margin-block: 0.5em;
+  padding-inline-start: 1.25em;
+}
+
+.openspec-document-compact li {
+  margin-block: 0.25em;
+}
+
+.openspec-document-compact li :is(p, ul, ol) {
+  margin-block: 0.25em;
+}
+
+.openspec-document-compact ul:has(> .task-list-item, > .group > div > .task-list-item) {
+  padding-inline-start: 0;
+}
+
+.openspec-document-compact .code-block-wrapper {
+  margin-block: 0.625em;
+  padding: 0.625em 0.875em;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.openspec-document-compact blockquote {
+  margin-block: 0.625em;
+}
+
+.openspec-document-compact blockquote p {
+  margin-block: 0.25em;
+}
+
+.openspec-document-compact table {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.openspec-document-compact :is(th, td) {
+  padding: 0.375em 0.625em;
+}

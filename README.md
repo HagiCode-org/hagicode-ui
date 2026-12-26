@@ -423,3 +423,12 @@ tool result into text, loads quota profiles and draws Markdown through `renderCo
 `conversation/tool-call-list-dialog`, `conversation/skill-load-card` (`skill-load.css` and `dynamic-kit-notice.css`, which
 holds its keyframes) and `conversation/dynamic-kit-notice` (`dynamic-kit-notice.css`). The app reads its tool records,
 skill catalog and kit metadata and passes what to show.
+
+## OpenSpec and file views
+
+`openspec/openspec-file-viewer`, `openspec/openspec-change-list` and `openspec/openspec-document-pane` draw a proposal's
+files and a project's change history; the app loads them and draws the Markdown. Import `openspec-viewer.css` (the reading
+profile of `.openspec-document`) and then `openspec.css`. They read the app's `--monospecs-primary`, `--app-font-mono` and
+`--text-*` steps. `markdown/source-range-block`, `markdown/rendered-source-lines` and `markdown/quote-selection-action`
+let a reader quote lines. `file-content-skeleton`, `message-list-skeleton`, `project-detail-skeleton` and
+`repository-card-skeleton` stand in while things load; the last one draws inside the app's `monospecs-repository-card` rules.

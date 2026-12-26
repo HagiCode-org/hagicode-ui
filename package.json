@@ -55,6 +55,7 @@
     "./awaiting-reply.css": "./awaiting-reply.css",
     "./dynamic-kit-notice.css": "./dynamic-kit-notice.css",
     "./skill-load.css": "./skill-load.css",
+    "./openspec-viewer.css": "./openspec-viewer.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -102,6 +103,7 @@
     "awaiting-reply.css",
     "dynamic-kit-notice.css",
     "skill-load.css",
+    "openspec-viewer.css",
     "README.md",
     "NOTICE"
   ],

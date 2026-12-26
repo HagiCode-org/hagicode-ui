@@ -233,7 +233,7 @@ browser's font size. The one exception is a decorative miniature with no readabl
 
 **The Three Weights Rule.** Only 400, 500 and 600. No `font-bold`, no light weights.
 
-A few view stylesheets still size text in `px` or `em`. Move them to rem when you touch them.
+A few view stylesheets still size text in `px` or `em`. Move them to rem when you touch them. `openspec-viewer.css` keeps the web app's `em` rhythm, so a document scales with its own size.
 
 ## Layout
 

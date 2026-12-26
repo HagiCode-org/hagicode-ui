@@ -5,10 +5,9 @@
  * tones and effects the remark plugin stamps). Every rule is scoped to `.openspec-document` (and
  * `.openspec-document-compact`), the root class the app sets on the element that holds the rendered Markdown.
  *
- * The app's own sheet keeps what this one assumes: the viewer shell (the scroll area and `.openspec-file-content`), the
- * base document typography under `.openspec-document` (paragraphs, headings, lists, tables, code) and the compact
- * reading profile (`.openspec-document-compact` without the OpenSpec classes). Those are the former OpenSpecFileViewer.css
- * lines 1-223; this sheet is lines 225-666.
+ * `@hagicode/ui/openspec-viewer.css` holds what this one assumes: the viewer shell (the scroll area and
+ * `.openspec-file-content`), the base document typography under `.openspec-document` (paragraphs, headings, lists, tables,
+ * code) and the compact reading profile (`.openspec-document-compact` without the OpenSpec classes). Import it first.
  *
  * Tokens: the theme tokens of `@hagicode/ui/theme.css` (colours, radius, ring, status) and the app's own tokens, which
  * the app must define: `--spacing`, the `--text-*` size steps, `--app-font-mono` and `--monospecs-primary`.

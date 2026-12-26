@@ -237,6 +237,15 @@ export const ENTRIES: readonly Entry[] = [
   entry('agent', 'tool-call-group-line', 'Tool group line', '工具调用组行', 'A turn’s calls as one line: count, trouble and the current call.', '把一轮调用收成一行：数量、失败和当前工具。', 'tool group ledger collapse 工具 分组 折叠'),
   entry('agent', 'skill-load-card', 'Skill cards', '技能加载卡片', 'The skills a turn loaded or a user invoked.', '本轮加载或用户调用的技能。', 'skill load invoked card 技能 加载 卡片'),
   entry('agent', 'dynamic-kit-notice', 'Skill Kit notice', '技能包提示', 'The Skill Kits a session loaded and why.', '会话加载了哪些技能包及原因。', 'skill kit selection notice 技能包 选择 提示'),
+  entry('agent', 'rendered-source-lines', 'Source lines', '逐行源码', 'A file line by line, each line carrying its number for quoting.', '按行显示文件，每行带行号，便于引用。', 'source code line numbers 源码 行号 文件'),
+  entry('agent', 'quote-selection-action', 'Quote selection', '选中引用', 'A floating action that quotes selected text with its lines.', '选中文本后浮出引用按钮，并带上行号。', 'quote selection lines 引用 选中 行号'),
+  entry('agent', 'openspec-file-viewer', 'Proposal file viewer', '提案文件查看器', 'One proposal file with badges, fold controls and its states.', '查看单个提案文件，含标记、折叠控制和各种状态。', 'openspec proposal markdown viewer 提案 文件 查看'),
+  entry('agent', 'openspec-change-list', 'Change history', '变更列表', 'Active and archived changes with a filter and search.', '进行中与已归档的变更，支持筛选和搜索。', 'openspec changes history filter search 变更 归档 筛选 搜索'),
+  entry('agent', 'openspec-document-pane', 'Document pane', '文档阅读面板', 'A change’s documents as tabs over the preview.', '变更文档以页签切换并预览。', 'openspec documents tabs preview 文档 页签 预览'),
+  entry('feedback', 'file-content-skeleton', 'File skeleton', '文件骨架', 'A file while it loads.', '文件加载时的占位。', 'loading placeholder file 加载 占位 骨架屏'),
+  entry('feedback', 'message-list-skeleton', 'Message list skeleton', '消息列表骨架', 'A message list while it loads.', '消息列表加载时的占位。', 'loading placeholder messages 加载 占位 骨架屏'),
+  entry('feedback', 'project-detail-skeleton', 'Project skeleton', '项目详情骨架', 'A project panel while it loads.', '项目详情加载时的占位。', 'loading placeholder project 加载 占位 项目'),
+  entry('feedback', 'repository-card-skeleton', 'Repository card skeleton', '仓库卡骨架', 'A repository card while it loads.', '仓库卡片加载时的占位。', 'loading placeholder repository 加载 占位 仓库'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name
