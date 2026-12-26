@@ -67,6 +67,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('forms', 'select-field', 'Select field', '选择字段', 'A labelled native select with a hint or an error.', '带名称的原生下拉选择，附提示或错误。', 'dropdown select native 下拉 选择'),
   entry('forms', 'fieldset-card', 'Fieldset card', '字段组卡片', 'A bordered group of fields under a legend.', '一组带边框的字段，顶部是图例。', 'fieldset legend group section 字段组 分组 图例'),
 
+  entry('overlays', 'command-palette', 'Command palette', '命令面板', 'A searchable, grouped list of commands in a dialog, with recent choices and scope prefixes.', '弹窗里可搜索的分组命令列表，带最近使用和前缀筛选。', 'command menu search cmd k 快速跳转 搜索 指令'),
   entry('overlays', 'dialog', 'Dialog', '对话框', 'Modal with header and footer. Pass closeLabel to translate it.', '带页眉页脚的模态框。传入 closeLabel 可翻译文字。', 'modal popup 弹窗 弹框 模态框'),
   entry('overlays', 'alert-dialog', 'Alert dialog', '警告对话框', 'Confirmation that needs an answer.', '必须作出选择的确认框。', 'modal popup confirm 弹窗 确认 弹框'),
   entry('overlays', 'confirm-dialog', 'Confirm dialog', '确认对话框', 'A yes or no question with an optional don\'t-remind-again.', '是或否的提问，可附带“不再提醒”。', 'modal popup 弹窗 确认框'),
@@ -107,6 +108,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('data', 'skill-icon', 'Skill icon', '技能图标', 'A skill\'s picture beside its name, or its initials when it has none or the picture fails.', '技能旁显示它的图片。没有图片，或图片加载失败时，显示首字母。', 'skill picture avatar icon 技能 图片 头像'),
   entry('data', 'item', 'Item', '列表项', 'A row with content and actions.', '一行内容加操作。', 'row list 行'),
   entry('data', 'kbd', 'Kbd', '按键', 'Keyboard keys.', '键盘按键样式。', 'keyboard shortcut 快捷键 键盘'),
+  entry('data', 'shortcut-keys', 'Shortcut keys', '快捷键', 'One shortcut as keycaps, in macOS or Ctrl notation.', '把一个快捷键显示成按键帽，支持 macOS 和 Ctrl 两种写法。', 'keyboard kbd hotkey 按键 键盘'),
   entry('data', 'rolling-number', 'Rolling number', '滚动数字', 'A number that rolls to its new value without moving its neighbours. Needs the optional framer-motion peer.', '数字滚动到新值，不挤动旁边内容。需要可选依赖 framer-motion。', 'counter animation 计数器 动效'),
   entry('data', 'morph-icon', 'Morph icon', '变形图标', 'A glyph that morphs once when its state changes. Needs the optional morphicons peer.', '状态变化时变形一次的图标。需要可选依赖 morphicons。', 'icon animation 图标 动效'),
 
