@@ -1,9 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Eye, FolderGit2, Pencil } from 'lucide-react'
+import { Eye, Pencil } from 'lucide-react'
 import { AccessZones, accessZoneCardClasses, useAccessZoneFeedback } from './access-zones.js'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from './context-menu.js'
 import { describeScopeRepository, type RepositoryAccess, type ScopeRepository } from './repository-scope.js'
-import { Skeleton } from './skeleton.js'
 
 export interface RepositoryCardLabels {
   reference: string
@@ -181,22 +180,4 @@ export function RepositoryCard({ repository, access = null, onAccessChange, disa
   )
 }
 
-/** The loading stand-in of a repository card, with its icon, name, path and badge. Needs `repository-card.css`. */
-export function RepositoryCardSkeleton({ label = 'Loading repository' }: { label?: string }) {
-  return (
-    <div className="monospecs-repository-card" role="status" aria-live="polite" aria-busy="true" aria-label={label}>
-      <div className="monospecs-repository-card__content">
-        <div className="monospecs-repository-card__icon">
-          <FolderGit2 className="h-4 w-4 text-muted-foreground" />
-        </div>
-        <div className="monospecs-repository-card__text">
-          <Skeleton className="h-3.5 w-24 mb-1" />
-          <Skeleton className="h-3 w-32" />
-        </div>
-        <div className="monospecs-repository-card__badges">
-          <Skeleton className="h-5 w-12 rounded-full" />
-        </div>
-      </div>
-    </div>
-  )
-}
+export { RepositoryCardSkeleton } from './repository-card-skeleton.js'

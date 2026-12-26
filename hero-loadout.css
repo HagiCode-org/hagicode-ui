@@ -3,7 +3,7 @@
  * The deck that lays them out belongs to the app. It names two things these rules read: a `hero-loadout` size container
  * (`container: hero-loadout / inline-size`) around the deck, and `--rail-pad` on the `.hero-equipment-rail` that holds the slots.
  *
- * Motion here is event-driven and finite (DESIGN.md, Finite Motion Rule): a pip lands once when its station becomes ready,
+ * Motion here is event-driven and finite: a pip lands once when its station becomes ready,
  * a picked option's check settles in once and a kit equipped into the bay lands once. Only the busy arc rotates while a request
  * is in progress.
  */

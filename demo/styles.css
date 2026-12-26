@@ -32,6 +32,7 @@
 @import '@hagicode/ui/repository-list.css';
 @import '@hagicode/ui/all-scope.css';
 @import '@hagicode/ui/hero-loadout.css';
+@import '@hagicode/ui/wizard-motion.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {

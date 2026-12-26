@@ -261,6 +261,13 @@ export const ENTRIES: readonly Entry[] = [
   entry('forms', 'skill-kit-tag-filter', 'Kit tag filter', '标签筛选', 'A multi-select of tags with their counts.', '带数量的标签多选。', 'tag popover filter 标签 筛选'),
   entry('forms', 'hero-built-in-skills-group', 'Skill switches', '技能开关列表', 'Enabled, follow global or disabled, one tile per skill.', '每个技能一块，可启用、跟随全局或停用。', 'skill toggle three state 技能 三态'),
   entry('data', 'skill-card', 'Skill card', '技能卡片', 'A skill in a gallery, with its markers, switch or pick box.', '技能库中的一张卡，含角标、开关或勾选框。', 'gallery grid skill badge 技能 卡片 画廊'),
+  entry('forms', 'wizard-choice-card', 'Wizard choice card', '向导单选卡', 'One option of a radio group, with an icon and a line of detail.', '单选组中的一项，带图标和一行说明。', 'radio option setup 单选 向导'),
+  entry('layout', 'wizard-step-shell', 'Wizard step shell', '向导步骤外壳', 'Loading, refreshing, error with retry, and a footer that stays at the bottom.', '加载、刷新、出错重试，以及固定在底部的操作区。', 'step loading error frame 步骤 加载 错误'),
+  entry('navigation', 'wizard-tab-list', 'Wizard step list', '向导步骤条', 'Step tabs with state markers, a progress rail and a stamp on completion.', '带状态标记的步骤标签、进度条和完成时的盖章动效。', 'steps tabs progress stamp 步骤 进度'),
+  entry('forms', 'language-list', 'Language list', '语言列表', 'Languages in two columns, as a listbox or as plain buttons.', '两列语言列表，可作为列表框或普通按钮组。', 'i18n locale picker switcher 语言 切换'),
+  entry('feedback', 'connection-test-panel', 'Connection test', '连接测试', 'Idle, running with a time limit, passed, failed and timed out.', '未运行、带时限的运行中、通过、失败和超时。', 'probe check cli test 测试 超时'),
+  entry('forms', 'model-picker', 'Model picker', '模型选择', 'A searchable model list with a custom model field.', '可搜索的模型列表和自定义模型输入框。', 'model radio search custom 模型 自定义'),
+  entry('feedback', 'no-cli-fallback', 'No CLI fallback', '无可用 CLI', 'Re-detect, the install guides and skip for now.', '重新检测、安装指南和暂时跳过。', 'empty install guide skip 安装 跳过'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name

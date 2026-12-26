@@ -1,0 +1,60 @@
+/*
+ * The wizard's one authored beat: a required step has just been completed. The step's marker is stamped: the check settles
+ * in with a small overshoot and a ring leaves it. `transform` and `opacity` only, once per completion; under reduced motion
+ * nothing animates and the state reads from the check and the filled segment. An app can reuse the two keyframes.
+ */
+
+.wz-stamp {
+  --wz-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  animation: wz-stamp 520ms var(--wz-ease) 1 backwards;
+}
+
+.wz-stamp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--primary);
+  pointer-events: none;
+  animation: wz-stamp-ring 700ms var(--wz-ease) 1 both;
+}
+
+@keyframes wz-stamp {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.4;
+  }
+
+  60% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes wz-stamp-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wz-stamp,
+  .wz-stamp::after {
+    animation: none !important;
+  }
+
+  .wz-stamp::after {
+    opacity: 0 !important;
+  }
+}
