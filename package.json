@@ -48,6 +48,7 @@
     "./side-dock.css": "./side-dock.css",
     "./session-list-header.css": "./session-list-header.css",
     "./hero-spotlight.css": "./hero-spotlight.css",
+    "./matrix.css": "./matrix.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -88,6 +89,7 @@
     "side-dock.css",
     "session-list-header.css",
     "hero-spotlight.css",
+    "matrix.css",
     "README.md",
     "NOTICE"
   ],

@@ -199,7 +199,7 @@ partners, and the preview card of `hero-avatar-thumbnail-tile.tsx` keeps a `dark
 emerald shades for a clean tree and a successful run, and `conversation-mode-switch.tsx` its emerald (edit) and sky (read)
 shades. `proposal-name-info.tsx` keeps its green copied button, `session-list-item.tsx` the purple of a just-finished
 row, and `session-list-header.css` a `white` mix in its sweep. `hero-spotlight.css` mixes `white` into its light band,
-and `hero-commit-motion.ts` mixes `black` into the flying avatar's shadow.
+and `hero-commit-motion.ts` mixes `black` into the flying avatar's shadow. `status-tone.ts` keeps the palette shades the web app tells session statuses apart by.
 
 **The Text Accent Rule.** Accent-coloured text uses `text-primary-text`, never `text-primary`. `bg-primary`, rings
 and borders keep `--primary`.

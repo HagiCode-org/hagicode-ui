@@ -1,0 +1,1020 @@
+/*
+ * A matrix: column headers, one band and one row of cells per group, and the lines inside a cell (matrix-header,
+ * matrix-row, matrix-cell, matrix-session-line, matrix-group-line). Put them in a `.matrix-grid`, which holds the easing
+ * and the flex column; `data-density` and `--matrix-row-height` on it size detail rows. Surfaces are opaque theme tokens
+ * (no blur). Motion is one-shot and opacity/transform/clip-path only; no keyframe touches layout properties and nothing
+ * loops.
+ *
+ * One authored moment: the board powers on along a diagonal. Column headers, row headers and
+ * cells rise in steps of (row + column), each cell's tone rail charges behind its cell and its
+ * dots pop in last. Rows that appear after the window skip the diagonal (data-entry="arrival").
+ * After that everything is an event: a count that changes rolls its numeral, a cell that gains a
+ * member or one needing the user takes one tone ring.
+ * Tones are the members' own status colors, so a cell reads as its most urgent status.
+ */
+
+.matrix-grid {
+  /* Exponential ease-out: confident arrivals that settle without bounce */
+  --matrix-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --matrix-step: 48ms;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+  gap: 0.5rem;
+}
+
+.matrix-row {
+  --row-i: 0;
+  display: grid;
+  align-items: stretch;
+  gap: 0.5rem;
+  min-width: 100%;
+}
+
+/* A project row is its band over its cells: closer to each other than to the next project */
+.matrix-row:not(.matrix-row--header) {
+  row-gap: 0.25rem;
+}
+
+/* Compact tier: every project's cells are the same height, whatever they hold. */
+.matrix-row > .matrix-row__cell {
+  min-height: 6rem;
+}
+
+/* Detail tier: rows share the free height of the area (set by useMatrixDensity) and cells list lines. */
+.matrix-grid[data-density="detail"] .matrix-row > .matrix-row__cell {
+  min-height: var(--matrix-row-height, 6rem);
+}
+
+/*
+ * The project band: one line across the status columns that names the project and holds its create buttons, so no
+ * column is spent on the project. Cells are bordered tiles you press; the band is a recessed, borderless tint, so the
+ * eye lands on the cells. The border stays as a transparent 1px so the crosshair can still colour it. Its width comes
+ * from the columns, never from what it holds.
+ */
+.matrix-row__header {
+  position: relative;
+  grid-column: 1 / -1;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 2.125rem;
+  padding: 0.125rem 0.125rem 0.125rem 0.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  background-color: color-mix(in oklab, var(--muted) 55%, var(--card));
+  color: var(--foreground);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+/* Attention notch: a still bar on the band's left edge in the warning colour. A user who needs to find who is waiting
+ * scans down one edge instead of reading every row. It is a shape on the edge, not a colour change of the surface. */
+.matrix-row__header[data-attention]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--status-warning, currentColor);
+  pointer-events: none;
+}
+
+/* Crosshair: the project band answers a hovered or focused cell of its own row. */
+.matrix-row:has(button.matrix-cell:hover, button.matrix-cell:focus-visible) > .matrix-row__header {
+  border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+  background-color: color-mix(in oklab, var(--primary) 7%, color-mix(in oklab, var(--muted) 55%, var(--card)));
+}
+
+/* Crosshair, other axis: the column header answers a hovered or focused cell of its column. */
+.matrix-grid:has(button.matrix-cell[data-category="pending"]:is(:hover, :focus-visible)) .matrix-header__toggle[data-category="pending"],
+.matrix-grid:has(button.matrix-cell[data-category="in-progress"]:is(:hover, :focus-visible)) .matrix-header__toggle[data-category="in-progress"],
+.matrix-grid:has(button.matrix-cell[data-category="archived"]:is(:hover, :focus-visible)) .matrix-header__toggle[data-category="archived"] {
+  border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+}
+
+/* The settings button sits on the first column header, which makes room for it; the table's project header takes no track. */
+.matrix-row--header {
+  position: relative;
+}
+
+.matrix-header__project {
+  position: absolute;
+  top: 50%;
+  left: 0.25rem;
+  z-index: 2;
+  transform: translateY(-50%);
+}
+
+.matrix-header__settings {
+  display: flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.matrix-header__settings:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.matrix-header__settings:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.matrix-header__settings svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.matrix-header__project:has(button) + .matrix-header__cell .matrix-header__toggle {
+  padding-left: calc(var(--spacing) * 10);
+}
+
+/* The band reads in one line: mark, name and the attention chip at the start, the create buttons at the end. The
+ * sentence of the chip is screen-reader text and the hover title. */
+.matrix-row__identity {
+  display: flex;
+  /* A long name truncates, down to this floor; the buttons never shrink */
+  min-width: min(11rem, 40%);
+  flex: 0 1000 auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.matrix-row__avatar {
+  flex: none;
+}
+
+.matrix-row__avatar > span {
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.matrix-row__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.matrix-row__attention {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  /* A step heavier than the idle name, so "needs you" is told by weight and the bell as well as by tone */
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1rem;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-row__attention-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--status-warning, currentColor);
+}
+
+/* The create buttons are the header strip's icon buttons; their style and size come from `MatrixProjectActionsHost` */
+.matrix-row__actions {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+}
+
+/* Roomy tier (128rem and up): a 32px mark and the Title step for the name */
+@media (min-width: 128rem) {
+  .matrix-row__header {
+    min-height: 2.625rem;
+  }
+
+  .matrix-row__avatar > span {
+    font-size: 0.875rem;
+  }
+
+  .matrix-row__name {
+    font-size: 1.125rem;
+  }
+}
+
+.matrix-header__cell {
+  min-width: 0;
+}
+
+.matrix-header__toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.matrix-header__toggle:hover,
+.matrix-header__toggle:focus-visible {
+  border-color: var(--primary);
+}
+
+.matrix-header__toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.matrix-header__toggle--active {
+  border-color: var(--primary);
+  background-color: color-mix(in oklab, var(--primary) 9%, var(--card));
+}
+
+.matrix-header__count {
+  display: inline-flex;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-header__numeral,
+.matrix-cell__numeral {
+  display: inline-block;
+}
+
+/* The grid is max-content wide, so a cell must not size to its longest line: contain keeps it to its column track */
+.matrix-row__cell {
+  --col-i: 0;
+  --matrix-delay: 0ms;
+  display: flex;
+  min-width: 0;
+  contain: inline-size;
+}
+
+/* Step of a cell on the power-on diagonal; capped so a long board does not crawl */
+.matrix-row[data-entry="initial"] > .matrix-row__cell {
+  --matrix-delay: calc(min(var(--row-i) + var(--col-i), 10) * var(--matrix-step));
+}
+
+/* A cell fills its grid slot, so an empty dash and a filled cell share one height. */
+.matrix-row__cell > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Cell: a button when it has sessions, an inert dash when it does not */
+.matrix-cell {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  width: 100%;
+  min-height: 4.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  text-align: left;
+  transition: opacity 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out,
+    transform 120ms ease-out;
+}
+
+/* Everything the cell says sits above its tone layers */
+.matrix-cell > :not(.matrix-cell__wash):not(.matrix-cell__rail):not(.matrix-cell__ring):not(.matrix-cell__count):not(.sr-only) {
+  position: relative;
+}
+
+button.matrix-cell {
+  cursor: pointer;
+}
+
+button.matrix-cell:active {
+  transform: scale(0.985);
+}
+
+button.matrix-cell:hover,
+button.matrix-cell:focus-visible {
+  border-color: var(--primary);
+}
+
+button.matrix-cell:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.matrix-cell--empty {
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  background-color: transparent;
+  border-style: dashed;
+}
+
+.matrix-cell--expanded {
+  border-color: var(--primary);
+}
+
+/* ---------- Cell tone layers (take the urgent status color from their own class) ---------- */
+
+.matrix-cell__wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+button.matrix-cell:hover .matrix-cell__wash,
+button.matrix-cell:focus-visible .matrix-cell__wash {
+  opacity: 0.07;
+}
+
+.matrix-cell--expanded .matrix-cell__wash {
+  opacity: 0.1;
+}
+
+/* The rail is the cell's make-up: one segment per status colour, sized by its share of the sessions */
+.matrix-cell__rail {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  gap: 2px;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0.9;
+  transform-origin: center bottom;
+  transition: opacity 150ms ease-out, transform 180ms var(--matrix-ease);
+}
+
+/* A small share keeps a floor, so the one session that needs the user is never a hairline */
+/* Filled with the status name's own colour: the -500 dot shades are under 3:1 on every light theme */
+.matrix-cell__seg {
+  flex: 1 1 0;
+  min-width: 0.375rem;
+  background-color: currentColor;
+  transform-origin: left center;
+}
+
+/* Hover thickens the rail from its bottom edge: a transform, so the cell does not reflow */
+button.matrix-cell:hover .matrix-cell__rail,
+button.matrix-cell:focus-visible .matrix-cell__rail,
+.matrix-cell--expanded .matrix-cell__rail {
+  opacity: 1;
+  transform: scaleY(1.67);
+}
+
+/* Entrance animations hang on the cell's fresh moments only, so a re-sort never replays them.
+ * The segments charge one after another, most urgent first. */
+.matrix-cell--fresh .matrix-cell__seg {
+  animation: matrixRailCharge 0.7s var(--matrix-ease) calc(var(--matrix-delay) + 0.14s + var(--seg-i, 0) * 90ms) backwards;
+}
+
+/* The ring is drawn in the status color but carries no fill of its own beyond a faint wash. */
+.matrix-cell__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: color-mix(in oklab, currentColor 14%, transparent);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  animation: matrixCueRing 1.15s var(--matrix-ease) 0.05s both;
+}
+
+.matrix-cell--dimmed {
+  border-color: color-mix(in oklab, var(--border) 45%, transparent);
+  background-color: transparent;
+}
+
+/* Highlight recedes the surface, its rule and the dots; counts and status text keep full contrast. */
+.matrix-cell--dimmed .matrix-cell__dot {
+  opacity: 0.4;
+}
+
+.matrix-cell--dimmed .matrix-cell__rail {
+  opacity: 0.3;
+}
+
+/* Floats in the top-right corner, on the first title row, so it takes no row of its own */
+.matrix-cell__count {
+  position: absolute;
+  top: calc(0.5rem + 1px);
+  right: 0.75rem;
+  display: inline-flex;
+  overflow: hidden;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A wrapped title starts under the line's own block padding */
+.matrix-cell__count:has(~ .matrix-cell__lines[data-title-lines]:not([data-title-lines="1"])) {
+  top: 0.75rem;
+}
+
+/* Only the first title row (the status name before the board is measured) steps aside for the count */
+.matrix-cell__status,
+.matrix-cell__lines > .matrix-session-line:first-child .matrix-session-line__top {
+  padding-right: calc(var(--matrix-count-digits, 1) * 0.75rem + 0.25rem);
+}
+
+.matrix-cell__numeral[data-dir="up"],
+.matrix-header__numeral[data-dir="up"] {
+  animation: matrixNumeralUp 0.42s var(--matrix-ease) backwards;
+}
+
+.matrix-cell__numeral[data-dir="down"],
+.matrix-header__numeral[data-dir="down"] {
+  animation: matrixNumeralDown 0.42s var(--matrix-ease) backwards;
+}
+
+.matrix-cell__status {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.matrix-cell__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* Detail tier: the lines start at the top instead of spreading to the bottom */
+.matrix-cell[data-density="detail"] {
+  justify-content: flex-start;
+}
+
+/* Lines take no gap of their own: each line is exactly one line of the density model (2.5rem) */
+/* The cell aligns its children to the start, so the block must stretch: every line then shares one right edge for its progress and count */
+.matrix-cell__lines {
+  display: flex;
+  align-self: stretch;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.matrix-cell__more {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+}
+
+/* A one-line cell has no line slot to give, only the room under its session */
+.matrix-cell__more.matrix-cell__more--short {
+  min-height: 1.25rem;
+}
+
+/*
+ * One session: the two-row stack, text only below 128rem (the roomy block further down adds the avatar). The stack is 38px (20px title row, 2px gap, 16px status row), so the
+ * line keeps the 40px height the density model assumes. No avatar column: at the 1280x720 floor a cell is about
+ * 125px wide inside its padding, and the 3rem an avatar took left the title a handful of characters.
+ */
+.matrix-session-line {
+  display: flex;
+  min-width: 0;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+/* Hairline between lines: inset, so it takes no layout space; mixed toward the surface, never a border */
+.matrix-session-line + .matrix-session-line,
+.matrix-session-line + .matrix-cell__more {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--border) 60%, transparent);
+}
+
+/*
+ * Saga groups and Agent Loops stand on the session line's skeleton. `Saga` / `Loop` sits where a session has its `#code`,
+ * boxed so the kind reads at a glance, and the group's figure holds the right edge of the meta row.
+ */
+.matrix-session-line__tag {
+  flex: none;
+  align-self: center;
+  /* As narrow as a three-digit `#code`, so the titles of the three kinds start on one edge */
+  padding: 0 0.0625rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 36%, transparent);
+  border-radius: 0.25rem;
+  font-family: var(--app-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 0.875rem;
+  color: var(--foreground);
+}
+
+.matrix-session-line__figure {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+.matrix-line-bar {
+  display: flex;
+  flex: none;
+  gap: 1px;
+  width: 1.5rem;
+  height: 0.25rem;
+}
+
+/* A small share keeps a floor, so one waiting Worker is never a hairline */
+.matrix-line-bar__seg {
+  flex: 1 1 0;
+  min-width: 0.1875rem;
+  border-radius: 1px;
+  background-color: currentColor;
+  transform-origin: left center;
+}
+
+/* Not started yet: an empty slot of the track */
+.matrix-line-bar__seg--track {
+  background-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+
+.matrix-line-bar__seg--broken {
+  border: 1px dashed currentColor;
+  background-color: transparent;
+}
+
+.matrix-cell--fresh .matrix-line-bar__seg {
+  animation: matrixRailCharge 0.7s var(--matrix-ease) calc(var(--matrix-delay) + 0.2s + var(--seg-i, 0) * 70ms) backwards;
+}
+
+.matrix-cell--dimmed .matrix-line-bar {
+  opacity: 0.3;
+}
+
+/* A narrow cell gives the time's room to the figure: a truncated "4 mi..." says nothing */
+.matrix-cell__lines {
+  container-type: inline-size;
+}
+
+@container (max-width: 12rem) {
+  .matrix-session-line[data-kind] .matrix-session-line__time {
+    display: none;
+  }
+}
+
+.matrix-session-line__body {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.matrix-session-line__code {
+  flex: none;
+  font-family: var(--app-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text on the title baseline (code, title); the dot and the progress track have no baseline, so they centre */
+.matrix-session-line__top {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.25rem;
+  line-height: 1.25rem;
+}
+
+.matrix-session-line__top > .matrix-cell__dot,
+.matrix-session-line__top > .matrix-session-line__track {
+  flex: none;
+  align-self: center;
+}
+
+.matrix-session-line__title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+/* When a detail cell has spare vertical height, allow multi-line title clamping so entries use the space. */
+.matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line {
+  padding-block: 0.25rem;
+}
+
+.matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__top {
+  align-items: flex-start;
+}
+
+.matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__top > .matrix-cell__dot {
+  align-self: flex-start;
+  margin-top: 0.375rem;
+}
+
+.matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__top > .matrix-session-line__track {
+  align-self: flex-start;
+  margin-top: calc(0.625rem - 1px);
+}
+
+.matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__code {
+  line-height: 1.25rem;
+}
+
+.matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__tag {
+  align-self: flex-start;
+  margin-top: 0.125rem;
+}
+
+.matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--matrix-title-lines, 2);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* The status name stays whole: it shrinks only when it is wider than the cell itself */
+.matrix-session-line__meta {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.25rem;
+  /* The dot (0.5rem) and its gap (0.25rem), so the status name lines up under the title: the 12px rhythm */
+  padding-left: 0.75rem;
+  line-height: 1rem;
+}
+
+.matrix-session-line__status {
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  /* Caption weight: the title above it (Dense, 500) leads, and the status tone carries the cue */
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+/* Last activity: the first thing to truncate on the status row, after the status name and before the count */
+.matrix-session-line__time {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.matrix-session-line__time::before {
+  content: "· ";
+}
+
+/* With a scheduled marker in the row, the status label gives way so the marker keeps its time and count. */
+.matrix-session-line__meta:has(> .matrix-session-line__scheduled) > .matrix-session-line__status {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.matrix-session-line__scheduled {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.matrix-session-line__count {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Roomy tier (128rem and up): the cells are 300px and wider, so the line brings back what the text-first compact tier
+ * leaves out. The Hero avatar (36px) or the Saga's Worker cats stand in a leading column, the type steps up a notch,
+ * and the status row names who works on the session. Line boxes keep 40px (20px title row, 2px gap, 16px status row), so
+ * LINE_PX and lineCapacity in useMatrixDensity stay true.
+ */
+.matrix-session-line__avatar {
+  flex: none;
+  /* The avatar frame inherits a square radius from its parent, so it is rounded explicitly */
+  border-radius: 9999px;
+}
+
+.matrix-session-line__agent {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.matrix-session-line__agent::before {
+  content: "· ";
+}
+
+/* The leading column of the roomy tier: one width for a Hero avatar, a Saga's cats and a Loop's mark */
+.matrix-session-line__lead {
+  display: flex;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.matrix-cell--dimmed .matrix-session-line__lead {
+  opacity: 0.4;
+}
+
+@media (min-width: 128rem) {
+  /* 56px line = 24px title row + 4px gap + 20px status row, plus 4px of air: ROOMY_LINE_PX in useMatrixDensity */
+  .matrix-session-line {
+    min-height: 3.5rem;
+    gap: 0.75rem;
+  }
+
+  .matrix-cell__more {
+    min-height: 3.5rem;
+  }
+
+  /* The roomy title row sits lower and is taller; the count centres on it, wrapped or not */
+  .matrix-cell__count,
+  .matrix-cell__count:has(~ .matrix-cell__lines[data-title-lines]:not([data-title-lines="1"])) {
+    top: calc(0.75rem + 2px);
+  }
+
+  .matrix-session-line__body {
+    gap: 0.25rem;
+  }
+
+  .matrix-session-line__top {
+    line-height: 1.6;
+  }
+
+  .matrix-session-line__title {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .matrix-session-line__meta {
+    line-height: 1.25rem;
+    /* With the avatar column the status name lines up under the title, not under the dot */
+    padding-left: 0.75rem;
+  }
+
+  .matrix-session-line__code,
+  .matrix-session-line__status,
+  .matrix-session-line__time,
+  .matrix-session-line__agent,
+  .matrix-session-line__count {
+    font-size: 0.8125rem;
+  }
+
+  .matrix-line-bar {
+    width: 3.5rem;
+    height: 0.3125rem;
+  }
+
+  .matrix-session-line__tag {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .matrix-session-line__status,
+  .matrix-session-line__time,
+  .matrix-session-line__agent,
+  .matrix-session-line__count {
+    line-height: 1.25rem;
+  }
+
+  .matrix-session-line__track {
+    width: 3.5rem;
+    height: 3px;
+  }
+
+  .matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__top > .matrix-cell__dot {
+    margin-top: 0.5rem;
+  }
+
+  .matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__top > .matrix-session-line__track {
+    margin-top: calc(0.75rem - 1.5px);
+  }
+
+  .matrix-cell__lines[data-title-lines]:not([data-title-lines="1"]) .matrix-session-line__code {
+    line-height: 1.5rem;
+  }
+}
+
+/* Progress: a flat 2px track in the theme's muted token, filled with the session's status color */
+.matrix-session-line__track {
+  position: relative;
+  flex: none;
+  width: 2.5rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--muted);
+}
+
+.matrix-session-line__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.matrix-cell__dot {
+  --dot-i: 0;
+  --dot-lead: 0ms;
+  --dot-step: 0ms;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+}
+
+.matrix-cell--fresh .matrix-cell__dot {
+  animation: matrixDotPop 0.38s var(--matrix-ease)
+    calc(var(--matrix-delay) + var(--dot-lead) + min(var(--dot-i), 8) * var(--dot-step)) backwards;
+}
+
+/* On the board's first paint the dots land last, one after another; later ones just pop. */
+.matrix-row[data-entry="initial"] .matrix-cell__dot {
+  --dot-lead: 220ms;
+  --dot-step: 30ms;
+}
+
+/* Static glow for sessions waiting for a reply or in error. No animation. */
+.matrix-cell__dot--glow {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 3.5px currentColor;
+}
+
+/* Scheduled mark on a compact dot: the dot grows into a ring in its own status colour (outline is currentColor) with a
+   clock glyph in the background colour. The fill and the ring keep the status colour, so the mark is a shape, not a colour. */
+.matrix-cell__dot--scheduled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+
+.matrix-cell__dot-clock {
+  width: 0.5rem;
+  height: 0.5rem;
+  /* Dark glyph on the light theme, light glyph on the dark theme: each contrasts with the dot's status fill. */
+  color: var(--foreground);
+  stroke-width: 3;
+}
+
+.dark .matrix-cell__dot-clock {
+  color: var(--background);
+}
+
+/* ---------- Power-on (first paint only) ---------- */
+
+.matrix-row[data-entry="initial"] > .matrix-row__header,
+.matrix-row[data-entry="initial"] > .matrix-header__cell {
+  animation: matrixRise 0.46s var(--matrix-ease) calc(min(var(--row-i), 10) * var(--matrix-step)) backwards;
+}
+
+.matrix-row[data-entry="initial"] > .matrix-header__cell {
+  animation-delay: calc(min(var(--col-i) + 1, 10) * var(--matrix-step));
+}
+
+.matrix-row[data-entry="initial"] > .matrix-row__cell {
+  animation: matrixRise 0.46s var(--matrix-ease) var(--matrix-delay) backwards;
+}
+
+/* A row that shows up later arrives on its own: one quick rise, no diagonal */
+.matrix-row[data-entry="arrival"] {
+  animation: matrixArrive 0.42s var(--matrix-ease) backwards;
+}
+
+@keyframes matrixRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes matrixArrive {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes matrixRailCharge {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes matrixDotPop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes matrixNumeralUp {
+  from {
+    opacity: 0;
+    transform: translateY(65%);
+  }
+}
+
+@keyframes matrixNumeralDown {
+  from {
+    opacity: 0;
+    transform: translateY(-65%);
+  }
+}
+
+@keyframes matrixCueRing {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: nothing travels. The tone rail, dots and counts stay, and a cell that gained
+ * a member keeps one still ring that fades, so the change stays visible. */
+@media (prefers-reduced-motion: reduce) {
+  .matrix-row,
+  .matrix-row > .matrix-row__header,
+  .matrix-row > .matrix-header__cell,
+  .matrix-row > .matrix-row__cell,
+  .matrix-cell__seg,
+  .matrix-line-bar__seg,
+  .matrix-cell__dot,
+  .matrix-cell__numeral,
+  .matrix-header__numeral {
+    animation: none !important;
+  }
+
+  .matrix-cell__ring {
+    animation: matrixCueRing 1.4s linear both;
+  }
+
+  .matrix-cell,
+  .matrix-cell__wash,
+  .matrix-cell__rail,
+  .matrix-header__toggle,
+  .matrix-row__header {
+    transition: none;
+  }
+
+  button.matrix-cell:active {
+    transform: none;
+  }
+}

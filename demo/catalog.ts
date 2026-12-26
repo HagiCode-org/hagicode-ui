@@ -204,6 +204,10 @@ export const ENTRIES: readonly Entry[] = [
   entry('data', 'model-capability-summary', 'Model capabilities', '模型能力摘要', 'One quiet line of what a model can do, the rest in its tooltip.', '一行列出模型已知能力，完整说明在提示里。', 'model llm reasoning context 模型 能力 上下文'),
   entry('feedback', 'model-catalog-status', 'Model list status', '模型目录状态', 'Connection, last refresh and last failure of a model list.', '模型列表的连接、刷新时间和失败原因。', 'catalog refresh stale error 目录 刷新 错误'),
   entry('actions', 'hero-split-button', 'Hero split button', 'Hero 分裂按钮', 'One click starts with the hero, the chevron opens the others.', '点头像直接开始，点箭头选其他 Hero。', 'split dropdown create session 分裂按钮 新建'),
+  entry('data', 'matrix-cell', 'Matrix cell', '矩阵格子', 'What one group has in one column: a line per session, or dots, with its status rail.', '某个分组在某一列里的内容：逐行会话或圆点，带状态色条。', 'kanban board cell session line 看板 矩阵 会话行'),
+  entry('layout', 'matrix-row', 'Matrix rows', '矩阵行与列头', 'Column headers with rolling counts and one band and row of cells per group.', '带滚动计数的列头，每个分组一条标题带和一行格子。', 'kanban board grid header project 看板 矩阵 列头 项目'),
+  entry('data', 'matrix-group-line', 'Matrix group line', '矩阵分组行', 'A Saga or Loop as one line, with a segmented bar.', '把 Saga 或 Loop 显示为一行，带分段进度条。', 'saga loop progress bar 分组 分段条'),
+  entry('data', 'status-tone', 'Status tones', '状态色调', 'The hues statuses are drawn in: dot, ring accent and name.', '区分状态用的色调：圆点、光环强调色和名称。', 'color palette dot status 颜色 调色板 状态点'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name
