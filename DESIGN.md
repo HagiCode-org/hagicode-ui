@@ -167,7 +167,8 @@ from the web app's themes; the light and dark value of a role share one token na
 
 ### Tertiary
 
-- **Signal Gold** (`--signal-gold`): reward and milestone moments only.
+- **Signal Gold** (`--signal-gold`): reward and milestone moments only. One exception came with the web app: the skill
+  kit slot, socket and bay of `hero-loadout.css` are toned with it, to tell the kit lane from the engine and model lanes.
 
 ### Neutral
 

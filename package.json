@@ -59,6 +59,7 @@
     "./repository-access.css": "./repository-access.css",
     "./repository-card.css": "./repository-card.css",
     "./all-scope.css": "./all-scope.css",
+    "./hero-loadout.css": "./hero-loadout.css",
     "./repository-list.css": "./repository-list.css",
     "./*": {
       "types": "./dist/*.d.ts",
@@ -111,6 +112,7 @@
     "repository-access.css",
     "repository-card.css",
     "all-scope.css",
+    "hero-loadout.css",
     "repository-list.css",
     "README.md",
     "NOTICE"

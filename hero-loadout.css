@@ -1,0 +1,262 @@
+/*
+ * The pieces of an equipment loadout: status pips, equipment slots and options, the portrait's save state and kit marks.
+ * The deck that lays them out belongs to the app. It names two things these rules read: a `hero-loadout` size container
+ * (`container: hero-loadout / inline-size`) around the deck, and `--rail-pad` on the `.hero-equipment-rail` that holds the slots.
+ *
+ * Motion here is event-driven and finite (DESIGN.md, Finite Motion Rule): a pip lands once when its station becomes ready
+ * and a picked option's check settles in once. Only the busy arc rotates while a request is in progress.
+ */
+
+/* The pip of a station that has just become ready lands with one small settle and one ring. */
+.hero-loadout-pip[data-landed='true'] {
+  animation: hero-loadout-pip-land 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-loadout-pip[data-landed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--validation-success-border, currentColor);
+  opacity: 0;
+  animation: hero-loadout-pip-ring 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+}
+
+@keyframes hero-loadout-pip-land {
+  0% {
+    transform: scale(0.55);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-loadout-pip-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* The CLI option that was just picked settles in; the others do not move. */
+.hero-loadout-option[aria-pressed='true'] .hero-loadout-option-check {
+  animation: hero-loadout-check-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-loadout-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A slot of the equip meter fills with one colour ease. */
+.hero-kit-seg {
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-kit-seg[data-on='true'] {
+  background-color: var(--primary);
+}
+
+/* The power bar of a kit eases to its new fill when a skill is switched. */
+.hero-kit-power {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-kit-seg,
+  .hero-kit-power {
+    animation: none;
+    transition: none;
+  }
+
+  .hero-loadout-pip[data-landed='true'],
+  .hero-loadout-pip[data-landed='true']::after,
+  .hero-loadout-option[aria-pressed='true'] .hero-loadout-option-check {
+    animation: none;
+  }
+}
+
+/* Both layers sit over the portrait frame. Save feedback never takes space from the editor. */
+.hero-portrait-orbit {
+  position: absolute;
+  inset: -4px;
+  border: 3px solid transparent;
+  border-block-start-color: var(--command-blue);
+  border-inline-end-color: color-mix(in oklab, var(--command-blue) 45%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+  animation-duration: 1.6s;
+}
+
+.hero-portrait-status {
+  position: absolute;
+  bottom: -0.625rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--background);
+  background: var(--background);
+  color: var(--validation-success-text);
+  cursor: help;
+}
+
+.hero-portrait-status[data-phase='saving'] {
+  color: var(--foreground);
+  border-color: var(--command-blue);
+  background: color-mix(in oklab, var(--command-blue) 18%, var(--background));
+}
+
+.hero-portrait-status[data-phase='failed'] {
+  color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 10%, var(--background));
+}
+
+.hero-portrait-status > svg {
+  grid-area: 1 / 1;
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.hero-portrait-status:not([data-phase='synced']) .hero-portrait-check {
+  opacity: 0;
+  transform: scale(0.4) rotate(-24deg);
+}
+
+.hero-equipment-slot {
+  --slot-tone: var(--primary);
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 5.25rem;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid color-mix(in oklab, var(--slot-tone) 22%, var(--border));
+  background: var(--background);
+  color: var(--foreground);
+  text-align: start;
+  cursor: pointer;
+}
+
+.hero-equipment-slot[data-slot-key='model'] {
+  --slot-tone: var(--command-blue);
+}
+
+.hero-equipment-slot[data-slot-key='kits'] {
+  --slot-tone: var(--signal-gold);
+}
+
+.hero-equipment-slot[data-status='blocked'],
+.hero-equipment-slot[data-status='locked'] {
+  border-style: dashed;
+}
+
+.hero-equipment-socket {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.875rem;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklab, var(--slot-tone) 50%, var(--border));
+  border-radius: 0.625rem;
+  background: color-mix(in oklab, var(--slot-tone) 14%, var(--background));
+  color: color-mix(in oklab, var(--slot-tone) 50%, var(--foreground));
+}
+
+.hero-equipment-rail [role='tab']:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.hero-equipment-rail [role='tab']:hover {
+  border-color: var(--slot-tone);
+  background: color-mix(in oklab, var(--slot-tone) 6%, var(--background));
+}
+
+.hero-equipment-rail [role='tab'][data-state='active'] {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--slot-tone) 11%, var(--background));
+  border-color: color-mix(in oklab, var(--slot-tone) 80%, var(--foreground));
+  box-shadow: inset 0 0 0 1px var(--slot-tone);
+}
+
+.hero-equipment-rail [role='tab'][data-state='active']::after {
+  content: '';
+  position: absolute;
+  bottom: calc(-1 * var(--rail-pad) - 0.45rem);
+  left: calc(50% - 0.375rem);
+  width: 0.75rem;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  background: var(--slot-tone);
+  outline: 3px solid var(--background);
+}
+
+@container hero-loadout (width < 49rem) {
+  .hero-equipment-slot {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    padding-inline: 0.375rem;
+    text-align: center;
+  }
+
+  .hero-equipment-caption {
+    width: 100%;
+    flex: none;
+  }
+
+  .hero-equipment-caption > span:first-child {
+    justify-content: center;
+  }
+
+  .hero-equipment-socket {
+    width: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-equipment-socket,
+  .hero-equipment-rail [role='tab'] {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms, border-color 160ms;
+  }
+
+  .hero-portrait-status[data-phase='synced'] .hero-portrait-check {
+    transition: opacity 120ms, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-loadout-option:enabled:hover:not([aria-pressed='true']) > span:first-child {
+    transform: translateY(-2px);
+  }
+
+  .hero-loadout-option > span:first-child {
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-equipment-slot:is(:hover, :focus-visible) .hero-equipment-socket {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+
+  .hero-equipment-rail [role='tab']:active {
+    transform: scale(0.98);
+  }
+}

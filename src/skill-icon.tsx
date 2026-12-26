@@ -40,3 +40,14 @@ export function SkillIcon({ name, icon, className, slot = 'skill-icon', size = '
 
   return <LetterAvatar label={name} size={size} decorative className={cn('shrink-0 rounded-md', className)} />
 }
+
+export type SkillKitIconProps = Omit<SkillIconProps, 'slot'>
+
+/**
+ * The picture of a Skill Kit, shown beside its name. It comes from the server as it is; the client draws none. A kit with no
+ * icon, and a picture that fails to load, show the first letters of the name instead.
+ */
+export function SkillKitIcon({ className, ...props }: SkillKitIconProps) {
+  // The letter avatar is 24px wide and its letter spacing is meant for Latin initials; two CJK characters would wrap inside it.
+  return <SkillIcon {...props} className={cn('whitespace-nowrap tracking-normal', className)} slot="skill-kit-icon" />
+}
