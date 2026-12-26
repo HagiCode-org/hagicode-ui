@@ -408,3 +408,11 @@ Besides the theme, these read three kinds of token the app defines: `--proposal-
 `conversation/queue-trigger`, `conversation/queue-popover`, `conversation/steer-state-badge`, `conversation/queued-empty-state`
 (all `queue.css`) and `conversation/mode-badge` show what waits to be sent. The app keeps the queue: it keys the rows with
 `buildQueueRowKeys` (`conversation/queue-row-motion`), says what each row shows and cancels or steers it.
+
+## Transcript blocks
+
+`conversation/conversation-skeleton`, `conversation/document-block-renderer`, `conversation/orphan-tool-result-block`,
+`conversation/message-debug-metadata-panel`, `conversation/conversation-awaiting-reply` (`awaiting-reply.css`),
+`conversation/quota-notification-card`, `conversation/code-execution-block-renderer` and
+`conversation/result-block-renderer`. The app hands them plain data: it decides whether a block is worth drawing, turns a
+tool result into text, loads quota profiles and draws Markdown through `renderCode` / `renderMarkdown`.

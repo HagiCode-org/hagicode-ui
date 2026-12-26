@@ -263,7 +263,8 @@ Flat by default. A card is separated by a 1px ring of `foreground` at 10%, not b
 ### Named Rules
 
 **The Flat Layering Rule.** Separate regions with a line or a tonal fill. Add a shadow only to a layer that floats
-over the page.
+over the page. `conversation/message-debug-metadata-panel.tsx` keeps the soft shadows of the web app, an
+existing exception.
 
 **The No Nested Panel Rule.** A panel does not wrap another panel. Group inside it with a divider, a tonal fill or
 spacing.

@@ -52,6 +52,7 @@
     "./submit-dispatch-stage.css": "./submit-dispatch-stage.css",
     "./creation-checklist-panel.css": "./creation-checklist-panel.css",
     "./queue.css": "./queue.css",
+    "./awaiting-reply.css": "./awaiting-reply.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -96,6 +97,7 @@
     "submit-dispatch-stage.css",
     "creation-checklist-panel.css",
     "queue.css",
+    "awaiting-reply.css",
     "README.md",
     "NOTICE"
   ],

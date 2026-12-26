@@ -223,6 +223,14 @@ export const ENTRIES: readonly Entry[] = [
   entry('agent', 'steer-state-badge', 'Steer state', '引导状态', 'Where a steered message stands: sent, delivered or back in the queue.', '引导消息的去向：已发送、已送达或回到队列。', 'steer badge delivered 引导 状态 徽标'),
   entry('agent', 'queued-empty-state', 'Waiting conversation', '排队中的会话', 'What a conversation shows while its first messages wait.', '首批消息还在排队时会话里显示的内容。', 'queue empty state waiting 空状态 排队 等待'),
   entry('agent', 'mode-badge', 'Message mode', '消息模式', 'Whether a message was sent read-only or with editing allowed.', '消息以只读还是可编辑方式发送。', 'readonly edit badge 只读 编辑 徽标'),
+  entry('agent', 'conversation-skeleton', 'Conversation skeleton', '会话骨架', 'A conversation while its history loads.', '历史记录加载时的会话占位。', 'loading placeholder history 加载 占位 骨架屏'),
+  entry('agent', 'document-block-renderer', 'Document block', '文档块', 'A document folded to its name, type, size and a preview.', '把文档折叠成名称、类型、大小和预览。', 'attachment file citations 文档 附件 引用'),
+  entry('agent', 'orphan-tool-result-block', 'Orphan result', '无调用的工具结果', 'A tool result whose call is not in the loaded history.', '找不到对应调用的工具结果。', 'tool result diagnostic 工具 结果 诊断'),
+  entry('agent', 'message-debug-metadata-panel', 'Debug metadata', '调试元数据', 'The session identifiers behind a message, folded away.', '折叠展示消息背后的会话标识。', 'debug session id metadata 调试 元数据 标识'),
+  entry('agent', 'conversation-awaiting-reply', 'Awaiting reply', '等待回复', 'The wait for the first entry, with the elapsed time.', '等待第一条回复时显示已用时间。', 'waiting spinner elapsed timer 等待 计时 加载'),
+  entry('agent', 'quota-notification-card', 'Quota notice', '配额提示卡', 'A quota notice with the overrides in place.', '配额提示，可继续、切换或移除配置。', 'quota limit profile warning 配额 限额 提示 切换'),
+  entry('agent', 'code-execution-block-renderer', 'Code run', '代码执行结果', 'Code over its output, errors, exit code and duration.', '代码及其输出、错误、退出码和耗时。', 'execution output exit code 执行 输出 退出码'),
+  entry('agent', 'result-block-renderer', 'Run summary', '执行结果摘要', 'How a run ended: turns, duration, cost and the answer.', '运行结束的摘要：轮次、耗时、费用和回答。', 'result cost duration usage 结果 费用 耗时 用量'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name
