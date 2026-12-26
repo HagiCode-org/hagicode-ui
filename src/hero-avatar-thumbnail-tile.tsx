@@ -116,6 +116,7 @@ export function HeroAvatarThumbnailTile({
   const tileProps = {
     'data-hero-avatar-thumbnail-tile': '',
     'data-selected': selected ? 'true' : 'false',
+    ...(interactive ? { 'aria-pressed': selected } : {}),
     'aria-label': ariaLabel ?? title,
     title,
     className: tileClassName,
@@ -126,7 +127,7 @@ export function HeroAvatarThumbnailTile({
   }
 
   const tile = interactive ? (
-    <button type="button" disabled={disabled} aria-pressed={selected} onClick={onClick} {...tileProps}>
+    <button type="button" disabled={disabled} {...tileProps} onClick={onClick}>
       {tileContent}
     </button>
   ) : (
