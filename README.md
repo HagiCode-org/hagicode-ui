@@ -4,7 +4,7 @@ HagiCode design tokens and React components: base controls, Markdown and agent v
 
 Components: `accordion`, `action-emphasis`, `action-empty-state`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `button-press-bloom`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `demo-bar`, `demo-tour`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `command-palette`, `confirm-dialog`, `count-up`, `flip-list`, `meter`, `progress-ring`, `section-nav`, `stat-readout`, `use-composed-input`, `context-menu`, `dialog`, `disabled-tooltip-wrapper`, `field`, `field-row`, `fieldset-card`, `form`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `shortcut-keys`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `choice-rail-layout`, `palette/*`, `progress-tier`, `utils` and `floating-layer`).
 
-Optional peers: `vaul` for `drawer`; `morphicons` for `morph-icon`, `accordion`, `collapsible-chevron` and `toaster`; `sonner` for `toaster`; `@base-ui/react` for `combobox`; `framer-motion` for `rolling-number`, `count-up`, `section-nav` and `tab-panel-fixed`; `react-hook-form` for `form`; `input-otp` for `input-otp`; `react-resizable-panels` for `resizable`; `driver.js` for `demo-tour`.
+Optional peers: `vaul` for `drawer`; `morphicons` for `morph-icon`, `accordion`, `collapsible-chevron` and `toaster`; `sonner` for `toaster`; `@base-ui/react` for `combobox`; `framer-motion` for `rolling-number`, `count-up`, `section-nav` and `tab-panel-fixed`; `react-hook-form` for `form`; `input-otp` for `input-otp`; `react-resizable-panels` for `resizable`; `driver.js` for `demo-tour`; `react-diff-view` and `refractor` (3.x) for `conversation/file-diff-view`.
 
 `source.css` also brings in `view-standby.css`, `toast.css` and `press-bloom.css`. The click bloom starts once `installButtonPressBloom()` from `button-press-bloom` is called; it covers every `button` and `role="button"`, raw ones included. `Toaster` takes `theme` and `position` (sonner's six anchors plus `center-left` and `center-right`); raise `--toast-clear-bottom` in `:root` to clear a fixed bar.
 
@@ -43,6 +43,11 @@ add its own group while it is mounted (`usePaletteSource`). Shortcut hints are `
 | `conversation/thinking-block` | an agent's reasoning, collapsed to one line |
 | `conversation/tool-ledger-row`, `conversation/tool-detail-dialog`, `conversation/tool-result/tool-result-router` | a tool call as a row, its detail dialog and result views |
 | `conversation/agent-work-list` | the subagents and monitors a run waits on |
+| `conversation/todo-list` | an agent's task list with its progress (`todo-list.css`) |
+| `conversation/tool-tally` | folded tool calls as one count with ticks |
+| `conversation/tool-summary-card` | one tool call as a clickable card; the app passes the finished texts and classes |
+| `conversation/process-tree-row`, `conversation/process-tree-model` | a session's processes as rows, inside a `ptree` container (`process-tree.css`) |
+| `conversation/file-diff-view` | one file's unified or split diff (`file-diff-view.css`) |
 
 Stylesheets are imported by the app, once, next to the module that needs them: `markdown.css` (Markdown),
 `mermaid.css` (diagrams) and `agent-work.css` (agent work).
@@ -104,7 +109,7 @@ An app without Tailwind (Astro, Docusaurus) can use `theme.css` alone.
 
 ## Demo
 
-Live examples: <https://ui.hagicode.com>, a gallery of the 91 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
+Live examples: <https://ui.hagicode.com>, a gallery of the 96 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
 
 ```bash
 pnpm run demo          # local dev server

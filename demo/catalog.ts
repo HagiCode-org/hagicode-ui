@@ -134,6 +134,11 @@ export const ENTRIES: readonly Entry[] = [
   entry('agent', 'tool-calls', 'Tool calls', '工具调用', 'One line per call, with its result and a detail dialog.', '每次调用一行，带结果和详情弹窗。', 'ai ledger log 记录'),
   entry('agent', 'agent-work-list', 'Agent work', 'Agent 任务列表', 'The subagents and monitors a run is waiting on.', '一次运行正在等待的子 Agent 和监控。', 'subagent monitor task 子代理 监控'),
   entry('agent', 'trace', 'Trace', '执行轨迹', 'Lines of what an agent did, some collapsible.', 'Agent 做过的事逐行列出，部分可折叠。', 'log timeline steps 日志 时间线'),
+  entry('agent', 'todo-list', 'Task list', '任务清单', 'An agent\'s tasks with progress and the running one. Import todo-list.css.', 'Agent 的任务、进度和正在执行的一项。需要引入 todo-list.css。', 'todo plan checklist 待办 计划 进度'),
+  entry('agent', 'tool-tally', 'Tool tally', '工具调用计数', 'Folded tool calls as a count, ticks and marks for failures.', '把折叠的工具调用显示为次数、刻度和失败标记。', 'tool calls summary 工具 汇总'),
+  entry('agent', 'tool-summary-card', 'Tool summary card', '工具调用卡片', 'One tool call as a clickable card.', '一次工具调用显示为可点击的卡片。', 'tool call card 工具 卡片'),
+  entry('agent', 'process-tree-row', 'Process tree row', '进程树行', 'A process with its figures and actions to stop it. Import process-tree.css.', '一个进程及其占用和终止操作。需要引入 process-tree.css。', 'process pid cpu memory kill 进程 内存 终止'),
+  entry('agent', 'file-diff-view', 'File diff', '文件差异', 'One file\'s unified or split diff with word marks and syntax colours. Needs the optional react-diff-view and refractor peers; import file-diff-view.css.', '单个文件的统一或左右对比，带词级标记和语法高亮。需要可选依赖 react-diff-view 和 refractor，并引入 file-diff-view.css。', 'diff compare changes git 对比 改动'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name

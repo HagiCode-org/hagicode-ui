@@ -1,0 +1,412 @@
+/* ==================== Process tree rows ====================
+ * Rows of ProcessTreeRow and the column header over them. The layout follows the width of the nearest `ptree`
+ * container, never the viewport: put `container: ptree / inline-size` on the box that holds the list. Narrow, a row is
+ * the name over a wrapping line of labelled figures; at 36rem and up it is one line of columns. Rows and the action tray
+ * settle in once when they mount and the row chevron turns once; nothing loops.
+ */
+
+.process-tree-list,
+.process-tree-columns {
+  --ptree-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ptree-indent-unit: 1.25rem;
+}
+
+.process-tree-children-toggle:focus-visible,
+.process-tree-action-toggle:focus-visible,
+.process-tree-menu-item:focus-visible,
+.process-tree-blocked:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* ---------- Rows ---------- */
+
+.process-tree-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.process-tree-columns {
+  display: none;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+/* Narrow: the name and the action button on the first line, the labelled figures wrapping under the name. */
+.process-tree-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: calc(var(--spacing) * 2);
+  row-gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1);
+  border-radius: 0.375rem;
+}
+
+.process-tree-row + .process-tree-row {
+  border-top: 1px solid color-mix(in oklab, var(--border) 40%, transparent);
+}
+
+.process-tree-row[data-tray-open='true'] {
+  background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+@media (hover: hover) {
+  .process-tree-row:hover {
+    background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A row settles in once when it mounts: a new process, or the children of a row that was just opened. The delay
+     steps by row position and stops growing at the ninth row, so a long list is on screen within about 300 ms. */
+  .process-tree-row {
+    transition:
+      opacity 220ms var(--ptree-ease) calc(var(--row-index, 0) * 28ms),
+      transform 220ms var(--ptree-ease) calc(var(--row-index, 0) * 28ms),
+      background-color 0.12s ease;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+
+.process-tree-cell {
+  min-width: 0;
+}
+
+.process-tree-cell-name {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.process-tree-ident {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+}
+
+.process-tree-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.process-tree-cell-actions {
+  flex: 0 0 auto;
+}
+
+.process-tree-meta {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2.5);
+  min-width: 0;
+  padding-inline-start: calc(var(--ptree-indent-unit) + var(--ptree-row-indent, 0rem));
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.process-tree-cell-pid,
+.process-tree-cell-cpu,
+.process-tree-cell-memory {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Narrow: PID keeps its label; CPU and memory carry their unit, and the column name is the cell's title. */
+.process-tree-cell-pid::before {
+  content: attr(data-label) ' ';
+}
+
+.process-tree-cell-status {
+  flex: 1 1 auto;
+  color: var(--foreground);
+}
+
+.process-tree-command {
+  display: block;
+  min-width: 0;
+  margin-inline-start: var(--ptree-indent-unit);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.process-tree-command-missing {
+  font-family: inherit;
+  font-style: italic;
+}
+
+/* From 24rem a command line may take two lines before it is cut; the rail's narrowest width keeps one. */
+@container ptree (min-width: 24rem) {
+  .process-tree-command {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+/* ---------- Row parts ---------- */
+
+.process-tree-children-toggle,
+.process-tree-children-spacer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ptree-indent-unit);
+  height: var(--ptree-indent-unit);
+  flex: 0 0 var(--ptree-indent-unit);
+}
+
+.process-tree-children-toggle {
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  padding: 0;
+}
+
+.process-tree-children-toggle:hover {
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.process-tree-children-chevron {
+  transform: rotate(0deg);
+}
+
+.process-tree-children-toggle[aria-expanded='true'] .process-tree-children-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .process-tree-children-chevron {
+    transition: transform 160ms var(--ptree-ease);
+  }
+}
+
+.process-tree-main-badge,
+.process-tree-orphan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  padding: 0 calc(var(--spacing) * 1.5);
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.process-tree-redacted {
+  display: inline-flex;
+  color: var(--muted-foreground);
+}
+
+.process-tree-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+}
+
+.process-tree-status[data-status='inaccessible'],
+.process-tree-status[data-status='exited'] {
+  color: var(--muted-foreground);
+}
+
+.process-tree-action-toggle,
+.process-tree-blocked {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.375rem;
+}
+
+.process-tree-action-toggle {
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.process-tree-action-toggle:hover,
+.process-tree-action-toggle[aria-expanded='true'] {
+  background-color: color-mix(in oklab, var(--foreground) 8%, var(--card));
+  border-color: color-mix(in oklab, var(--foreground) 28%, var(--border));
+}
+
+.process-tree-blocked {
+  color: var(--muted-foreground);
+  cursor: help;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .process-tree-action-toggle,
+  .process-tree-blocked {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .process-tree-children-toggle,
+  .process-tree-children-spacer {
+    width: 2rem;
+    height: 2rem;
+    flex-basis: 2rem;
+  }
+}
+
+/* ---------- Action tray: opens under its row, so a narrow card or a last row never clips it ---------- */
+
+.process-tree-tray {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.process-tree-tray-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .process-tree-tray {
+    transition: grid-template-rows 200ms var(--ptree-ease);
+
+    @starting-style {
+      grid-template-rows: 0fr;
+    }
+  }
+}
+
+.process-tree-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1.5) 2px 2px calc(var(--ptree-indent-unit) + var(--ptree-row-indent, 0rem));
+}
+
+.process-tree-menu-item {
+  flex: 1 1 auto;
+  min-height: 1.75rem;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  border: 1px solid color-mix(in oklab, var(--destructive) 35%, var(--border));
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--destructive) 6%, var(--card));
+  color: var(--foreground);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.process-tree-menu-item:hover {
+  background-color: color-mix(in oklab, var(--destructive) 14%, var(--card));
+}
+
+/* ---------- Wide: one line of columns under a column header ---------- */
+
+@container ptree (min-width: 36rem) {
+  .process-tree-columns,
+  .process-tree-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem 4rem 5rem minmax(7rem, 11rem) 2rem;
+    grid-template-areas: 'name pid cpu memory status actions' 'tray tray tray tray tray tray';
+    align-items: center;
+    column-gap: calc(var(--spacing) * 2);
+  }
+
+  .process-tree-columns {
+    padding-inline: calc(var(--spacing) * 1);
+  }
+
+  .process-tree-columns > :nth-child(2),
+  .process-tree-columns > :nth-child(3),
+  .process-tree-columns > :nth-child(4) {
+    text-align: end;
+  }
+
+  .process-tree-row {
+    row-gap: 0;
+    padding-block: calc(var(--spacing) * 1);
+  }
+
+  .process-tree-row + .process-tree-row {
+    border-top-color: transparent;
+  }
+
+  .process-tree-cell-name {
+    grid-area: name;
+  }
+
+  .process-tree-cell-actions {
+    grid-area: actions;
+    justify-self: end;
+  }
+
+  .process-tree-meta {
+    display: contents;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .process-tree-cell-pid {
+    grid-area: pid;
+  }
+
+  .process-tree-cell-cpu {
+    grid-area: cpu;
+  }
+
+  .process-tree-cell-memory {
+    grid-area: memory;
+  }
+
+  .process-tree-cell-status {
+    grid-area: status;
+  }
+
+  .process-tree-cell-pid,
+  .process-tree-cell-cpu,
+  .process-tree-cell-memory {
+    text-align: end;
+  }
+
+  .process-tree-cell-pid::before {
+    content: none;
+  }
+
+  .process-tree-tray {
+    grid-area: tray;
+  }
+
+  .process-tree-command {
+    display: block;
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+}

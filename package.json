@@ -1,6 +1,6 @@
 {
   "name": "@hagicode/ui",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "type": "module",
   "description": "HagiCode design tokens and React components: base controls, Markdown and agent views (Tailwind v4, Radix)",
   "license": "Apache-2.0",
@@ -32,6 +32,9 @@
     "./final-response.css": "./final-response.css",
     "./openspec.css": "./openspec.css",
     "./demo-tour.css": "./demo-tour.css",
+    "./todo-list.css": "./todo-list.css",
+    "./process-tree.css": "./process-tree.css",
+    "./file-diff-view.css": "./file-diff-view.css",
     "./meter.css": "./meter.css",
     "./progress-ring.css": "./progress-ring.css",
     "./stat-readout.css": "./stat-readout.css",
@@ -59,6 +62,9 @@
     "final-response.css",
     "openspec.css",
     "demo-tour.css",
+    "todo-list.css",
+    "process-tree.css",
+    "file-diff-view.css",
     "meter.css",
     "progress-ring.css",
     "stat-readout.css",
@@ -90,11 +96,13 @@
     "morphicons": "^2.0.2",
     "radix-ui": "^1.4.3",
     "react": "^19.0.0",
+    "react-diff-view": "^3.3.3",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.0.0",
     "react-markdown": "^10.0.0",
     "react-resizable-panels": "^4.0.0",
     "react-syntax-highlighter": "^16.0.0",
+    "refractor": "^3.6.0",
     "remark-cjk-friendly": "^2.3.0",
     "remark-gfm": "^4.0.0",
     "remark-github-blockquote-alert": "^2.1.0",
@@ -125,6 +133,9 @@
     "morphicons": {
       "optional": true
     },
+    "react-diff-view": {
+      "optional": true
+    },
     "react-hook-form": {
       "optional": true
     },
@@ -135,6 +146,9 @@
       "optional": true
     },
     "react-syntax-highlighter": {
+      "optional": true
+    },
+    "refractor": {
       "optional": true
     },
     "remark-cjk-friendly": {
@@ -180,11 +194,13 @@
     "morphicons": "2.0.2",
     "radix-ui": "^1.6.7",
     "react": "^19.2.8",
+    "react-diff-view": "^3.3.3",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.0.0",
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^4.0.0",
     "react-syntax-highlighter": "^16.1.1",
+    "refractor": "^3.6.0",
     "remark-cjk-friendly": "^2.3.4",
     "remark-gfm": "^4.0.1",
     "remark-github-blockquote-alert": "^2.1.1",

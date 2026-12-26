@@ -1,0 +1,230 @@
+/*
+ * Styles for the react-diff-view table. The library's own stylesheet is not imported; its
+ * classes are mapped here onto theme tokens and the app's monospace font, so no literal colour appears in this file.
+ * The added and removed tints are the app's `--git-diff-*` tokens; without them they are mixed from the status colours.
+ */
+
+.file-diff-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: var(--radius);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.file-diff-scroll:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.file-diff-table {
+  --diff-token-share: 35%;
+  --diff-gutter-width: 3.5rem;
+  min-width: 100%;
+  border-collapse: collapse;
+  /*
+   * Unified: the table is as wide as its longest line and the scroll region scrolls, so no line is cut off. The table
+   * must not use the fixed layout here: a fixed layout reads column widths from the first row, and when the first row is
+   * the "unchanged lines hidden" bar (one cell across all columns) the line-number columns would share the width equally
+   * with the code, which is the wide, empty gutter the changes-only view showed. The widths are set on the cols below.
+   */
+  width: max-content;
+  table-layout: auto;
+  font-family: var(--app-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  background-color: transparent;
+}
+
+/*
+ * Wrap on (the default): the table is exactly as wide as the page and long lines wrap inside their column, so a split
+ * view shows two equal halves and nothing is cut off. The cols carry the gutter widths, so the fixed layout is safe.
+ */
+.file-diff-scroll[data-wrap="on"] .file-diff-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.file-diff-scroll[data-wrap="on"] .file-diff-table .diff-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The library's own stylesheet is not imported, so its column width is declared here. */
+.file-diff-table .diff-gutter-col {
+  width: var(--diff-gutter-width);
+}
+
+.file-diff-table td {
+  padding-top: 0;
+  padding-bottom: 0;
+  vertical-align: top;
+}
+
+.file-diff-table .diff-gutter {
+  box-sizing: border-box;
+  width: var(--diff-gutter-width);
+  min-width: var(--diff-gutter-width);
+  padding: 0 0.5rem;
+  color: var(--muted-foreground);
+  text-align: right;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.file-diff-table .diff-gutter-insert {
+  background-color: var(--git-diff-added-bg, color-mix(in oklab, var(--status-success) 14%, var(--background)));
+  color: var(--git-diff-added-text, var(--foreground));
+}
+
+.file-diff-table .diff-gutter-delete {
+  background-color: var(--git-diff-removed-bg, color-mix(in oklab, var(--status-error) 14%, var(--background)));
+  color: var(--git-diff-removed-text, var(--foreground));
+}
+
+.file-diff-table .diff-code {
+  padding: 0 0.75rem;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  color: var(--foreground);
+}
+
+.file-diff-table .diff-code-insert {
+  background-color: var(--git-diff-added-bg, color-mix(in oklab, var(--status-success) 14%, var(--background)));
+  color: var(--git-diff-added-text, var(--foreground));
+}
+
+.file-diff-table .diff-code-delete {
+  background-color: var(--git-diff-removed-bg, color-mix(in oklab, var(--status-error) 14%, var(--background)));
+  color: var(--git-diff-removed-text, var(--foreground));
+}
+
+/*
+ * The sign column is drawn before each code cell, so a change reads as + or - without relying on colour. Context lines get
+ * a blank of the same width to keep the code aligned. The sign is decoration only and is not copied with the code.
+ */
+.file-diff-table .diff-code::before {
+  content: " ";
+  display: inline-block;
+  width: 1ch;
+  color: var(--muted-foreground);
+  user-select: none;
+}
+
+.file-diff-table .diff-code-insert::before {
+  content: "+";
+  color: var(--git-diff-added-text, var(--foreground));
+}
+
+.file-diff-table .diff-code-delete::before {
+  content: "-";
+  color: var(--git-diff-removed-text, var(--foreground));
+}
+
+.file-diff-table .diff-code-omit::before {
+  content: none;
+}
+
+/*
+ * Changed words inside a paired line. A stronger tint of the row colour was measured below 4.5:1 in most themes, because
+ * it moves toward the same colour the words are drawn in. The emphasis is weight and an underline instead: the words keep
+ * the row's own text colour, which already passes on the tint in every theme.
+ */
+.file-diff-table .diff-code-edit {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+
+.file-diff-table .diff-hunk-header {
+  color: var(--muted-foreground);
+}
+
+.file-diff-table .diff-decoration {
+  background-color: color-mix(in oklab, var(--muted) 55%, var(--background));
+  color: var(--muted-foreground);
+  font-family: var(--app-font-mono);
+}
+
+.file-diff-table .diff-decoration-content {
+  padding: 0.125rem 0.75rem;
+  font-style: italic;
+}
+
+.file-diff-table .file-diff-gap {
+  color: var(--muted-foreground);
+}
+
+.file-diff-unreadable {
+  padding: calc(var(--spacing) * 4);
+  color: var(--muted-foreground);
+}
+
+/*
+ * Syntax colours. The chart and primary tokens are fills for data, not text, so each role is its colour mixed into the
+ * foreground: the hue stays and the text stays readable on the page in every theme. Changed lines are the exception: the
+ * tints there are strongest, so their tokens take the row's own ink (below), which already passes on the tint.
+ */
+.file-diff-table .token.comment,
+.file-diff-table .token.prolog,
+.file-diff-table .token.doctype,
+.file-diff-table .token.cdata {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+.file-diff-table .token.keyword,
+.file-diff-table .token.boolean,
+.file-diff-table .token.atrule,
+.file-diff-table .token.important {
+  color: color-mix(in oklab, var(--primary) var(--diff-token-share), var(--foreground));
+  font-weight: 600;
+}
+
+.file-diff-table .token.string,
+.file-diff-table .token.char,
+.file-diff-table .token.attr-value,
+.file-diff-table .token.template-string {
+  color: color-mix(in oklab, var(--chart-2) var(--diff-token-share), var(--foreground));
+}
+
+.file-diff-table .token.function,
+.file-diff-table .token.class-name,
+.file-diff-table .token.builtin {
+  color: color-mix(in oklab, var(--chart-1) var(--diff-token-share), var(--foreground));
+}
+
+.file-diff-table .token.number,
+.file-diff-table .token.constant,
+.file-diff-table .token.symbol,
+.file-diff-table .token.regex {
+  color: color-mix(in oklab, var(--chart-3) var(--diff-token-share), var(--foreground));
+}
+
+.file-diff-table .token.tag,
+.file-diff-table .token.selector,
+.file-diff-table .token.property {
+  color: color-mix(in oklab, var(--chart-4) var(--diff-token-share), var(--foreground));
+}
+
+.file-diff-table .token.operator,
+.file-diff-table .token.punctuation,
+.file-diff-table .token.url {
+  color: var(--foreground);
+}
+
+/* Changed lines: every token takes the row's ink, so the code reads as the change it is. Placed after the rules above
+   so it wins at equal specificity. */
+.file-diff-table .diff-code-insert .token {
+  color: var(--git-diff-added-text, var(--foreground));
+}
+
+.file-diff-table .diff-code-delete .token {
+  color: var(--git-diff-removed-text, var(--foreground));
+}

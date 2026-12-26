@@ -1,0 +1,321 @@
+/* ==================== TodoList ==================== */
+
+/* Container */
+.todo-task-list {
+  border-top: 1px solid var(--border-color, hsl(var(--border)));
+  border-bottom: 1px solid var(--border-color, hsl(var(--border)));
+  background-color: var(--todo-bg, hsl(var(--muted)));
+  transition: background-color 0.2s ease;
+}
+
+.todo-task-list-collapsed {
+  /* Collapsed state - minimal height */
+}
+
+.todo-task-list-expanded {
+  /* Expanded state - content visible */
+}
+
+.todo-task-list-animating {
+  /* Animation state */
+}
+
+/* ==================== Header Styles ==================== */
+
+.todo-task-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+  min-height: 40px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+  position: relative;
+}
+
+.todo-task-header:hover {
+  background-color: var(--todo-header-hover, hsl(var(--muted) / 0.5));
+}
+
+.todo-task-header:focus-visible {
+  outline: 2px solid var(--focus-ring, hsl(var(--ring)));
+  outline-offset: -2px;
+}
+
+.todo-task-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.todo-task-chevron {
+  display: flex;
+  align-items: center;
+  color: var(--chevron-color, hsl(var(--muted-foreground)));
+  transition: transform 0.2s ease;
+}
+
+.todo-task-chevron > * {
+  display: block;
+}
+
+.todo-task-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--todo-title-color, hsl(var(--foreground)));
+  white-space: nowrap;
+}
+
+.todo-task-count {
+  font-size: 0.875rem;
+  color: var(--todo-count-color, hsl(var(--muted-foreground)));
+  white-space: nowrap;
+}
+
+.todo-task-complete-badge {
+  color: var(--complete-badge-color, var(--status-success));
+  font-weight: 600;
+}
+
+/* ==================== Running Task Indicator ==================== */
+
+.todo-task-running-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--running-indicator-color, hsl(var(--muted-foreground)));
+  max-width: 50%;
+  overflow: hidden;
+}
+
+.todo-task-running-label {
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.todo-task-running-text {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==================== Content Area ==================== */
+
+.todo-task-content {
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+}
+
+.todo-task-content-hidden {
+  max-height: 0;
+  opacity: 0;
+}
+
+.todo-task-content-visible {
+  max-height: 400px;
+  opacity: 1;
+  overflow-y: auto;
+}
+
+/* Custom scrollbar for task list */
+.todo-task-content-visible::-webkit-scrollbar {
+  width: 6px;
+}
+
+.todo-task-content-visible::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.todo-task-content-visible::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 3px;
+}
+
+.todo-task-content-visible:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb, hsl(var(--border)));
+}
+
+.todo-task-content-visible:hover::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover, hsl(var(--muted-foreground) / 0.5));
+}
+
+.todo-task-empty {
+  padding: calc(var(--spacing) * 4);
+  text-align: center;
+  color: var(--empty-text-color, hsl(var(--muted-foreground)));
+  font-size: 0.875rem;
+}
+
+/* ==================== Task List Inner ==================== */
+
+.todo-task-list-inner {
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ==================== Task Item ==================== */
+
+.todo-task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  min-height: 36px;
+  transition: background-color 0.15s ease;
+}
+
+.todo-task-item:hover {
+  background-color: var(--task-item-hover, hsl(var(--muted) / 0.5));
+}
+
+.todo-task-item-running {
+  background-color: var(--task-item-running-bg, hsl(var(--primary) / 0.08));
+  box-shadow: inset 0 0 0 1px var(--task-item-running-border, hsl(var(--primary) / 0.22));
+}
+
+.todo-task-item-running:hover {
+  background-color: var(--task-item-running-hover, hsl(var(--primary) / 0.12));
+}
+
+/* ==================== Task Icon ==================== */
+
+.todo-task-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.todo-task-icon {
+  display: block;
+}
+
+.todo-task-icon-pending {
+  color: var(--pending-color, hsl(var(--muted-foreground)));
+}
+
+.todo-task-icon-in-progress {
+  color: var(--in-progress-color, var(--status-warning));
+  animation: todo-task-pulse 2s ease-in-out infinite;
+}
+
+.todo-task-icon-completed {
+  color: var(--completed-color, var(--status-success));
+}
+
+/* Pulse animation for in-progress tasks */
+@keyframes todo-task-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* ==================== Task Content ==================== */
+
+.todo-task-content {
+  flex: 1;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--task-content-color, hsl(var(--foreground)));
+  word-break: break-word;
+}
+
+.todo-task-item-pending .todo-task-content {
+  color: var(--pending-content-color, hsl(var(--muted-foreground)));
+}
+
+.todo-task-item-completed .todo-task-content {
+  color: var(--completed-content-color, var(--status-success));
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+/* ==================== Responsive Design ==================== */
+
+/* Mobile styles */
+
+/* Touch-friendly minimum sizes */
+@media (hover: none) and (pointer: coarse) {
+  .todo-task-header {
+    min-height: 44px;
+  }
+
+  .todo-task-item {
+    min-height: 44px;
+  }
+}
+
+/* ==================== Card variant (chat drawer rail) ==================== */
+
+/* A sibling bordered card. The one-line header never wraps; the expanded list is capped and scrolls inside the card. */
+.todo-task-list--card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 18px;
+  background-color: var(--card);
+  overflow: hidden;
+}
+
+.todo-task-list--card .todo-task-header {
+  flex-wrap: nowrap;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.todo-task-list--card .todo-task-running-indicator {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.todo-task-list--card .todo-task-running-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.todo-task-list--card .todo-task-content-visible {
+  min-height: 0;
+  max-height: min(40vh, 18rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.todo-task-list--card .todo-task-title,
+.todo-task-list--card .todo-task-count {
+  font-size: 0.8125rem;
+}
+
+/* The rail card takes pointer events itself; the drawer's blank rail space above it stays click-through. */
+.todo-task-list--card {
+  pointer-events: auto;
+}
+
+/* The shared header rule resolves hsl(var(--ring)), which is not a valid colour for oklch tokens, so the card sets it. */
+.todo-task-list--card .todo-task-header:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Collapse and expand do not animate layout: the list swaps at once, only the opacity fades. */
+.todo-task-list--card .todo-task-content {
+  transition: opacity 0.2s ease;
+}
