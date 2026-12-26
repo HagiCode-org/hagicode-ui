@@ -222,7 +222,8 @@ which the app defines.
 ### Named Rules
 
 **The Eleven-Pixel Floor Rule.** No text renders below `0.6875rem`. New sizes are written in rem, so they follow the
-browser's font size.
+browser's font size. The one exception is a decorative miniature with no readable copy, such as the button drawn inside
+`theme-preview-card`.
 
 **The Three Weights Rule.** Only 400, 500 and 600. No `font-bold`, no light weights.
 
