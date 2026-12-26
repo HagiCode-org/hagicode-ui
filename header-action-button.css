@@ -1,0 +1,44 @@
+/*
+ * Default colours of HeaderActionButton and HeaderActionGroupDivider (`header-action-button`), for an app whose themes do
+ * not define the `--header-action-*` tokens. Import it once next to them. The defaults sit at zero specificity, so an app's
+ * `:root`, `.dark` or theme rules win.
+ */
+:where(:root) {
+  --header-lane-blue: color-mix(in oklab, var(--command-blue, var(--status-info)) 80%, var(--primary) 20%);
+  --header-lane-gold: color-mix(in oklab, var(--signal-gold, var(--status-warning)) 80%, var(--primary) 20%);
+  --ui-shell-header-border: color-mix(in oklab, var(--border) 66%, var(--background) 34%);
+
+  --header-action-neutral-bg: color-mix(in oklab, var(--card) 88%, var(--header-lane-blue) 12%);
+  --header-action-neutral-hover-bg: color-mix(in oklab, var(--card) 78%, var(--header-lane-blue) 22%);
+  --header-action-neutral-border: color-mix(in oklab, var(--border) 64%, var(--header-lane-blue) 36%);
+  --header-action-neutral-hover-border: color-mix(in oklab, var(--border) 50%, var(--header-lane-blue) 50%);
+  --header-action-neutral-text: color-mix(in oklab, var(--foreground) 82%, var(--header-lane-blue) 18%);
+  --header-action-neutral-ring: color-mix(in oklab, var(--header-lane-blue) 18%, transparent);
+  --header-action-neutral-shadow: none;
+
+  --header-action-hero-bg: color-mix(in oklab, var(--card) 58%, var(--header-lane-blue) 42%);
+  --header-action-hero-hover-bg: color-mix(in oklab, var(--card) 42%, var(--header-lane-blue) 58%);
+  --header-action-hero-border: color-mix(in oklab, var(--header-lane-blue) 72%, var(--fx-white) 28%);
+  --header-action-hero-hover-border: color-mix(in oklab, var(--header-lane-blue) 82%, var(--fx-white) 18%);
+  --header-action-hero-text: color-mix(in oklab, var(--foreground) 82%, var(--header-lane-blue) 18%);
+  --header-action-hero-ring: color-mix(in oklab, var(--header-lane-blue) 22%, transparent);
+  --header-action-hero-shadow: none;
+
+  --header-action-github-bg: color-mix(in oklab, var(--card) 70%, var(--header-lane-gold) 30%);
+  --header-action-github-hover-bg: color-mix(in oklab, var(--card) 56%, var(--header-lane-gold) 44%);
+  --header-action-github-border: color-mix(in oklab, var(--header-lane-gold) 70%, var(--fx-white) 30%);
+  --header-action-github-hover-border: color-mix(in oklab, var(--header-lane-gold) 82%, var(--fx-white) 18%);
+  --header-action-github-text: color-mix(in oklab, var(--foreground) 82%, var(--header-lane-gold) 18%);
+  --header-action-github-ring: color-mix(in oklab, var(--header-lane-gold) 24%, transparent);
+  --header-action-github-shadow: none;
+
+  --header-action-wizard-checking-bg: var(--validation-info-bg);
+  --header-action-wizard-checking-border: var(--validation-info-border);
+  --header-action-wizard-checking-text: var(--validation-info-text);
+  --header-action-wizard-healthy-bg: var(--validation-success-bg);
+  --header-action-wizard-healthy-border: var(--validation-success-border);
+  --header-action-wizard-healthy-text: var(--validation-success-text);
+  --header-action-wizard-unhealthy-bg: var(--validation-warning-bg);
+  --header-action-wizard-unhealthy-border: var(--validation-warning-border);
+  --header-action-wizard-unhealthy-text: var(--validation-warning-text);
+}

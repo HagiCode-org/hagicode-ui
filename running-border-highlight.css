@@ -1,0 +1,70 @@
+/*
+ * RunningBorderHighlight (`running-border-highlight`). Import it once next to it.
+ *
+ * A running row takes a restrained surface wash instead of a side stripe. The wash pulses twice when the row becomes
+ * running, then rests, so a long list never carries an ambient loop. The colour is the app's `--theme-running-color`,
+ * or the accent when the app defines none.
+ */
+.hagi-running-highlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.hagi-running-highlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--theme-running-color, var(--primary)) 10%, transparent) 0%,
+    color-mix(in oklab, var(--theme-running-color, var(--primary)) 5%, transparent) 22%,
+    transparent 56%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--theme-running-color, var(--primary)) 16%, transparent);
+  opacity: 0.6;
+  z-index: 1;
+  pointer-events: none;
+  animation: hagiRunningRowPulse 3.2s ease-in-out 2;
+}
+
+.hagi-running-highlight > * {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes hagiRunningRowPulse {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+/* Reduced motion keeps the same highlight without animation. */
+.hagi-running-highlight--still {
+  position: relative;
+  isolation: isolate;
+}
+
+.hagi-running-highlight--still::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--theme-running-color, var(--primary)) 9%, transparent) 0%,
+    color-mix(in oklab, var(--theme-running-color, var(--primary)) 4%, transparent) 22%,
+    transparent 56%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--theme-running-color, var(--primary)) 14%, transparent);
+  opacity: 0.6;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hagi-running-highlight--still > * {
+  position: relative;
+  z-index: 2;
+}

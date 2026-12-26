@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import { getProgressTier } from './progress-tier.js'
+import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip.js'
 import { cn } from './utils.js'
 
 export interface ProgressRingProps extends Omit<ComponentProps<'span'>, 'children'> {
@@ -13,6 +14,13 @@ export interface ProgressRingProps extends Omit<ComponentProps<'span'>, 'childre
    * so a list that remounts or scrolls never replays it. Without it the ring never enters.
    */
   entryKey?: string
+  /**
+   * The accessible figures, for a ring that stands alone: it becomes a focusable `progressbar` named by this text.
+   * Without it the ring is decorative.
+   */
+  label?: string
+  /** Shown on hover and keyboard focus. */
+  tooltip?: ReactNode
 }
 
 interface Cue {
@@ -28,11 +36,11 @@ const enteredRings = new Set<string>()
 const ENTRY_DELAY_MS = 120
 
 /**
- * The circular share of done items. It is decorative: the segmented meter or the text beside it carries the accessible figures,
- * so the ring is hidden from assistive technology. A check mark marks the finished state, so it never relies on colour alone.
- * Only an increase while the ring is on screen plays a cue; a fall rests.
+ * The circular share of done items. Without a `label` it is decorative: the segmented meter or the text beside it carries the
+ * accessible figures, so the ring is hidden from assistive technology. A check mark marks the finished state, so it never
+ * relies on colour alone. Only an increase while the ring is on screen plays a cue; a fall rests.
  */
-export function ProgressRing({ done, total, size = 'sm', entryKey, className, ...props }: ProgressRingProps) {
+export function ProgressRing({ done, total, size = 'sm', entryKey, label, tooltip, className, ...props }: ProgressRingProps) {
   const entering = useRef(entryKey !== undefined && !enteredRings.has(entryKey))
   const [armed, setArmed] = useState(!entering.current)
   const [cue, setCue] = useState<Cue | null>(null)
@@ -69,28 +77,57 @@ export function ProgressRing({ done, total, size = 'sm', entryKey, className, ..
   const shownPercent = armed ? percent : 0
   const stampCheck = isComplete && (cue?.finished === true || cue?.entry === true)
 
-  return (
+  const accessible =
+    label === undefined
+      ? ({ 'aria-hidden': true } as const)
+      : ({
+          role: 'progressbar',
+          tabIndex: 0,
+          'aria-label': label,
+          'aria-valuemin': 0,
+          'aria-valuemax': total,
+          'aria-valuenow': Math.min(done, total),
+          'aria-valuetext': label,
+        } as const)
+
+  const ring = (
     <span
-      aria-hidden="true"
+      {...accessible}
       data-testid="progress-ring"
       {...props}
       data-tier={getProgressTier({ completed: done, total })}
       data-complete={isComplete || undefined}
       data-enter={entering.current || undefined}
-      className={cn('hagi-ring relative inline-flex shrink-0 items-center justify-center rounded-full text-muted-foreground', size === 'lg' ? 'size-11' : 'size-6', className)}
+      className={cn(
+        'hagi-ring relative inline-flex shrink-0 items-center justify-center rounded-full text-muted-foreground',
+        label !== undefined && 'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        size === 'lg' ? 'size-11' : 'size-6',
+        className,
+      )}
     >
-      <svg viewBox="0 0 24 24" className="absolute inset-0 size-full -rotate-90">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="absolute inset-0 size-full -rotate-90">
         <circle cx="12" cy="12" r="9" fill="none" strokeWidth="3" className="stroke-muted" />
         <circle cx="12" cy="12" r="9" fill="none" strokeWidth="3" pathLength={100} strokeDasharray={100} strokeDashoffset={100 - shownPercent} className="hagi-ring__arc" />
       </svg>
-      <span className="hagi-ring__head" style={{ transform: `rotate(${shownPercent * 3.6}deg)` }}>
+      <span aria-hidden="true" className="hagi-ring__head" style={{ transform: `rotate(${shownPercent * 3.6}deg)` }}>
         {cue && (!cue.entry || shownPercent > 0) ? <span key={cue.id} className="hagi-ring__spark" /> : null}
       </span>
-      {cue && !cue.entry ? <span key={`pulse-${cue.id}`} className="hagi-ring__pulse" /> : null}
-      {cue?.finished && isComplete ? <span key={`late-${cue.id}`} className="hagi-ring__pulse" data-late="true" /> : null}
+      {cue && !cue.entry ? <span key={`pulse-${cue.id}`} aria-hidden="true" className="hagi-ring__pulse" /> : null}
+      {cue?.finished && isComplete ? <span key={`late-${cue.id}`} aria-hidden="true" className="hagi-ring__pulse" data-late="true" /> : null}
       {isComplete && armed ? (
-        <Check data-stamp={stampCheck ? 'true' : undefined} className={cn('hagi-ring__check shrink-0 text-emerald-800 dark:text-emerald-400', size === 'lg' ? 'size-5' : 'size-3')} strokeWidth={3} />
+        <Check aria-hidden="true" data-stamp={stampCheck ? 'true' : undefined} className={cn('hagi-ring__check shrink-0 text-emerald-800 dark:text-emerald-400', size === 'lg' ? 'size-5' : 'size-3')} strokeWidth={3} />
       ) : null}
     </span>
+  )
+
+  if (tooltip === undefined) {
+    return ring
+  }
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{ring}</TooltipTrigger>
+      <TooltipContent>{tooltip}</TooltipContent>
+    </Tooltip>
   )
 }

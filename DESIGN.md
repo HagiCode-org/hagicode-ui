@@ -286,6 +286,9 @@ Compact and tactile.
   `disabled-tooltip-wrapper`.
 - **Toned action:** `StandardActionButton` mixes one tone into the card colour (neutral, success, info, warning, ai,
   indigo, highlight, destructive), with a loading state.
+- **Header action:** `HeaderActionButton` is 36px with `14px` corners and four accents (neutral, work in the Command
+  Blue lane, library in the Signal Gold lane, wizard, which takes colour only from a monitor status). Its colours are
+  the `--header-action-*` tokens of the app's themes. A hairline divides the groups.
 
 ### Badges
 
