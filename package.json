@@ -53,6 +53,8 @@
     "./creation-checklist-panel.css": "./creation-checklist-panel.css",
     "./queue.css": "./queue.css",
     "./awaiting-reply.css": "./awaiting-reply.css",
+    "./dynamic-kit-notice.css": "./dynamic-kit-notice.css",
+    "./skill-load.css": "./skill-load.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -98,6 +100,8 @@
     "creation-checklist-panel.css",
     "queue.css",
     "awaiting-reply.css",
+    "dynamic-kit-notice.css",
+    "skill-load.css",
     "README.md",
     "NOTICE"
   ],

@@ -231,6 +231,12 @@ export const ENTRIES: readonly Entry[] = [
   entry('agent', 'quota-notification-card', 'Quota notice', '配额提示卡', 'A quota notice with the overrides in place.', '配额提示，可继续、切换或移除配置。', 'quota limit profile warning 配额 限额 提示 切换'),
   entry('agent', 'code-execution-block-renderer', 'Code run', '代码执行结果', 'Code over its output, errors, exit code and duration.', '代码及其输出、错误、退出码和耗时。', 'execution output exit code 执行 输出 退出码'),
   entry('agent', 'result-block-renderer', 'Run summary', '执行结果摘要', 'How a run ended: turns, duration, cost and the answer.', '运行结束的摘要：轮次、耗时、费用和回答。', 'result cost duration usage 结果 费用 耗时 用量'),
+  entry('agent', 'tool-call-image-thumbnail', 'Tool image', '工具图片缩略图', 'The image a tool returned, in a frame of fixed height.', '工具返回的图片，固定高度。', 'image thumbnail screenshot 图片 缩略图 截图'),
+  entry('agent', 'tool-call-list-dialog', 'All tool calls', '工具调用列表', 'Every call of a turn in one dialog.', '在对话框里列出一轮的全部工具调用。', 'tool calls dialog list 工具 调用 列表 弹窗'),
+  entry('agent', 'tool-call-image-row', 'Image call row', '工具图片行', 'An image call with its thumbnails in a row.', '带缩略图的图片类工具调用。', 'tool image thumbnails gallery 工具 图片 缩略图'),
+  entry('agent', 'tool-call-group-line', 'Tool group line', '工具调用组行', 'A turn’s calls as one line: count, trouble and the current call.', '把一轮调用收成一行：数量、失败和当前工具。', 'tool group ledger collapse 工具 分组 折叠'),
+  entry('agent', 'skill-load-card', 'Skill cards', '技能加载卡片', 'The skills a turn loaded or a user invoked.', '本轮加载或用户调用的技能。', 'skill load invoked card 技能 加载 卡片'),
+  entry('agent', 'dynamic-kit-notice', 'Skill Kit notice', '技能包提示', 'The Skill Kits a session loaded and why.', '会话加载了哪些技能包及原因。', 'skill kit selection notice 技能包 选择 提示'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name

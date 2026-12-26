@@ -24,6 +24,8 @@
 @import '@hagicode/ui/creation-checklist-panel.css';
 @import '@hagicode/ui/queue.css';
 @import '@hagicode/ui/awaiting-reply.css';
+@import '@hagicode/ui/dynamic-kit-notice.css';
+@import '@hagicode/ui/skill-load.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {

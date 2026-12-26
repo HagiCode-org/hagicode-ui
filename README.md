@@ -416,3 +416,10 @@ Besides the theme, these read three kinds of token the app defines: `--proposal-
 `conversation/quota-notification-card`, `conversation/code-execution-block-renderer` and
 `conversation/result-block-renderer`. The app hands them plain data: it decides whether a block is worth drawing, turns a
 tool result into text, loads quota profiles and draws Markdown through `renderCode` / `renderMarkdown`.
+
+## Tool and skill views
+
+`conversation/tool-call-image-thumbnail`, `conversation/tool-call-image-row`, `conversation/tool-call-group-line`,
+`conversation/tool-call-list-dialog`, `conversation/skill-load-card` (`skill-load.css` and `dynamic-kit-notice.css`, which
+holds its keyframes) and `conversation/dynamic-kit-notice` (`dynamic-kit-notice.css`). The app reads its tool records,
+skill catalog and kit metadata and passes what to show.

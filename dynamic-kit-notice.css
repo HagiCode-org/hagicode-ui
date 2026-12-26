@@ -1,0 +1,70 @@
+/* The transcript owns the arrival lifetime. History, remounts and reduced motion show the settled icons. */
+@media (prefers-reduced-motion: no-preference) {
+  .conversation-arrival .kit-notice-icon {
+    --kit-start: calc(var(--conversation-arrival-delay) + 140ms + var(--kit-delay));
+    animation: kitDock 380ms var(--conversation-arrival-ease) var(--kit-start) backwards;
+  }
+
+  .conversation-arrival .kit-notice-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--primary);
+    border-radius: var(--radius);
+    pointer-events: none;
+    animation: kitPulse 400ms ease-out calc(var(--kit-start) + 130ms) both;
+  }
+
+  .conversation-arrival .kit-notice-trace::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--primary);
+    animation: kitTrace 540ms ease-in-out calc(var(--conversation-arrival-delay) + 180ms) both;
+  }
+
+  .conversation-arrival .kit-notice-check {
+    animation: kitConfirm 190ms ease-out calc(var(--conversation-arrival-delay) + 700ms) backwards;
+  }
+}
+
+@keyframes kitDock {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.72) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes kitPulse {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+@keyframes kitTrace {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes kitConfirm {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}

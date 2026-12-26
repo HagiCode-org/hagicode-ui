@@ -1,0 +1,50 @@
+/*
+ * The Skill Kit notice's arrival, on one line: the picture docks, one sweep crosses the card and the check lands.
+ * It plays when the transcript entry arrives, or when a skill joins a turn that is already on screen. History stays still.
+ * Keyframes come from dynamic-kit-notice.css.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.conversation-arrival .skill-load, .skill-load[data-fresh]) {
+    --skill-start: calc(var(--conversation-arrival-delay, 0ms) + 100ms + var(--skill-delay));
+  }
+
+  :is(.conversation-arrival .skill-load, .skill-load[data-fresh]) .skill-load-icon {
+    animation: kitDock 380ms cubic-bezier(0.16, 1, 0.3, 1) var(--skill-start) backwards;
+  }
+
+  :is(.conversation-arrival .skill-load, .skill-load[data-fresh]) .skill-load-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--primary);
+    border-radius: var(--radius);
+    pointer-events: none;
+    animation: kitPulse 400ms ease-out calc(var(--skill-start) + 130ms) both;
+  }
+
+  :is(.conversation-arrival .skill-load, .skill-load[data-fresh]) .skill-load-sweep::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+    animation: skillSweep 540ms ease-in-out calc(var(--skill-start) + 60ms) both;
+  }
+
+  :is(.conversation-arrival .skill-load, .skill-load[data-fresh]) .skill-load-check {
+    animation: kitConfirm 190ms ease-out calc(var(--skill-start) + 460ms) backwards;
+  }
+
+  /* A load that finishes while its card is on screen lands its check then. */
+  .skill-load[data-settled] .skill-load-check {
+    animation: kitConfirm 190ms ease-out;
+  }
+}
+
+@keyframes skillSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
