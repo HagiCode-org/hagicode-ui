@@ -1,0 +1,44 @@
+/*
+ * The repository sync lane's one authored moment: when the drawer opens, the line between the local branch and its
+ * remote branch draws from left to right and the count lands on it. Then it is still; nothing loops.
+ * `transform` and `opacity` only, so no layout property moves. Under reduced motion both are off and the lane reads
+ * from its shape and its words.
+ */
+
+.rsl-line {
+  transform-origin: left center;
+  animation: rsl-draw 520ms cubic-bezier(0.16, 1, 0.3, 1) 160ms backwards;
+}
+
+.rsl-count {
+  animation: rsl-land 300ms cubic-bezier(0.16, 1, 0.3, 1) 520ms backwards;
+}
+
+@keyframes rsl-draw {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes rsl-land {
+  from {
+    transform: translate3d(0, 4px, 0);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsl-line,
+  .rsl-count {
+    animation: none;
+  }
+}

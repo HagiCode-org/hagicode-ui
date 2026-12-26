@@ -2,7 +2,7 @@
 
 HagiCode design tokens and React components: base controls, Markdown and agent views.
 
-Components: `accordion`, `action-emphasis`, `action-empty-state`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `button-press-bloom`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `demo-bar`, `demo-tour`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `command-palette`, `confirm-dialog`, `count-up`, `flip-list`, `meter`, `progress-ring`, `section-nav`, `stat-readout`, `use-composed-input`, `context-menu`, `dialog`, `disabled-tooltip-wrapper`, `field`, `field-row`, `fieldset-card`, `correction-button`, `mention-textarea`, `proposal-name-section`, `remote-input-arrival`, `remote-input-field`, `header-action-button`, `running-border-highlight`, `scheduled-message-marker`, `hero-avatar`, `hero-avatar-sprite-image`, `viewport-lazy-hero-avatar`, `hero-avatar-thumbnail-tile`, `avatar-series-card`, `sprite-icon`, `icon-group-browser`, `icon-picker-dialog`, `project-avatar`, `repository-icon`, `form`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `shortcut-keys`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `choice-rail-layout`, `mention-tokens`, `timestamp`, `trigger-hue`, `use-roomy-density`, `use-document-visibility`, `remote-controls-placement`, `palette/*`, `progress-tier`, `utils` and `floating-layer`).
+Components: `accordion`, `action-emphasis`, `action-empty-state`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `button-press-bloom`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `demo-bar`, `demo-tour`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `command-palette`, `confirm-dialog`, `count-up`, `flip-list`, `meter`, `progress-ring`, `section-nav`, `stat-readout`, `use-composed-input`, `context-menu`, `dialog`, `disabled-tooltip-wrapper`, `field`, `field-row`, `fieldset-card`, `correction-button`, `mention-textarea`, `proposal-name-section`, `remote-input-arrival`, `remote-input-field`, `header-action-button`, `running-border-highlight`, `scheduled-message-marker`, `hero-avatar`, `hero-avatar-sprite-image`, `viewport-lazy-hero-avatar`, `hero-avatar-thumbnail-tile`, `avatar-series-card`, `sprite-icon`, `icon-group-browser`, `icon-picker-dialog`, `project-avatar`, `repository-icon`, `repository-status-indicator`, `repository-change-marker`, `repository-sync-lane`, `project-list-header`, `project-running-indicator`, `global-view-card`, `form`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `shortcut-keys`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `choice-rail-layout`, `mention-tokens`, `timestamp`, `trigger-hue`, `use-roomy-density`, `use-document-visibility`, `repository-status`, `remote-controls-placement`, `palette/*`, `progress-tier`, `utils` and `floating-layer`).
 
 Optional peers: `vaul` for `drawer`; `morphicons` for `morph-icon`, `accordion`, `collapsible-chevron` and `toaster`; `sonner` for `toaster`; `@base-ui/react` for `combobox`; `framer-motion` for `rolling-number`, `count-up`, `section-nav`, `tab-panel-fixed` and `running-border-highlight`; `react-hook-form` for `form`; `input-otp` for `input-otp`; `react-resizable-panels` for `resizable`; `driver.js` for `demo-tour`; `react-diff-view` and `refractor` (3.x) for `conversation/file-diff-view`.
 
@@ -79,6 +79,16 @@ Cat heads and other icon sheets go through `SpriteIcon` (`sprite-icon`): the app
 geometry and the cell index, and keeps the mapping from a project or session to a cell. `IconGroupBrowser` and
 `IconPickerDialog` browse such a library. `ProjectAvatar` takes the project's colour and initials, and
 `RepositoryIcon` takes the text, image address or Lucide component the app resolved.
+
+## Repositories and the project list
+
+`repository-status` turns a repository's state into symbols, words and colour classes (`getRepositoryDirtySummary`,
+`getRepositorySyncSummary`, `getRepositoryStatusAriaLabel`, `getRepositoryChangeMarker`). It reads `syncState` as
+given and derives nothing: the app normalizes the state and reads the scan result. `RepositoryStatusIndicator`,
+`RepositoryStatusUnavailable`, `RepositoryChangeMarker` and `RepositorySyncLane` draw them; texts come through
+`labels`, English by default. The lane needs `repository-sync-lane.css` once.
+
+`ProjectListHeader`, `ProjectRunningIndicator` and `GlobalViewCard` are the small parts of a project list.
 
 ## Markdown and agent views
 
@@ -167,7 +177,7 @@ An app without Tailwind (Astro, Docusaurus) can use `theme.css` alone.
 
 ## Demo
 
-Live examples: <https://ui.hagicode.com>, a gallery of the 108 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
+Live examples: <https://ui.hagicode.com>, a gallery of the 122 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
 
 ```bash
 pnpm run demo          # local dev server

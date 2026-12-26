@@ -86,6 +86,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('overlays', 'context-menu', 'Context menu', '右键菜单', 'Actions on right click.', '右键时出现的操作。', 'right click 上下文菜单'),
   entry('overlays', 'image-lightbox', 'Image lightbox', '图片灯箱', 'Full screen viewer with zoom and paging. Pass labels to translate it.', '全屏看图，支持缩放和翻页。传入 labels 可翻译文字。', 'preview zoom gallery 预览 放大 看图'),
 
+  entry('navigation', 'project-list-header', 'Project list header', '项目列表页头', 'The title, new-project button and collapse button above a project list.', '项目列表上方的标题、新建按钮和收起按钮。', 'sidebar title add collapse 侧边栏 标题 新建 收起'),
   entry('navigation', 'tabs', 'Tabs', '标签页', 'Default and line lists, horizontal or vertical.', '默认和线条两种样式，横向或纵向。', 'tab 选项卡'),
   entry('navigation', 'tab-panel-fixed', 'Tab panel', '固定标签面板', 'A fixed tab strip over content that fills the rest. Needs the optional framer-motion peer.', '固定的标签栏，内容占满剩余空间。需要可选依赖 framer-motion。', 'tabs 选项卡'),
   entry('navigation', 'breadcrumb', 'Breadcrumb', '面包屑', 'Where the page sits.', '表示当前页面所在位置。', 'path 路径'),
@@ -118,6 +119,10 @@ export const ENTRIES: readonly Entry[] = [
   entry('overlays', 'icon-picker-dialog', 'Icon picker', '图标选择对话框', 'Picks one icon of a grouped library, with random and confirm.', '从分组图标库中选一个，支持随机和确认。', 'cat dialog choose random 猫头 选择 弹窗 对话框'),
   entry('data', 'project-avatar', 'Project avatar', '项目头像', 'A project as a ringed circle: a picture, an image over initials, or initials.', '带项目色圆环的头像：图标、叠在首字母上的图片，或首字母。', 'project initials color selector 项目 首字母 色块'),
   entry('data', 'repository-icon', 'Repository icon', '仓库图标', 'Text, an image or a glyph for a repository, all in the same box.', '仓库的文字、图片或图标，尺寸一致。', 'repo monospec lucide emoji 仓库 图标'),
+  entry('data', 'repository-status-indicator', 'Repository status', '仓库状态', 'Dirty and sync marks of a repository, and the line shown when there is no status.', '仓库的改动和同步标记，以及没有状态时的提示行。', 'git branch dirty ahead behind sync 分支 同步 领先 落后 改动'),
+  entry('data', 'repository-change-marker', 'Change marker', '变更标记', 'Changed or unchanged, as a badge or a dot.', '以徽章或圆点表示有无改动。', 'git dirty badge dot repository 仓库 改动 圆点 徽章'),
+  entry('data', 'repository-sync-lane', 'Sync lane', '同步泳道', 'A local branch against its remote, with the ahead and behind counts on the line between. Import repository-sync-lane.css.', '本地分支与远端分支对照，中间的连线标出领先和落后数。需要引入 repository-sync-lane.css。', 'git branch remote ahead behind repository 仓库 分支 远端 领先 落后'),
+  entry('data', 'global-view-card', 'All-projects card', '全部项目卡片', 'The card at the head of a project list that stands for every project.', '项目列表顶部代表所有项目的卡片。', 'project list sessions global 项目列表 所有会话 全局视图'),
   entry('data', 'skill-icon', 'Skill icon', '技能图标', 'A skill\'s picture beside its name, or its initials when it has none or the picture fails.', '技能旁显示它的图片。没有图片，或图片加载失败时，显示首字母。', 'skill picture avatar icon 技能 图片 头像'),
   entry('data', 'item', 'Item', '列表项', 'A row with content and actions.', '一行内容加操作。', 'row list 行'),
   entry('data', 'kbd', 'Kbd', '按键', 'Keyboard keys.', '键盘按键样式。', 'keyboard shortcut 快捷键 键盘'),
@@ -127,6 +132,7 @@ export const ENTRIES: readonly Entry[] = [
 
   entry('feedback', 'progress-ring', 'Progress ring', '进度环', 'The circular share of done items, with one cue when it rises. Import progress-ring.css.', '圆环显示完成比例，进度上升时播放一次提示。需要引入 progress-ring.css。', 'ring circle done 圆环 完成度'),
   entry('feedback', 'running-border-highlight', 'Running highlight', '运行中高亮', 'A soft wash behind a row whose work is running; two pulses, then still.', '正在运行的行背后的柔和光晕，脉冲两次后静止。', 'glow running session border 光晕 运行 会话'),
+  entry('feedback', 'project-running-indicator', 'Running count', '运行数量指示', 'How much of a project is running, as a pill or a badge on its avatar.', '项目正在运行的数量，胶囊或头像角标两种形式。', 'badge running sessions pulse project 运行中 角标 会话数 项目'),
   entry('data', 'scheduled-message-marker', 'Scheduled marker', '定时消息标记', 'A clock, the earliest due time and a count for messages waiting to be sent.', '时钟、最早发送时间和数量，标记等待发送的消息。', 'schedule clock queue timer 定时 队列 时间'),
   entry('data', 'timestamp', 'Time formats', '时间格式化', 'Relative, compact and full times in any locale, with no date library.', '任意语言的相对、紧凑和完整时间，不依赖日期库。', 'relative time ago date format intl 相对时间 日期 多久前'),
   entry('data', 'trigger-hue', 'Trigger hue', '触发器颜色槽位', 'A stable colour slot from an id; the app defines the colours.', '由 id 得出稳定的颜色槽位，颜色由应用定义。', 'color hash cadence gradient 颜色 哈希 渐变'),

@@ -13,6 +13,7 @@
 @import '@hagicode/ui/remote-input-arrival.css';
 @import '@hagicode/ui/header-action-button.css';
 @import '@hagicode/ui/running-border-highlight.css';
+@import '@hagicode/ui/repository-sync-lane.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {
