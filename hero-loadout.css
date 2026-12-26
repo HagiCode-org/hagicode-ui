@@ -3,8 +3,9 @@
  * The deck that lays them out belongs to the app. It names two things these rules read: a `hero-loadout` size container
  * (`container: hero-loadout / inline-size`) around the deck, and `--rail-pad` on the `.hero-equipment-rail` that holds the slots.
  *
- * Motion here is event-driven and finite (DESIGN.md, Finite Motion Rule): a pip lands once when its station becomes ready
- * and a picked option's check settles in once. Only the busy arc rotates while a request is in progress.
+ * Motion here is event-driven and finite (DESIGN.md, Finite Motion Rule): a pip lands once when its station becomes ready,
+ * a picked option's check settles in once and a kit equipped into the bay lands once. Only the busy arc rotates while a request
+ * is in progress.
  */
 
 /* The pip of a station that has just become ready lands with one small settle and one ring. */
@@ -76,7 +77,45 @@
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* A kit that has just been equipped drops into its slot once, with one ring that fades out. */
+.hero-kit-card[data-landed='true'] {
+  animation: hero-kit-land 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-kit-card[data-landed='true']::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid var(--primary);
+  opacity: 0;
+  animation: hero-kit-ring 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+}
+
+@keyframes hero-kit-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-kit-ring {
+  0% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-kit-card[data-landed='true'],
+  .hero-kit-card[data-landed='true']::after,
   .hero-kit-seg,
   .hero-kit-power {
     animation: none;

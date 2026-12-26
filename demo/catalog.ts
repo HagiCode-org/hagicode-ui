@@ -257,6 +257,10 @@ export const ENTRIES: readonly Entry[] = [
   entry('feedback', 'hero-portrait-status', 'Portrait save state', '头像保存状态', 'Saved, saving or failed, on the edge of a portrait frame.', '头像框边缘的已保存、保存中和失败状态。', 'autosave upload sync 自动保存 同步'),
   entry('forms', 'hero-equipment-option', 'Equipment option', '装备选项', 'One item of an inventory as a toggle button with a check.', '装备清单中的一项，选中后带对勾。', 'picker toggle inventory 选项 清单'),
   entry('data', 'kit-parts', 'Kit parts', '技能包小件', 'Kit frame, slot meter, power bar, effect lines and the loaded-by-all marker.', '技能包框、槽位计、启用条、技能行和全员加载标记。', 'skill kit slot meter 技能包 槽位'),
+  entry('data', 'hero-kit-bay', 'Kit bay and library', '技能包槽与技能包库', 'Equip, order and remove skill kits, and browse them all in a dialog.', '装备、排序和移除技能包，并在对话框中浏览全部。', 'skill kit library equip hero 技能包 库 装备'),
+  entry('forms', 'skill-kit-tag-filter', 'Kit tag filter', '标签筛选', 'A multi-select of tags with their counts.', '带数量的标签多选。', 'tag popover filter 标签 筛选'),
+  entry('forms', 'hero-built-in-skills-group', 'Skill switches', '技能开关列表', 'Enabled, follow global or disabled, one tile per skill.', '每个技能一块，可启用、跟随全局或停用。', 'skill toggle three state 技能 三态'),
+  entry('data', 'skill-card', 'Skill card', '技能卡片', 'A skill in a gallery, with its markers, switch or pick box.', '技能库中的一张卡，含角标、开关或勾选框。', 'gallery grid skill badge 技能 卡片 画廊'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name

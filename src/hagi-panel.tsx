@@ -148,4 +148,80 @@ function HagiPanelContent({ className, ...props }: React.ComponentProps<'div'>) 
   )
 }
 
-export { HagiPanel, HagiPanelActions, HagiPanelContent, HagiPanelDescription, HagiPanelHeader, HagiPanelTitle }
+type HagiWorkspacePanelProps = {
+  actions?: React.ReactNode
+  actionRow?: React.ReactNode
+  bodyClassName?: string
+  children: React.ReactNode
+  className?: string
+  description?: React.ReactNode
+  density?: 'default' | 'compact'
+  eyebrow?: React.ReactNode
+  introFooter?: React.ReactNode
+  outerClassName?: string
+  scrollAreaClassName?: string
+  title?: React.ReactNode
+  toolbar?: React.ReactNode
+  toolbarClassName?: string
+}
+
+/**
+ * A workspace panel that fills its column: an outer gutter, a header, an optional toolbar and action row, and a content
+ * area that owns its scrolling.
+ */
+function HagiWorkspacePanel({
+  actions,
+  actionRow,
+  bodyClassName,
+  children,
+  className,
+  description,
+  density = 'default',
+  eyebrow,
+  introFooter,
+  outerClassName,
+  scrollAreaClassName,
+  title,
+  toolbar,
+  toolbarClassName,
+}: HagiWorkspacePanelProps) {
+  const hasHeader = Boolean(title || description || eyebrow || introFooter || actions)
+  const isCompact = density === 'compact'
+
+  return (
+    <div className={cn('flex min-h-0 flex-1 flex-col overflow-hidden bg-background/60 px-4 pb-4 pt-0 3xl:px-6', outerClassName)}>
+      <HagiPanel variant="workspace" className={cn('min-h-0 flex-1 overflow-hidden', className)}>
+        {hasHeader ? (
+          <HagiPanelHeader className={cn(isCompact ? 'gap-2 px-5 py-3.5' : 'gap-4')}>
+            <div className={cn(isCompact ? 'space-y-2' : 'space-y-3')}>
+              {eyebrow ? eyebrow : null}
+              {title || description ? (
+                <div className={cn(isCompact ? 'space-y-1' : 'space-y-1.5')}>
+                  {title ? <HagiPanelTitle className={cn(isCompact ? 'text-lg' : 'text-xl')}>{title}</HagiPanelTitle> : null}
+                  {description ? <HagiPanelDescription className={cn('max-w-3xl', isCompact && 'text-sm leading-5')}>{description}</HagiPanelDescription> : null}
+                </div>
+              ) : null}
+              {introFooter ? <div className={cn('flex flex-wrap', isCompact ? 'gap-1.5' : 'gap-2')}>{introFooter}</div> : null}
+            </div>
+            {actions ? <HagiPanelActions>{actions}</HagiPanelActions> : null}
+          </HagiPanelHeader>
+        ) : null}
+
+        {toolbar || actionRow ? (
+          <div className={cn(isCompact ? 'border-b border-border/70 px-5 py-3.5' : 'border-b border-border/70 px-5 py-4', toolbarClassName)}>
+            <div className={cn(isCompact ? 'space-y-3' : 'space-y-4')}>
+              {toolbar ? <div>{toolbar}</div> : null}
+              {actionRow ? <div className={cn('flex flex-wrap items-center justify-start', isCompact ? 'gap-1.5' : 'gap-2')}>{actionRow}</div> : null}
+            </div>
+          </div>
+        ) : null}
+
+        <HagiPanelContent className={cn('min-h-0 flex flex-1 flex-col overflow-hidden [content-visibility:auto]', isCompact ? 'gap-4 px-5 py-5' : 'gap-5', scrollAreaClassName, bodyClassName)}>
+          {children}
+        </HagiPanelContent>
+      </HagiPanel>
+    </div>
+  )
+}
+
+export { HagiPanel, HagiPanelActions, HagiPanelContent, HagiPanelDescription, HagiPanelHeader, HagiPanelTitle, HagiWorkspacePanel }
