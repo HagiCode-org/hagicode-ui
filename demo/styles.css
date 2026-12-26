@@ -16,6 +16,7 @@
 @import '@hagicode/ui/repository-sync-lane.css';
 @import '@hagicode/ui/saga-progress.css';
 @import '@hagicode/ui/header-saga-status.css';
+@import '@hagicode/ui/side-dock.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {

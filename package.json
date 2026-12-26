@@ -45,6 +45,7 @@
     "./repository-sync-lane.css": "./repository-sync-lane.css",
     "./saga-progress.css": "./saga-progress.css",
     "./header-saga-status.css": "./header-saga-status.css",
+    "./side-dock.css": "./side-dock.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -82,6 +83,7 @@
     "repository-sync-lane.css",
     "saga-progress.css",
     "header-saga-status.css",
+    "side-dock.css",
     "README.md",
     "NOTICE"
   ],

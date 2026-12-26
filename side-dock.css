@@ -1,0 +1,461 @@
+/* ==================== SessionSideDock ====================
+ * One strip above a composer for a few lists. Theme tokens and the spacing scale only. Collapsed it is one small banner
+ * (a single button: an icon and a figure per list, no labels); open, a tab bar takes its place and the lists become tabs
+ * over one shared body. An app fits its own lists into the body with rules under `.side-dock`.
+ *
+ * Layout follows the dock's own width, never the viewport: a rail card and a page column use the same markup. The banner
+ * shows icons and figures at any width, adds the list names from 30rem and the process CPU and memory from 40rem.
+ *
+ * Motion is event-driven and finite: the body opens and closes on grid rows, the tab indicator slides on transform,
+ * and a tab that is switched to rises in once. Nothing loops, and nothing animates a layout property in a keyframe.
+ */
+
+.side-dock {
+  --side-dock-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The tab content scrolls inside this height, so a long list never pushes the composer off a 720px-tall window. */
+  --side-dock-body-max: min(46vh, 26rem);
+  container-type: inline-size;
+  container-name: sdock;
+  min-width: 0;
+  border-top: 1px solid color-mix(in oklab, var(--border) 62%, transparent);
+  background-color: color-mix(in oklab, var(--muted) 45%, var(--background));
+  color: var(--foreground);
+}
+
+.side-dock--card {
+  --side-dock-body-max: min(40vh, 18rem);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 0.75rem;
+  background-color: var(--card);
+  overflow: hidden;
+  /* The rail's container is pointer-events: none so blank rail space stays click-through; the dock takes pointer events itself. */
+  pointer-events: auto;
+}
+
+/* ---------- Banner: the collapsed dock, three lists read as one line ---------- */
+
+.side-dock-banner {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.side-dock-banner:hover {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  color: var(--foreground);
+}
+
+.side-dock-banner:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* The chevron keeps its place at the end; the chips take the rest and give way by clipping, never by wrapping. */
+.side-dock-chips {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.side-dock-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A hairline between chips: one strip, not three boxes. */
+.side-dock-chip + .side-dock-chip {
+  margin-inline-start: calc(var(--spacing) * 3);
+  padding-inline-start: calc(var(--spacing) * 3);
+  box-shadow: inset 1px 0 0 color-mix(in oklab, var(--border) 60%, transparent);
+}
+
+.side-dock-chip-icon {
+  flex: none;
+}
+
+.side-dock-chip-glance {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.side-dock-chip-label {
+  display: none;
+}
+
+.side-dock-banner > svg,
+.side-dock-banner > [data-morph-icon] {
+  flex: none;
+}
+
+/* ---------- Bar: the tab list and the chevron, shown while the dock is open ---------- */
+
+.side-dock-bar {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.side-dock-tablist {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.side-dock-tab {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  /* Narrow, a tab is as wide as its content so a label is not cut to two letters; wide, the three share the bar equally. */
+  flex: 1 1 auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  min-height: 40px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.side-dock-tab + .side-dock-tab {
+  box-shadow: inset 1px 0 0 color-mix(in oklab, var(--border) 50%, transparent);
+}
+
+.side-dock-tab:hover {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  color: var(--foreground);
+}
+
+.side-dock-tab[data-selected='true'] {
+  color: var(--foreground);
+}
+
+.side-dock-tab:focus-visible,
+.side-dock-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.side-dock-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The label gives way first; the figures never truncate. */
+.side-dock-tab-glance {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-dock-figure {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.side-dock-metric {
+  display: none;
+  white-space: nowrap;
+}
+
+/* The rail card is 18rem wide at 1280px: the bar tightens so the three labels still read in full. */
+@container sdock (max-width: 22rem) {
+  .side-dock-tab {
+    gap: calc(var(--spacing) * 1.5);
+    padding-inline: calc(var(--spacing) * 1.5);
+  }
+
+  .side-dock-tab-label {
+    font-size: 0.75rem;
+  }
+
+  .side-dock-tab-glance {
+    gap: calc(var(--spacing) * 1);
+  }
+
+  .side-dock-tab .process-tree-orphan-badge {
+    padding: 0;
+    border: 0;
+  }
+
+  .side-dock-toggle {
+    width: 28px;
+  }
+}
+
+@container sdock (min-width: 30rem) {
+  .side-dock-tab {
+    flex-basis: 0;
+  }
+
+  /* With the name on screen the small icon is redundant; the agent glyph stays because it carries the status. */
+  .side-dock-chip-label {
+    display: inline;
+    font-weight: 600;
+  }
+
+  .side-dock-chip-icon {
+    display: none;
+  }
+}
+
+@container sdock (min-width: 40rem) {
+  .side-dock-metric {
+    display: inline;
+  }
+}
+
+/* The agent glance is a plain wrapper inside the tab: it keeps the panel's tone and motion rules but no box. */
+.agent-work-glance {
+  display: contents;
+  border: 0;
+  background: transparent;
+  border-radius: inherit;
+}
+
+.agent-work-glance-body {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  border-radius: inherit;
+}
+
+/* The chevron closes and opens the dock on the remembered tab. */
+.side-dock-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  box-shadow: inset 1px 0 0 color-mix(in oklab, var(--border) 50%, transparent);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.side-dock-toggle:hover {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  color: var(--foreground);
+}
+
+/* ---------- Indicator: one bar under the selected tab, moved on transform only ---------- */
+
+.side-dock-indicator {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 2px;
+  background-color: var(--primary);
+  transform-origin: 0 0;
+  transform: translateX(var(--side-dock-indicator-x, 0px)) scaleX(var(--side-dock-indicator-scale, 0));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.side-dock-indicator[data-visible='true'] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .side-dock-indicator[data-placed='true'] {
+    transition:
+      transform 280ms var(--side-dock-ease),
+      opacity 160ms ease-out;
+  }
+}
+
+/* ---------- Disclosure: the body opens and closes on grid rows, so the composer below never jumps ---------- */
+
+.side-dock-disclosure {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  border-top: 1px solid color-mix(in oklab, var(--border) 40%, transparent);
+}
+
+.side-dock-disclosure-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .side-dock-disclosure {
+    transition:
+      grid-template-rows 240ms var(--side-dock-ease),
+      opacity 180ms ease-out;
+
+    @starting-style {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+
+  .side-dock-disclosure[data-state='closed'] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 160ms cubic-bezier(0.4, 0, 1, 1),
+      opacity 120ms ease-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-dock-disclosure {
+    transition: opacity 140ms ease-out;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* ---------- Panel: a state line, then the list in its own scroll region ---------- */
+
+.side-dock-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: var(--side-dock-body-max);
+}
+
+.side-dock-panel[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .side-dock-panel[data-entering='true'] {
+    animation: side-dock-panel-in 220ms var(--side-dock-ease) backwards;
+  }
+}
+
+@keyframes side-dock-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.side-dock-summary {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  min-height: 32px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 40%, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.side-dock-process-glance {
+  display: inline-flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The process state line of the Processes tab (`conversation/process-tree-glance`). */
+.side-dock-process-glance .process-tree-glance-main {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+  font-weight: 500;
+}
+
+.side-dock-process-glance .process-tree-glance-name {
+  min-width: 0;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-dock-process-glance .process-tree-glance-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 1);
+  white-space: nowrap;
+}
+
+.side-dock-process-glance .process-tree-glance-label {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.side-dock-process-glance .process-tree-glance-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-dock-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The package's agent work list inside the dock: the dock owns the border, the background and the scroll. */
+
+.side-dock .agent-work-list--bare {
+  border-top: 0;
+  background-color: transparent;
+}
+
+.side-dock .agent-work-body {
+  max-height: none;
+  overflow: visible;
+  border-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-dock-banner,
+  .side-dock-tab,
+  .side-dock-toggle {
+    transition: none;
+  }
+}

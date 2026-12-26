@@ -184,6 +184,13 @@ export const ENTRIES: readonly Entry[] = [
   entry('overlays', 'type-to-confirm-dialog', 'Type to confirm', '输入名称确认', 'A destructive confirmation that needs the name typed out.', '需要输入名称才能执行的危险操作确认框。', 'delete destructive confirm dialog 删除 危险 确认 弹窗'),
   entry('overlays', 'blocked-action-dialog', 'Blocked action', '操作受阻提示', 'Says why an action cannot run yet and lists what is in the way.', '说明操作为什么还不能执行，并列出阻碍它的条目。', 'blocked dialog list sessions 阻止 弹窗 列表 未归档'),
   entry('overlays', 'rebase-dialog', 'Rebase dialog', '变基确认框', 'The two branches of a rebase and whether the working tree allows it.', '变基的两个分支，以及工作区是否允许执行。', 'git rebase branch confirm 变基 分支 确认 弹窗'),
+  entry('forms', 'conversation-mode-switch', 'Conversation mode switch', '读写模式开关', 'Reading or editing, as an eye and a pencil under one sliding thumb.', '在只读和编辑之间切换：眼睛和铅笔图标上的滑块。', 'switch toggle read edit readonly 开关 只读 编辑 模式'),
+  entry('actions', 'send-steer-button', 'Send and steer', '发送与引导按钮', 'Send and Steer as one split control, with a sent check.', '发送和引导合成一个分段控件，发送成功后显示对勾。', 'send steer composer split chat 发送 引导 输入框 聊天'),
+  entry('actions', 'quick-send-steer-buttons', 'Quick send and steer', '紧凑发送与引导', 'The small pair of buttons, with a named reason when Steer is blocked.', '小尺寸的一组按钮，引导不可用时说明原因。', 'send steer compact composer 发送 引导 紧凑'),
+  entry('navigation', 'side-dock', 'Side dock', '会话侧边栏', 'A banner above a composer that opens into tabs over one scroll region.', '输入框上方的一条摘要栏，展开后是共用滚动区的标签页。', 'dock tabs collapse drawer agents files processes 标签 折叠 抽屉 侧栏'),
+  entry('navigation', 'use-side-dock-state', 'Side dock state', '侧边栏状态', 'Open state and chosen tab, kept per session.', '按会话记住开合状态和所选标签。', 'hook tab open session 钩子 状态 会话'),
+  entry('feedback', 'use-disclosure-presence', 'Disclosure presence', '收起退场状态', 'Keeps a closing body mounted until its transition has played.', '让正在收起的内容保持挂载，直到过渡播放完毕。', 'hook collapse exit animation mount reduced motion 钩子 收起 退场 动画'),
+  entry('agent', 'process-tree-glance', 'Process glance', '进程摘要', 'The process count, CPU and memory of a session, as a tab figure and a line.', '会话的进程数、CPU 和内存，用作标签上的数字和一行摘要。', 'process cpu memory orphan dock 进程 内存 孤儿'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name
