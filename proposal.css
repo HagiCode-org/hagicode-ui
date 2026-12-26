@@ -1,0 +1,298 @@
+/*
+ * ProposalNameSection (`proposal-name-section`) and CorrectionButton (`correction-button`). Import it once next to them.
+ * `.proposal-action-surface` is the lift and halo of a proposal action and may be put on an app's own button.
+ *
+ * The colours are tokens. The defaults sit at zero specificity, so an app's `:root`, `.dark` or theme rules win.
+ */
+:where(:root) {
+  --proposal-name-surface-bg: color-mix(in oklab, var(--muted) 72%, var(--background) 28%);
+  --proposal-name-surface-border: color-mix(in oklab, var(--border) 88%, transparent);
+  --proposal-name-surface-shadow: 0 18px 40px color-mix(in oklab, var(--foreground) 10%, transparent);
+  --proposal-name-code-bg: color-mix(in oklab, var(--background) 94%, var(--muted) 6%);
+  --proposal-name-code-border: color-mix(in oklab, var(--border) 78%, transparent);
+  --proposal-name-warning-bg: color-mix(in oklab, var(--destructive) 10%, var(--background) 90%);
+  --proposal-name-warning-border: color-mix(in oklab, var(--destructive) 34%, var(--border) 66%);
+  --proposal-name-warning-text: color-mix(in oklab, var(--destructive) 72%, var(--foreground) 28%);
+  --proposal-name-repair-bg: color-mix(in oklab, var(--primary) 14%, var(--background) 86%);
+  --proposal-name-repair-border: color-mix(in oklab, var(--primary) 38%, var(--border) 62%);
+  --proposal-name-repair-text: color-mix(in oklab, var(--primary) 68%, var(--foreground) 32%);
+  --proposal-correction-button-normal-hover: color-mix(in oklab, var(--muted) 76%, var(--background) 24%);
+  --proposal-correction-button-normal-shadow: 0 12px 28px color-mix(in oklab, var(--foreground) 10%, transparent);
+  --proposal-correction-button-warning-bg: color-mix(in oklab, var(--destructive) 12%, var(--background) 88%);
+  --proposal-correction-button-warning-border: color-mix(in oklab, var(--destructive) 52%, var(--border) 48%);
+  --proposal-correction-button-warning-text: color-mix(in oklab, var(--destructive) 78%, var(--foreground) 22%);
+  --proposal-correction-button-warning-hover: color-mix(in oklab, var(--destructive) 18%, var(--background) 82%);
+  --proposal-correction-button-warning-shadow: 0 10px 24px color-mix(in oklab, var(--destructive) 16%, transparent);
+  --proposal-correction-button-warning-hover-shadow: 0 18px 34px color-mix(in oklab, var(--destructive) 22%, transparent);
+  --proposal-correction-button-warning-ring: 0 0 0 1px color-mix(in oklab, var(--destructive) 26%, transparent);
+  --proposal-correction-button-repair-bg: color-mix(in oklab, var(--primary) 14%, var(--background) 86%);
+  --proposal-correction-button-repair-border: color-mix(in oklab, var(--primary) 46%, var(--border) 54%);
+  --proposal-correction-button-repair-text: color-mix(in oklab, var(--primary) 78%, var(--foreground) 22%);
+  --proposal-correction-button-repair-hover: color-mix(in oklab, var(--primary) 20%, var(--background) 80%);
+  --proposal-correction-button-repair-shadow: 0 10px 24px color-mix(in oklab, var(--primary) 16%, transparent);
+  --proposal-correction-button-repair-hover-shadow: 0 18px 34px color-mix(in oklab, var(--primary) 22%, transparent);
+  --proposal-correction-button-repair-ring: 0 0 0 1px color-mix(in oklab, var(--primary) 24%, transparent);
+}
+
+.proposal-name-section-surface {
+  background: var(--proposal-name-surface-bg);
+  border-color: var(--proposal-name-surface-border);
+  box-shadow: var(--proposal-name-surface-shadow);
+}
+
+.proposal-name-section-surface[data-mode="warning"] {
+  background: var(--proposal-name-warning-bg);
+  border-color: var(--proposal-name-warning-border);
+}
+
+.proposal-name-section-surface[data-mode="generation-failure"] {
+  background: var(--proposal-name-repair-bg);
+  border-color: var(--proposal-name-repair-border);
+}
+
+.proposal-name-section-code {
+  background: var(--proposal-name-code-bg);
+  border-color: var(--proposal-name-code-border);
+}
+
+.proposal-name-section-divider {
+  border-color: color-mix(in oklab, var(--proposal-name-surface-border) 72%, transparent);
+}
+
+.proposal-name-status[data-tone="complete"] {
+  color: var(--validation-success-text, color-mix(in oklab, var(--primary) 40%, var(--foreground) 60%));
+}
+
+.proposal-name-status[data-tone="warning"] {
+  color: var(--proposal-name-warning-text);
+}
+
+.proposal-name-status[data-tone="waiting"] {
+  color: color-mix(in oklab, var(--primary) 68%, var(--foreground) 32%);
+}
+
+.proposal-name-status[data-tone="generation-failure"] {
+  color: var(--proposal-name-repair-text);
+}
+
+.proposal-name-message[data-tone="complete"],
+.proposal-name-message-subtle[data-tone="complete"] {
+  color: var(--muted-foreground);
+}
+
+.proposal-name-message[data-tone="warning"],
+.proposal-name-message-subtle[data-tone="warning"] {
+  color: var(--proposal-name-warning-text);
+}
+
+.proposal-name-message[data-tone="generation-failure"],
+.proposal-name-message-subtle[data-tone="generation-failure"] {
+  color: var(--proposal-name-repair-text);
+}
+
+.proposal-action-surface {
+  position: relative;
+  isolation: isolate;
+  transform: translateY(0) scale(1);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
+  --proposal-action-hover-translate: -1px;
+  --proposal-action-hover-scale: 1.01;
+  --proposal-action-hover-shadow: var(--proposal-correction-button-normal-shadow);
+  --proposal-action-press-translate: 0;
+  --proposal-action-press-scale: 0.985;
+  --proposal-action-halo: 0 0 0 1px color-mix(in oklab, var(--border) 32%, transparent);
+}
+
+/*
+ * Keep the glow on a pseudo-element so compact and banner buttons share
+ * the same hover and state-transition feedback without changing structure.
+ */
+.proposal-action-surface::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.985);
+  box-shadow: var(--proposal-action-halo);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.proposal-action-icon,
+.proposal-action-hint {
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.proposal-action-surface:hover:not(:disabled) {
+  transform: translateY(var(--proposal-action-hover-translate)) scale(var(--proposal-action-hover-scale));
+  box-shadow: var(--proposal-action-hover-shadow);
+}
+
+.proposal-action-surface:hover:not(:disabled)::after,
+.proposal-action-surface:focus-visible::after {
+  opacity: 0.95;
+  transform: scale(1);
+}
+
+.proposal-action-surface:active:not(:disabled) {
+  transform: translateY(var(--proposal-action-press-translate)) scale(var(--proposal-action-press-scale));
+  transition-duration: 90ms;
+}
+
+.proposal-action-surface:active:not(:disabled)::after {
+  opacity: 0.5;
+  transform: scale(0.99);
+}
+
+/*
+ * A disabled action may be marked aria-disabled to stay focusable,
+ * so the :not(:disabled) feedback above does not cover it. Keep it still on hover and press.
+ * The Button draws its focus ring as box-shadow, so focus only drops the glow and keeps the ring.
+ */
+.proposal-action-surface[aria-disabled="true"],
+.proposal-action-surface[aria-disabled="true"]:hover,
+.proposal-action-surface[aria-disabled="true"]:active,
+.proposal-action-surface[aria-disabled="true"]:focus-visible {
+  transform: none;
+  translate: none;
+  scale: none;
+}
+
+.proposal-action-surface[aria-disabled="true"]:hover,
+.proposal-action-surface[aria-disabled="true"]:active {
+  box-shadow: none;
+}
+
+.proposal-action-surface[aria-disabled="true"]:focus-visible {
+  box-shadow: var(--tw-ring-shadow);
+}
+
+.proposal-action-surface[aria-disabled="true"]::after,
+.proposal-action-surface[aria-disabled="true"]:hover::after,
+.proposal-action-surface[aria-disabled="true"]:focus-visible::after,
+.proposal-action-surface[aria-disabled="true"]:active::after {
+  opacity: 0;
+  transform: none;
+}
+
+.proposal-action-surface[aria-disabled="true"]:hover .proposal-action-icon,
+.proposal-action-surface[aria-disabled="true"]:focus-visible .proposal-action-icon {
+  transform: none;
+}
+
+.proposal-action-surface:hover:not(:disabled) .proposal-action-icon,
+.proposal-action-surface:focus-visible .proposal-action-icon {
+  transform: translateX(1px) scale(1.04);
+}
+
+.proposal-action-surface:hover:not(:disabled) .proposal-action-hint,
+.proposal-action-surface:focus-visible .proposal-action-hint {
+  opacity: 0.9;
+  transform: translateX(1px);
+}
+
+@keyframes proposal-action-warning-idle {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-2px); }
+}
+
+@keyframes proposal-action-repair-idle {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-2px); }
+}
+
+.proposal-correction-trigger--normal {
+  --proposal-action-hover-shadow: var(--proposal-correction-button-normal-shadow);
+}
+
+.proposal-correction-trigger--normal:hover {
+  background: var(--proposal-correction-button-normal-hover);
+  color: var(--foreground);
+}
+
+.proposal-correction-trigger--warning,
+.proposal-correction-banner-action--warning {
+  border-color: var(--proposal-correction-button-warning-border);
+  background: var(--proposal-correction-button-warning-bg);
+  color: var(--proposal-correction-button-warning-text);
+  box-shadow: var(--proposal-correction-button-warning-shadow);
+  --proposal-action-hover-translate: -2px;
+  --proposal-action-hover-scale: 1.012;
+  --proposal-action-hover-shadow: var(--proposal-correction-button-warning-hover-shadow);
+  --proposal-action-halo: var(--proposal-correction-button-warning-ring);
+  animation: proposal-action-warning-idle 360ms ease-out 1;
+}
+
+.proposal-correction-trigger--warning:hover,
+.proposal-correction-banner-action--warning:hover {
+  background: var(--proposal-correction-button-warning-hover);
+  color: var(--proposal-correction-button-warning-text);
+}
+
+.proposal-correction-trigger--repair,
+.proposal-correction-banner-action--repair {
+  border-color: var(--proposal-correction-button-repair-border);
+  background: var(--proposal-correction-button-repair-bg);
+  color: var(--proposal-correction-button-repair-text);
+  box-shadow: var(--proposal-correction-button-repair-shadow);
+  --proposal-action-hover-translate: -2px;
+  --proposal-action-hover-scale: 1.012;
+  --proposal-action-hover-shadow: var(--proposal-correction-button-repair-hover-shadow);
+  --proposal-action-halo: var(--proposal-correction-button-repair-ring);
+  animation: proposal-action-repair-idle 360ms ease-out 1;
+}
+
+.proposal-correction-trigger--repair:hover,
+.proposal-correction-banner-action--repair:hover {
+  background: var(--proposal-correction-button-repair-hover);
+  color: var(--proposal-correction-button-repair-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proposal-action-surface,
+  .proposal-action-surface::after,
+  .proposal-action-icon,
+  .proposal-action-hint,
+  .proposal-correction-trigger--warning,
+  .proposal-correction-trigger--repair,
+  .proposal-correction-banner-action--warning,
+  .proposal-correction-banner-action--repair {
+    animation: none !important;
+  }
+
+  .proposal-action-surface,
+  .proposal-action-surface::after,
+  .proposal-action-icon,
+  .proposal-action-hint {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease,
+      box-shadow 120ms ease !important;
+  }
+
+  .proposal-action-surface,
+  .proposal-action-surface:hover:not(:disabled),
+  .proposal-action-surface:active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .proposal-action-surface::after {
+    opacity: 0 !important;
+    transform: none !important;
+  }
+
+  .proposal-action-surface:hover:not(:disabled) .proposal-action-icon,
+  .proposal-action-surface:hover:not(:disabled) .proposal-action-hint,
+  .proposal-action-surface:focus-visible .proposal-action-icon,
+  .proposal-action-surface:focus-visible .proposal-action-hint {
+    transform: none !important;
+  }
+}

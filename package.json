@@ -1,6 +1,6 @@
 {
   "name": "@hagicode/ui",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "type": "module",
   "description": "HagiCode design tokens and React components: base controls, Markdown and agent views (Tailwind v4, Radix)",
   "license": "Apache-2.0",
@@ -38,6 +38,8 @@
     "./meter.css": "./meter.css",
     "./progress-ring.css": "./progress-ring.css",
     "./stat-readout.css": "./stat-readout.css",
+    "./proposal.css": "./proposal.css",
+    "./remote-input-arrival.css": "./remote-input-arrival.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -68,6 +70,8 @@
     "meter.css",
     "progress-ring.css",
     "stat-readout.css",
+    "proposal.css",
+    "remote-input-arrival.css",
     "README.md",
     "NOTICE"
   ],
@@ -189,6 +193,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "driver.js": "^1.14.0",
     "framer-motion": "^13.5.1",
+    "happy-dom": "21.0.4",
     "input-otp": "^1.4.0",
     "lucide-react": "^1.31.0",
     "morphicons": "2.0.2",

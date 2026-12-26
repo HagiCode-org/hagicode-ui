@@ -2,7 +2,7 @@
 
 HagiCode design tokens and React components: base controls, Markdown and agent views.
 
-Components: `accordion`, `action-emphasis`, `action-empty-state`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `button-press-bloom`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `demo-bar`, `demo-tour`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `command-palette`, `confirm-dialog`, `count-up`, `flip-list`, `meter`, `progress-ring`, `section-nav`, `stat-readout`, `use-composed-input`, `context-menu`, `dialog`, `disabled-tooltip-wrapper`, `field`, `field-row`, `fieldset-card`, `form`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `shortcut-keys`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `choice-rail-layout`, `palette/*`, `progress-tier`, `utils` and `floating-layer`).
+Components: `accordion`, `action-emphasis`, `action-empty-state`, `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `button-press-bloom`, `card`, `checkbox`, `collapsible`, `collapsible-chevron`, `demo-bar`, `demo-tour`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `command-palette`, `confirm-dialog`, `count-up`, `flip-list`, `meter`, `progress-ring`, `section-nav`, `stat-readout`, `use-composed-input`, `context-menu`, `dialog`, `disabled-tooltip-wrapper`, `field`, `field-row`, `fieldset-card`, `correction-button`, `mention-textarea`, `proposal-name-section`, `remote-input-arrival`, `remote-input-field`, `form`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `morph-icon`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `shortcut-keys`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `toaster`, `tooltip`, `view-standby` (plus `morph-glyphs`, `toast-lifetime`, `use-view-standby`, `choice-rail-layout`, `mention-tokens`, `remote-controls-placement`, `palette/*`, `progress-tier`, `utils` and `floating-layer`).
 
 Optional peers: `vaul` for `drawer`; `morphicons` for `morph-icon`, `accordion`, `collapsible-chevron` and `toaster`; `sonner` for `toaster`; `@base-ui/react` for `combobox`; `framer-motion` for `rolling-number`, `count-up`, `section-nav` and `tab-panel-fixed`; `react-hook-form` for `form`; `input-otp` for `input-otp`; `react-resizable-panels` for `resizable`; `driver.js` for `demo-tour`; `react-diff-view` and `refractor` (3.x) for `conversation/file-diff-view`.
 
@@ -21,6 +21,27 @@ add its own group while it is mounted (`usePaletteSource`). Shortcut hints are `
 
 `ProgressRing`, `Meter` / `SegmentedMeter` and `StatReadout` / `NotchGauge` each need their stylesheet once:
 `progress-ring.css`, `meter.css` and `stat-readout.css`. `StatReadout` takes its tone from `--stat-tone` on an ancestor.
+
+## Proposal name and remote input
+
+`ProposalNameSection` and `CorrectionButton` need `proposal.css` once. The app maps its own statuses to the section's
+`mode` and passes the folder path and its texts (`labels`). The colour tokens have defaults that an app's `:root`,
+`.dark` or theme rules override.
+
+`MentionTextarea` is a composer textarea: an `@` mention deletes as a whole (`mention-tokens`), nothing triggers while
+an input method composes, and text from elsewhere goes in at the caret through the element's `insertTextAtCursor`.
+The app draws the picker in `renderPicker` and hands back a token: an `id`, a `displayValue` and any fields of its own.
+
+`RemoteInputField` wraps a field that another device can send text to. It draws the floating toggle and open-page link,
+places them (`remote-controls-placement`), shows the link's hover preview and plays the arrival marks
+(`remote-input-arrival`, which needs `remote-input-arrival.css` once) each time `arrival` goes up. The connection, its
+state and every text stay in the app. `qrCode` takes the app's QR component, so the package needs no QR dependency.
+
+```tsx
+<RemoteInputField value={value} state={state} onToggle={toggle} openPageHref="/remote" arrival={arrival}>
+  {(field) => <MentionTextarea {...field} value={value} onChange={setValue} />}
+</RemoteInputField>
+```
 
 ## Markdown and agent views
 
@@ -109,7 +130,7 @@ An app without Tailwind (Astro, Docusaurus) can use `theme.css` alone.
 
 ## Demo
 
-Live examples: <https://ui.hagicode.com>, a gallery of the 96 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
+Live examples: <https://ui.hagicode.com>, a gallery of the 101 examples in eight categories, searchable in Chinese and English. Each one lives in `demo/examples/`, and its page shows that file as its code.
 
 ```bash
 pnpm run demo          # local dev server
@@ -226,7 +247,7 @@ hold on wide windows.
 
 Components ship no i18n and default to English. The Markdown and agent views take an app's translator through
 `UiTextProvider` (`ui-text`; the keys are listed in `ui-text-en`), and read light or dark from the `.dark` class or
-`ColorModeProvider` (`color-mode`). For the base components, pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `cancelText`, `confirmText`, `closeLabel` and `skipLabel` to `ConfirmDialog`; `label` to `SidebarTrigger`, `BreadcrumbEllipsis` and `PaginationEllipsis`; `text` to `PaginationPrevious` and `PaginationNext`; `title`, `notice`, `collapseLabel`, `expandLabel` and the `items` labels to `DemoBar`; `labels` and `locale` to `ImageLightbox`. The moved presentational components have no text of their own either: `ActionEmptyState` takes `title`, `description`, `actionLabel` and `secondaryActionLabel`; `FieldRow`, `TextField` and `SelectField` take `label`, `hint` and `error`; `FieldsetCard` takes `title`; `SkillIcon` takes `name` (its initials are derived from it); `SettingsPageHeader` takes `description` and `actions`.
+`ColorModeProvider` (`color-mode`). For the base components, pass `closeLabel` to `DialogContent`, `DialogFooter` and `SheetContent`; `fallbackTitle` and `fallbackDescription` to `DrawerContent`; `label` to `Spinner` and `BackToTopButton`; `cancelText`, `confirmText`, `closeLabel` and `skipLabel` to `ConfirmDialog`; `label` to `SidebarTrigger`, `BreadcrumbEllipsis` and `PaginationEllipsis`; `text` to `PaginationPrevious` and `PaginationNext`; `title`, `notice`, `collapseLabel`, `expandLabel` and the `items` labels to `DemoBar`; `labels` and `locale` to `ImageLightbox`; `label` and `tooltip` to `CorrectionButton`; `labels` to `ProposalNameSection`; `buttonLabel`, `statusLabel`, `openPageLabel` and `receivedMessage` to `RemoteInputField`. The moved presentational components have no text of their own either: `ActionEmptyState` takes `title`, `description`, `actionLabel` and `secondaryActionLabel`; `FieldRow`, `TextField` and `SelectField` take `label`, `hint` and `error`; `FieldsetCard` takes `title`; `SkillIcon` takes `name` (its initials are derived from it); `SettingsPageHeader` takes `description` and `actions`.
 
 ## Class hooks
 
@@ -237,7 +258,7 @@ Components ship no i18n and default to English. The Markdown and agent views tak
 - Components: `alert`, `alert-dialog`, `back-to-top-button`, `badge`, `button`, `card`, `checkbox`, `collapsible`, `dialog`, `drawer`, `dropdown-menu`, `empty`, `image-lightbox`, `inline-help-tooltip`, `input`, `kbd`, `label`, `letter-avatar`, `native-select`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-input`, `select`, `separator`, `sheet`, `shortcut-keys`, `skeleton`, `spinner`, `standard-action-button`, `switch`, `tabs`, `textarea`, `tooltip` (plus `utils` and `floating-layer`).
 
 `drawer` needs the optional peer `vaul`.
-- `action-emphasis`, `action-empty-state`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `command-palette`, `confirm-dialog`, `count-up`, `flip-list`, `meter`, `progress-ring`, `section-nav`, `stat-readout`, `use-composed-input`, `context-menu`, `disabled-tooltip-wrapper`, `field-row`, `fieldset-card`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label` and the views below: moved from the HagiCode web app; this package is their source.
+- `action-emphasis`, `action-empty-state`, `avatar`, `breadcrumb`, `button-group`, `choice-rail`, `combobox`, `command-palette`, `confirm-dialog`, `count-up`, `flip-list`, `meter`, `progress-ring`, `section-nav`, `stat-readout`, `use-composed-input`, `context-menu`, `disabled-tooltip-wrapper`, `field-row`, `fieldset-card`, `correction-button`, `mention-textarea`, `mention-tokens`, `proposal-name-section`, `remote-controls-placement`, `remote-input-arrival`, `remote-input-field`, `hagi-panel`, `hover-card`, `input-group`, `input-otp`, `item`, `menubar`, `navigation-menu`, `pagination`, `resizable`, `responsive-overflow-actions`, `rolling-number`, `select-field`, `settings-card`, `settings-page-header`, `settings-row`, `sidebar`, `skill-icon`, `slider`, `tab-panel-fixed`, `table`, `text-field`, `text-switch`, `toggle`, `toggle-group`, `trace`, `truncated-tab-label` and the views below: moved from the HagiCode web app; this package is their source.
 - Markdown and agent views: moved from the HagiCode web app, which now wraps them; this package is their source.
 - Token values: `themes/light.css`, `themes/dark.css` and `styles/effect-tokens.css` of the HagiCode web app. Run `pnpm run sync:theme` after they change; `pnpm run check:theme` fails on drift.
 

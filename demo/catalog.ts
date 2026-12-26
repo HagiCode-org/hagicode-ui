@@ -41,6 +41,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('actions', 'button-group', 'Button group', '按钮组', 'Buttons joined into one control.', '把多个按钮连成一个控件。', 'segmented split 分段 组合按钮'),
   entry('actions', 'toggle-group', 'Toggle', '切换按钮', 'A pressed button, alone or in a group.', '可保持按下状态的按钮，可单个或成组使用。', 'toggle group segmented 分段控制 开关按钮'),
   entry('actions', 'standard-action-button', 'Action button', '操作按钮', 'Toned button with icon and loading states.', '带色调、图标和加载状态的按钮。', 'loading submit tone 加载中'),
+  entry('actions', 'correction-button', 'Correction button', '纠正按钮', 'Offers to correct or repair something, in three tones.', '提示纠正或修复，分三种语气。', 'repair warning fix 修复 修正 提案'),
   entry('actions', 'action-emphasis', 'Action emphasis', '操作强调', 'A glowing edge and a sheen for a call to action. Class names only, around any button.', '主要操作的发光边缘和光带。只提供类名，套在任意按钮外。', 'glow highlight sheen 强调 光效 发光'),
   entry('actions', 'responsive-overflow-actions', 'Overflow actions', '溢出操作栏', 'Actions that fold into a menu when the row is narrow.', '行宽不够时，操作自动收进菜单。', 'toolbar responsive more 工具栏 更多 折叠 响应式'),
   entry('actions', 'demo-bar', 'Demo bar', '演示工具条', 'Says a page is a demo, with links and actions; it collapses to one button. mountDemoBar adds it from plain code.', '说明当前页面是演示版，带链接和操作，可收起为一个按钮。mountDemoBar 可在普通脚本里挂载。', 'banner web demo toolbar notice 横幅 在线演示 提示条'),
@@ -66,6 +67,8 @@ export const ENTRIES: readonly Entry[] = [
   entry('forms', 'text-field', 'Text field', '文本字段', 'A labelled text input with a hint or an error.', '带名称的文本输入，附提示或错误。', 'input text textbox 输入框 文本框'),
   entry('forms', 'select-field', 'Select field', '选择字段', 'A labelled native select with a hint or an error.', '带名称的原生下拉选择，附提示或错误。', 'dropdown select native 下拉 选择'),
   entry('forms', 'fieldset-card', 'Fieldset card', '字段组卡片', 'A bordered group of fields under a legend.', '一组带边框的字段，顶部是图例。', 'fieldset legend group section 字段组 分组 图例'),
+  entry('forms', 'mention-textarea', 'Mention textarea', '提及输入框', 'A textarea whose @ mentions delete as a whole. The app supplies the picker.', '@ 提及整体删除的多行输入框，候选列表由应用提供。', 'at composer path reference ime 引用 输入框 艾特'),
+  entry('forms', 'remote-input-field', 'Remote input field', '远程输入框', 'A field with floating controls for text sent from another device.', '带浮动控件的输入框，接收其他设备发来的文字。', 'phone qr voice haginput 手机 扫码 二维码 语音'),
 
   entry('overlays', 'command-palette', 'Command palette', '命令面板', 'A searchable, grouped list of commands in a dialog, with recent choices and scope prefixes.', '弹窗里可搜索的分组命令列表，带最近使用和前缀筛选。', 'command menu search cmd k 快速跳转 搜索 指令'),
   entry('overlays', 'dialog', 'Dialog', '对话框', 'Modal with header and footer. Pass closeLabel to translate it.', '带页眉页脚的模态框。传入 closeLabel 可翻译文字。', 'modal popup 弹窗 弹框 模态框'),
@@ -102,6 +105,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('layout', 'resizable', 'Resizable', '可拖拽分栏', 'Panels with a drag handle. Needs the optional react-resizable-panels peer.', '带拖动手柄的分栏。需要可选依赖 react-resizable-panels。', 'split pane 分屏 调整大小'),
 
   entry('data', 'table', 'Table', '表格', 'Rows and columns that scroll sideways when narrow.', '行列数据，窄屏时横向滚动。', 'grid list 列表'),
+  entry('data', 'proposal-name-section', 'Proposal name', '提案名称', 'A proposal name with its folder and the state of its files.', '提案名称、所在目录和文件状态。', 'openspec idea files 想法 文件缺失'),
   entry('data', 'badge', 'Badge', '徽标', 'Status labels, including validation colors.', '状态标签，含校验配色。', 'tag chip label 标签 状态'),
   entry('data', 'avatar', 'Avatar', '头像', 'Image or fallback, with a badge and a group count.', '图片或占位内容，可带角标和人数。', 'user 用户'),
   entry('data', 'letter-avatar', 'Letter avatar', '字母头像', 'Initials derived from a name.', '由名称生成首字母头像。', 'initials user 首字母'),
@@ -113,6 +117,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('data', 'morph-icon', 'Morph icon', '变形图标', 'A glyph that morphs once when its state changes. Needs the optional morphicons peer.', '状态变化时变形一次的图标。需要可选依赖 morphicons。', 'icon animation 图标 动效'),
 
   entry('feedback', 'progress-ring', 'Progress ring', '进度环', 'The circular share of done items, with one cue when it rises. Import progress-ring.css.', '圆环显示完成比例，进度上升时播放一次提示。需要引入 progress-ring.css。', 'ring circle done 圆环 完成度'),
+  entry('feedback', 'remote-input-arrival', 'Remote text arrival', '远程文字到达', 'The one-off cue on a field when text arrives from another device.', '其他设备的文字到达时，输入框上的一次性提示动效。', 'animation phone haginput 动画 手机'),
   entry('feedback', 'meter', 'Meter', '条形计量', 'A bar or a stacked bar with a rolling figure. Import meter.css.', '单条或堆叠条形，配滚动数字。需要引入 meter.css。', 'bar gauge bullet stacked count up 条形图 占比 计数'),
   entry('data', 'stat-readout', 'Stat readout', '数值读数', 'A figure with its glyph, caption, notch gauge and change cue. Import stat-readout.css.', '带图标、说明、刻度条和变化提示的数值。需要引入 stat-readout.css。', 'kpi metric card gauge 指标 卡片 刻度'),
   entry('layout', 'flip-list', 'Flip list', '滑动重排列表', 'Rows slide to their new places when the order changes.', '顺序变化时，各行滑到新位置。', 'reorder sort animation 排序 动画'),
