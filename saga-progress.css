@@ -1,0 +1,42 @@
+/* SagaProgressMeter: one segment per item. Its tone follows the progress ladder (`progress-tier`): Signal Gold while barely
+ * begun, Command Blue from a third, the success green only when everything is done. Transitions only, nothing loops. */
+
+.saga-progress {
+  --saga-tone: var(--signal-gold, var(--status-warning));
+}
+
+.saga-progress[data-tier="mid"] {
+  --saga-tone: var(--command-blue, var(--status-info));
+}
+
+.saga-progress[data-tier="done"] {
+  --saga-tone: var(--status-success);
+}
+
+/* ---------- Segmented meter: one segment per item, filled in the order done, blocked, pending ---------- */
+
+.saga-progress__seg {
+  min-width: 2px;
+  border-radius: 0;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.saga-progress__seg[data-kind="done"] {
+  background: color-mix(in oklab, var(--saga-tone) 72%, var(--foreground));
+}
+
+.saga-progress__seg[data-kind="pending"] {
+  background: var(--muted);
+}
+
+/* Blocked is a dashed outline, so it never relies on colour alone. */
+.saga-progress__seg[data-kind="blocked"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saga-progress__seg {
+    transition: none;
+  }
+}

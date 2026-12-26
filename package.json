@@ -43,6 +43,8 @@
     "./header-action-button.css": "./header-action-button.css",
     "./running-border-highlight.css": "./running-border-highlight.css",
     "./repository-sync-lane.css": "./repository-sync-lane.css",
+    "./saga-progress.css": "./saga-progress.css",
+    "./header-saga-status.css": "./header-saga-status.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -78,6 +80,8 @@
     "header-action-button.css",
     "running-border-highlight.css",
     "repository-sync-lane.css",
+    "saga-progress.css",
+    "header-saga-status.css",
     "README.md",
     "NOTICE"
   ],
