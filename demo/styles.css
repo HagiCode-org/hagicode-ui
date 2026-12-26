@@ -20,6 +20,8 @@
 @import '@hagicode/ui/session-list-header.css';
 @import '@hagicode/ui/hero-spotlight.css';
 @import '@hagicode/ui/matrix.css';
+@import '@hagicode/ui/submit-dispatch-stage.css';
+@import '@hagicode/ui/creation-checklist-panel.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {
@@ -29,6 +31,14 @@
 /* Read by the view stylesheets; the same stack as this site's `font-mono`. */
 :root {
   --app-font-mono: var(--font-mono);
+}
+
+/* Tokens of the web app that a few components read. */
+:root {
+  --proposal-button-border: color-mix(in oklab, var(--primary) 80%, transparent);
+  --status-success-dark: rgb(22, 163, 74);
+  --repo-access-read: color-mix(in oklab, var(--status-info) 70%, var(--foreground));
+  --repo-access-write: color-mix(in oklab, var(--status-success) 70%, var(--foreground));
 }
 
 @layer base {

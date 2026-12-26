@@ -49,6 +49,8 @@
     "./session-list-header.css": "./session-list-header.css",
     "./hero-spotlight.css": "./hero-spotlight.css",
     "./matrix.css": "./matrix.css",
+    "./submit-dispatch-stage.css": "./submit-dispatch-stage.css",
+    "./creation-checklist-panel.css": "./creation-checklist-panel.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -90,6 +92,8 @@
     "session-list-header.css",
     "hero-spotlight.css",
     "matrix.css",
+    "submit-dispatch-stage.css",
+    "creation-checklist-panel.css",
     "README.md",
     "NOTICE"
   ],

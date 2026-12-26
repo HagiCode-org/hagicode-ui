@@ -183,7 +183,8 @@ from the web app's themes; the light and dark value of a role share one token na
 `--status-error` and `--status-info` mark state. The `--validation-*` border, background and text triples colour the
 badge variants.
 
-Some views also read tokens the consuming app defines: `--game-success`, `--game-warning` and `--monospecs-primary`.
+Some views also read tokens the consuming app defines: `--game-success`, `--game-warning`, `--monospecs-primary`,
+`--proposal-button-border`, `--status-success-dark`, `--repo-access-read` and `--repo-access-write`.
 The demo site's blue and violet presets override the accent tokens to show re-theming; they are not part of the
 package.
 
@@ -199,7 +200,8 @@ partners, and the preview card of `hero-avatar-thumbnail-tile.tsx` keeps a `dark
 emerald shades for a clean tree and a successful run, and `conversation-mode-switch.tsx` its emerald (edit) and sky (read)
 shades. `proposal-name-info.tsx` keeps its green copied button, `session-list-item.tsx` the purple of a just-finished
 row, and `session-list-header.css` a `white` mix in its sweep. `hero-spotlight.css` mixes `white` into its light band,
-and `hero-commit-motion.ts` mixes `black` into the flying avatar's shadow. `status-tone.ts` keeps the palette shades the web app tells session statuses apart by.
+and `hero-commit-motion.ts` mixes `black` into the flying avatar's shadow. `status-tone.ts` keeps the palette shades the web app tells session statuses apart by. `creation-checklist-panel.tsx`
+keeps its emerald done chips and `image-preview-item.tsx` a red failed mark.
 
 **The Text Accent Rule.** Accent-coloured text uses `text-primary-text`, never `text-primary`. `bg-primary`, rings
 and borders keep `--primary`.

@@ -1,0 +1,47 @@
+/*
+ * Creation checklist motion. Two finite moments, both on transform and opacity only:
+ *  - count: the progress text rises into place when the number changes.
+ *  - seal: when the last required item is filled, every chip gives one ring pulse, staggered left to right.
+ * Nothing loops. The global reduced-motion rule collapses both to their end state; the rule below also hides the ring.
+ */
+.creation-checklist-count {
+  animation: creationChecklistCountIn 240ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+@keyframes creationChecklistCountIn {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+
+.creation-checklist-seal {
+  position: absolute;
+  inset: -1px;
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: creationChecklistSeal 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--seal-index, 0) * 55ms) 1 both;
+}
+
+@keyframes creationChecklistSeal {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creation-checklist-count {
+    animation: none;
+  }
+
+  .creation-checklist-seal {
+    display: none;
+  }
+}

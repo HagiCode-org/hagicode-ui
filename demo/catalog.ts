@@ -208,6 +208,16 @@ export const ENTRIES: readonly Entry[] = [
   entry('layout', 'matrix-row', 'Matrix rows', '矩阵行与列头', 'Column headers with rolling counts and one band and row of cells per group.', '带滚动计数的列头，每个分组一条标题带和一行格子。', 'kanban board grid header project 看板 矩阵 列头 项目'),
   entry('data', 'matrix-group-line', 'Matrix group line', '矩阵分组行', 'A Saga or Loop as one line, with a segmented bar.', '把 Saga 或 Loop 显示为一行，带分段进度条。', 'saga loop progress bar 分组 分段条'),
   entry('data', 'status-tone', 'Status tones', '状态色调', 'The hues statuses are drawn in: dot, ring accent and name.', '区分状态用的色调：圆点、光环强调色和名称。', 'color palette dot status 颜色 调色板 状态点'),
+  entry('feedback', 'submit-dispatch-stage', 'Dispatch stage', '派发等待页', 'The wait while something is submitted: emblem, observed steps and patient wording.', '提交等待页：中心图标、可观察的步骤和逐步升级的提示。', 'loading progress submit overlay 加载 提交 等待 进度'),
+  entry('data', 'creation-drawer-badge', 'Creation badge', '创建抽屉标记', 'The header pill that names a creation drawer.', '创建抽屉页头的标识胶囊。', 'pill header drawer 胶囊 页头'),
+  entry('forms', 'creation-more-options', 'More options', '更多选项', 'A collapsed section for the settings a form rarely needs.', '表单里不常用设置的折叠区。', 'disclosure collapsible advanced 折叠 高级 选项'),
+  entry('feedback', 'creation-checklist-panel', 'Required content', '必填清单', 'One row of chips showing what a form still needs.', '一行图标显示表单还缺什么。', 'checklist progress required validation 清单 进度 必填 校验'),
+  entry('forms', 'image-upload-button', 'Image picker', '图片选择按钮', 'Picks images by click or drop.', '点击或拖放选择图片。', 'upload file drop attachment 上传 拖拽 附件'),
+  entry('data', 'image-preview-list', 'Image attachments', '图片附件列表', 'Attached images with thumbnails, sizes and removal.', '带缩略图、大小和删除按钮的图片附件。', 'thumbnail attachment preview remove 缩略图 预览 删除'),
+  entry('overlays', 'favorites-list-popover', 'Favorites popover', '收藏弹层', 'Saved setups behind a button, loaded or deleted in place.', '按钮后的已存配置列表，可载入或删除。', 'saved preset bookmark 收藏 预设 列表'),
+  entry('overlays', 'favorite-load-confirm-dialog', 'Overwrite confirm', '覆盖确认框', 'Asks before a saved setup replaces a filled form.', '载入收藏会覆盖表单时先确认。', 'confirm replace overwrite 确认 覆盖'),
+  entry('overlays', 'save-favorite-prompt', 'Save favorite', '保存收藏', 'Asks for the name to save under, with its own check.', '询问收藏名称并校验。', 'prompt name input dialog 名称 输入 对话框'),
+  entry('actions', 'recent-setups-strip', 'Recent setups', '最近配置', 'One-click chips for the latest target combinations.', '最近用过的目标组合，一键套用。', 'history chips shortcut repositories 历史 快捷 仓库'),
 ]
 
 const categoryName = (id: CategoryId) => CATEGORIES.find((category) => category.id === id)!.name
