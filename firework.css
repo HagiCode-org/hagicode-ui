@@ -1,0 +1,21 @@
+/* The sparkle of `firework`. */
+
+.firework::after {
+  content: '✨';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  font-size: 1rem;
+  animation: hagi-firework-sparkle 2s ease-out infinite;
+}
+
+@keyframes hagi-firework-sparkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}

@@ -1,0 +1,112 @@
+/* The update chip of `version-display`: a pulsing ring, orbiting particles and one colour per intensity. */
+
+@keyframes animate-energy-ring-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+.animate-energy-ring-pulse {
+  animation: animate-energy-ring-pulse 2s ease-in-out infinite;
+}
+
+@keyframes animate-particle-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-particle-orbit {
+  animation: animate-particle-orbit 3s linear infinite;
+}
+
+.version-indicator-intensity-1 {
+  --indicator-color: var(--status-info);
+}
+
+.version-indicator-intensity-2 {
+  --indicator-color: var(--status-success);
+}
+
+.version-indicator-intensity-3 {
+  --indicator-color: var(--status-warning);
+}
+
+.version-indicator-intensity-4 {
+  --indicator-color: var(--status-error);
+}
+
+.version-indicator-intensity-5 {
+  --indicator-color: var(--destructive);
+}
+
+.particle-glow {
+  box-shadow: 0 0 4px var(--indicator-color);
+  opacity: 0.6;
+}
+
+.particle-glow-critical {
+  box-shadow: 0 0 8px var(--indicator-color), 0 0 16px var(--indicator-color);
+  opacity: 1;
+}
+
+.energy-ring {
+  stroke: var(--indicator-color);
+}
+
+.version-particle {
+  background-color: var(--indicator-color);
+}
+
+/* The ring is placed against the chip, also where the app has no chip class. */
+:where(.gamified-version-indicator) {
+  position: relative;
+}
+
+.gamified-version-indicator {
+  cursor: pointer;
+}
+
+.gamified-version-indicator:hover .animate-energy-ring-pulse {
+  animation-duration: 1s;
+}
+
+.gamified-version-indicator:hover .particle-glow {
+  opacity: 0.8;
+}
+
+.gamified-version-indicator[data-ambient-motion="off"]:not(:hover):not(:focus-visible) .animate-energy-ring-pulse,
+.gamified-version-indicator[data-ambient-motion="off"]:not(:hover):not(:focus-visible) .animate-particle-orbit {
+  animation: none !important;
+}
+
+.gamified-version-indicator[data-ambient-motion="off"]:is(:hover, :focus-visible) .animate-energy-ring-pulse,
+.gamified-version-indicator[data-ambient-motion="off"]:is(:hover, :focus-visible) .animate-particle-orbit {
+  /* With ambient motion off, touching the chip plays one cue and rests, like every other chip in the cluster. */
+  animation-duration: var(--chip-cue, 650ms) !important; /* the ring sets its own duration inline */
+  animation-iteration-count: 1;
+  animation-timing-function: var(--chip-ease, ease-out);
+}
+
+.gamified-version-indicator[data-ambient-motion="off"]:not(:hover):not(:focus-visible) .particle-glow,
+.gamified-version-indicator[data-ambient-motion="off"]:not(:hover):not(:focus-visible) .particle-glow-critical {
+  box-shadow: none;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-energy-ring-pulse,
+  .animate-particle-orbit,
+  .gamified-version-indicator {
+    animation: none !important;
+    transition: none !important;
+  }
+}
