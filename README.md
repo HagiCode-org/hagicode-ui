@@ -90,6 +90,16 @@ given and derives nothing: the app normalizes the state and reads the scan resul
 
 `ProjectListHeader`, `ProjectRunningIndicator` and `GlobalViewCard` are the small parts of a project list.
 
+## Kanban board
+
+`Swimlane` (`swimlane.css`) is one lane: a title, a count that ticks when it changes, the cards with their entry motion
+and a footer slot. It reads the `@container/kanban` of the board around it, and an app that sizes the footer passes
+`scrollRef`, `contentRef` and `footerRef`. `RepositoryStatusZone` (`repository-status-zone.css`) lists a project's
+repositories or several projects' as one list; the app sorts them, says which stay visible and draws each status mark
+and icon. A row with `onDoubleClick` answers with the Super Commit cue (`useSuperCommitRowCue`) and shows the check only
+for the outcome `submitted`. `RepositoryDetailZone` shows one repository with the app's actions, `RepositoryMoreDisclosure`
+is the More button on its own, and `FailedProjectsNotice` names what did not load.
+
 ## Themes
 
 `ThemeIcon` draws a theme's glyph from its `token`; with none it draws the `glyph` the app passes, in `tint`.

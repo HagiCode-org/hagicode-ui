@@ -1,0 +1,282 @@
+/*
+ * Swimlane motion: the lane rises and its tone rail charges, the cards settle in, a count change ticks the badge and an
+ * arriving card gets one tone wash. Nothing loops. An app may set --command-blue and --signal-gold, and draws its own
+ * panels beside the lanes; `.kanban-lane__scroll` can be reused for their scroll fades.
+ */
+
+.kanban-lane {
+  /* Exponential ease-out: confident arrivals that settle without bounce */
+  --kanban-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lane-i: 0;
+  --lane-tone: var(--command-blue, var(--status-info));
+  --lane-delay: calc(var(--lane-i) * 70ms);
+}
+
+.kanban-lane[data-tone="proposal"] {
+  --lane-tone: var(--command-blue, var(--status-info));
+}
+
+.kanban-lane[data-tone="execution"] {
+  --lane-tone: var(--primary);
+}
+
+.kanban-lane[data-tone="archive"] {
+  --lane-tone: var(--signal-gold, var(--status-warning));
+}
+
+/* ---------- Power-on: lane rise + rail charge ---------- */
+
+.kanban-lane {
+  animation: kanbanLaneRise 0.52s var(--kanban-ease) var(--lane-delay) backwards;
+}
+
+.kanban-swimlane-shell > .kanban-rail {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  height: 2px;
+  pointer-events: none;
+  background: var(--lane-tone);
+  opacity: 0.8;
+  transform-origin: left center;
+  animation: kanbanRailCharge 0.78s var(--kanban-ease) calc(var(--lane-delay) + 0.12s) backwards;
+}
+
+/* A settled archive lane stays quiet: its gold is earned, not announced. */
+.kanban-lane[data-tone="archive"] > .kanban-rail {
+  opacity: 0.5;
+}
+
+@keyframes kanbanLaneRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes kanbanRailCharge {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- Lane header: count tick + arrival sheen ---------- */
+
+.kanban-lane__count {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.kanban-lane__numeral {
+  display: inline-block;
+  min-width: 0.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.kanban-lane__numeral[data-dir="up"] {
+  animation: kanbanCountRollUp 0.42s var(--kanban-ease) backwards;
+}
+
+.kanban-lane__numeral[data-dir="down"] {
+  animation: kanbanCountRollDown 0.42s var(--kanban-ease) backwards;
+}
+
+.kanban-lane__count-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px var(--lane-tone);
+  animation: kanbanCountRing 0.9s var(--kanban-ease) both;
+}
+
+.kanban-lane__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 28%,
+    color-mix(in oklab, var(--lane-tone) 24%, transparent) 50%,
+    transparent 72%
+  );
+  animation: kanbanLaneSheen 0.95s var(--kanban-ease) both;
+}
+
+@keyframes kanbanCountRollUp {
+  from {
+    opacity: 0;
+    transform: translateY(65%);
+  }
+}
+
+@keyframes kanbanCountRollDown {
+  from {
+    opacity: 0;
+    transform: translateY(-65%);
+  }
+}
+
+@keyframes kanbanCountRing {
+  from {
+    opacity: 0.95;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes kanbanLaneSheen {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- Lane cards: first-paint stagger, later arrival wash ---------- */
+
+.kanban-lane__card {
+  position: relative;
+  border-radius: 0.5rem;
+}
+
+.kanban-lane__card[data-entry="initial"] {
+  animation: kanbanCardIn 0.46s var(--kanban-ease)
+    calc(var(--lane-delay) + 0.18s + min(var(--card-i, 0), 8) * 28ms) backwards;
+}
+
+.kanban-lane__card[data-entry="arrival"] {
+  animation: kanbanCardArrive 0.56s var(--kanban-ease) backwards;
+}
+
+/* The wash is an inset ring plus a faint fill, both fading out; it never leaves a halo. */
+.kanban-lane__card[data-entry="arrival"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--lane-tone) 14%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--lane-tone) 80%, transparent);
+  animation: kanbanCardWash 1.25s var(--kanban-ease) 0.1s both;
+}
+
+@keyframes kanbanCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes kanbanCardArrive {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.975);
+  }
+}
+
+@keyframes kanbanCardWash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Lane scroller: edge fades that follow the scroll position ---------- */
+
+@property --lane-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --lane-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .kanban-lane__scroll {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 var(--lane-fade-top),
+      #000 calc(100% - var(--lane-fade-bottom)),
+      transparent 100%
+    );
+    animation:
+      kanbanFadeTop linear both,
+      kanbanFadeBottom linear both;
+    animation-timeline: scroll(self block), scroll(self block);
+    animation-range:
+      0 1.75rem,
+      calc(100% - 1.75rem) 100%;
+  }
+}
+
+@keyframes kanbanFadeTop {
+  from {
+    --lane-fade-top: 0px;
+  }
+  to {
+    --lane-fade-top: 1.5rem;
+  }
+}
+
+@keyframes kanbanFadeBottom {
+  from {
+    --lane-fade-bottom: 1.5rem;
+  }
+  to {
+    --lane-fade-bottom: 0px;
+  }
+}
+
+/* ---------- Reduced motion: state stays legible, travel stops ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .kanban-lane,
+  .kanban-lane__card[data-entry="initial"],
+  .kanban-swimlane-shell > .kanban-rail {
+    animation: none;
+  }
+
+  .kanban-lane__sheen,
+  .kanban-lane__count-ring {
+    display: none;
+  }
+
+  .kanban-lane__numeral[data-dir],
+  .kanban-lane__card[data-entry="arrival"] {
+    animation: kanbanFadeOnly 0.2s linear backwards;
+  }
+
+  /* A card that arrived keeps one brief tone ring so the change is still visible. */
+  .kanban-lane__card[data-entry="arrival"]::after {
+    animation: kanbanCardWash 0.9s linear 0.1s both;
+  }
+
+  .kanban-lane__scroll {
+    animation: none;
+    mask-image: none;
+  }
+}
+
+@keyframes kanbanFadeOnly {
+  from {
+    opacity: 0;
+  }
+}

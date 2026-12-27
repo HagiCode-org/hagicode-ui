@@ -62,6 +62,8 @@
     "./hero-loadout.css": "./hero-loadout.css",
     "./wizard-motion.css": "./wizard-motion.css",
     "./repository-list.css": "./repository-list.css",
+    "./swimlane.css": "./swimlane.css",
+    "./repository-status-zone.css": "./repository-status-zone.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -116,6 +118,8 @@
     "hero-loadout.css",
     "wizard-motion.css",
     "repository-list.css",
+    "swimlane.css",
+    "repository-status-zone.css",
     "README.md",
     "NOTICE"
   ],
