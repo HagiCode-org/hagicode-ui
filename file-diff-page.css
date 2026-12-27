@@ -1,0 +1,9 @@
+/* The header totals of `file-diff-page` take the same added and removed text tokens as the diff rows. */
+
+.file-diff-total-added {
+  color: var(--git-diff-added-text, var(--foreground));
+}
+
+.file-diff-total-removed {
+  color: var(--git-diff-removed-text, var(--foreground));
+}

@@ -68,6 +68,7 @@
     "./layout-switcher.css": "./layout-switcher.css",
     "./super-commit-run.css": "./super-commit-run.css",
     "./ai-commit-ready-cue.css": "./ai-commit-ready-cue.css",
+    "./file-diff-page.css": "./file-diff-page.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -128,6 +129,7 @@
     "layout-switcher.css",
     "super-commit-run.css",
     "ai-commit-ready-cue.css",
+    "file-diff-page.css",
     "README.md",
     "NOTICE"
   ],

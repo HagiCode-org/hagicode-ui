@@ -39,6 +39,7 @@
 @import '@hagicode/ui/layout-switcher.css';
 @import '@hagicode/ui/super-commit-run.css';
 @import '@hagicode/ui/ai-commit-ready-cue.css';
+@import '@hagicode/ui/file-diff-page.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {
