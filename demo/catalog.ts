@@ -130,6 +130,7 @@ export const ENTRIES: readonly Entry[] = [
   entry('forms', 'agent-type-filter-bar', 'Agent type filter', '代理类型筛选', 'Filter pills that wrap into evenly filled rows.', '筛选胶囊，换行时各行数量均衡。', 'pill chip filter tag 胶囊 标签 过滤 换行'),
   entry('navigation', 'header-mobile-qr-code', 'Open on a phone', '手机扫码打开', 'A header button whose card shows a QR code of the page.', '页头按钮，悬停显示本页二维码。', 'qr mobile scan 二维码 扫码 移动端'),
   entry('navigation', 'rotating-mark', 'Rotating mark', '轮换标志', 'A logo slot that crossfades to another picture now and then.', '隔一段时间淡入淡出换图的标志位。', 'logo brand crossfade cat 品牌 图标 猫头 轮播'),
+  entry('navigation', 'layout-switcher', 'View switcher', '视图切换', 'A drawer of views, each with a miniature and a storyboard of how it opens.', '视图抽屉，每个视图带缩略图和打开过程的分镜。', 'layout drawer preview storyboard 布局 抽屉 预览 分镜 看板'),
   entry('data', 'global-view-card', 'All-projects card', '全部项目卡片', 'The card at the head of a project list that stands for every project.', '项目列表顶部代表所有项目的卡片。', 'project list sessions global 项目列表 所有会话 全局视图'),
   entry('data', 'theme-icon', 'Theme icon', '主题图标', 'The glyph of a theme by its token, or a tinted glyph of your own.', '按标识绘制主题图标，或用自带色调的图标代替。', 'season svg glyph 季节 图标 字形 主题'),
   entry('data', 'theme-swatch-preview', 'Swatch preview', '色板预览', 'A miniature interface drawn from four colours.', '用四个颜色画出的迷你界面。', 'theme color palette thumbnail 主题 配色 缩略图'),

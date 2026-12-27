@@ -233,7 +233,7 @@ which the app defines.
 
 **The Eleven-Pixel Floor Rule.** No text renders below `0.6875rem`. New sizes are written in rem, so they follow the
 browser's font size. The one exception is a decorative miniature with no readable copy, such as the button drawn inside
-`theme-preview-card`.
+`theme-preview-card` or the row thumbnails of `layout-switcher.css`.
 
 **The Three Weights Rule.** Only 400, 500 and 600. No `font-bold`, no light weights. One exception, not a precedent: the count in the middle of the
 `all-scope.css` galaxy keeps the web app's 700.

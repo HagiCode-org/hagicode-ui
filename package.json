@@ -65,6 +65,7 @@
     "./version-display.css": "./version-display.css",
     "./firework.css": "./firework.css",
     "./rotating-mark.css": "./rotating-mark.css",
+    "./layout-switcher.css": "./layout-switcher.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -122,6 +123,7 @@
     "version-display.css",
     "firework.css",
     "rotating-mark.css",
+    "layout-switcher.css",
     "README.md",
     "NOTICE"
   ],

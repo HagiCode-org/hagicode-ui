@@ -1,0 +1,528 @@
+/*
+ * View switcher drawer: the view list on the left, the focused view's stage on the right. Each preview is a miniature of the
+ * real view's skeleton (same lanes, same side panel, same grid, same tile wall), drawn from the option's tone variables so the
+ * views read apart before the label is read. Surfaces are opaque theme mixes (no blur).
+ *
+ * Every size inside a preview is in em, so one skeleton serves two sizes: a still thumbnail in each row (font-size on
+ * .lo-thumb) and the stage, whose font-size follows the stage's own width.
+ *
+ * One authored moment: the stage is a storyboard. Each piece carries the step it arrives on (--s) and the stage carries the
+ * current step (--step), so the pieces shown, their position and their spotlight ring are all computed from those two numbers:
+ * the clock in use-storyboard-playback.ts plays the steps forward, and a click on a step scrubs to it in either direction.
+ * The marker that follows the focus glides between rows on transform. Everything animates opacity, transform and outline
+ * colour only, and nothing loops. Under prefers-reduced-motion the same states apply with no transition.
+ */
+
+.lo-preview {
+  --lo-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lo-line: var(--layout-option-icon-border);
+  --lo-rail: color-mix(in oklab, var(--layout-option-icon-surface) 70%, var(--background) 30%);
+  --lo-card: color-mix(in oklab, var(--background) 88%, var(--layout-option-icon-surface) 12%);
+  --lo-soft: color-mix(in oklab, var(--lo-accent) 22%, var(--background));
+  width: 8.25em;
+  height: 5.25em;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--lo-line);
+  border-radius: 0.5em;
+  padding: 0.25em;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--card) 88%, var(--layout-option-icon-surface) 12%),
+    color-mix(in oklab, var(--background) 86%, var(--layout-option-icon-surface) 14%)
+  );
+}
+
+/* Row thumbnail: 4.6rem wide, still. A decorative, aria-hidden miniature with no copy; its em sizes set the drawing, so it stays below the floor. */
+.lo-thumb {
+  flex: none;
+  font-size: 0.5625rem; /* typography-floor: miniature */
+}
+
+/* Stage: the whole screen after the switch. The preview fills the width of its column at 16:10, its em following that width. */
+.lo-stage-frame {
+  container-type: inline-size;
+}
+
+.lo-stage-frame .lo-preview {
+  display: flex;
+  width: 100%;
+  height: auto;
+  flex-direction: column;
+  gap: 0.25em;
+  aspect-ratio: 16 / 10;
+  font-size: calc(100cqw / 10.5);
+  border-radius: 0.6em;
+  padding: 0.3em;
+}
+
+.lo-stage-frame .lo-preview > :is(.lo-frame, .lo-grid, .lo-wall) {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 0;
+}
+
+.lo-stage {
+  background: color-mix(in oklab, var(--lo-accent) 7%, var(--card));
+  transition: background-color 240ms ease-out;
+}
+
+/* Header and status bar of the mock screen: drawn on the stage only, so the row thumbnails stay as they were */
+.lo-chrome {
+  display: none;
+}
+
+.lo-stage-frame .lo-chrome {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25em;
+  border: 1px solid color-mix(in oklab, var(--lo-line) 76%, transparent);
+  border-radius: 0.3em;
+  padding-inline: 0.3em;
+  background: var(--lo-rail);
+}
+
+.lo-chrome--top {
+  height: 0.7em;
+}
+
+.lo-chrome--bottom {
+  height: 0.4em;
+}
+
+.lo-chrome-bar {
+  width: 2.6em;
+  height: 0.2em;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--lo-line) 80%, var(--lo-card));
+}
+
+.lo-chrome-bar--short {
+  width: 1.4em;
+}
+
+.lo-chrome-bar--end {
+  margin-left: auto;
+}
+
+/* The header's view switcher button, in the tone of the view the stage shows */
+.lo-chrome-pill {
+  width: 1em;
+  height: 0.4em;
+  margin-left: auto;
+  border: 1px solid color-mix(in oklab, var(--lo-accent) 45%, var(--lo-line));
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--lo-accent) 30%, var(--lo-card));
+}
+
+/* Storyboard step list beside the stage */
+.lo-step {
+  border: 1px solid transparent;
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out;
+}
+
+.lo-step:hover {
+  background: color-mix(in oklab, var(--lo-accent) 8%, transparent);
+}
+
+.lo-step[data-state='current'] {
+  border-color: color-mix(in oklab, var(--lo-accent) 42%, var(--border));
+  background: color-mix(in oklab, var(--lo-accent) 12%, var(--popover));
+}
+
+.lo-step-num {
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in oklab, var(--lo-accent) 40%, var(--border));
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted-foreground);
+}
+
+/* Reached steps fill with the view's tone and keep the foreground text: a solid tone fill has no text colour that reads in every theme */
+.lo-step[data-state='done'] .lo-step-num {
+  border-color: color-mix(in oklab, var(--lo-accent) 55%, var(--border));
+  background: color-mix(in oklab, var(--lo-accent) 20%, var(--popover));
+  color: var(--foreground);
+}
+
+.lo-step[data-state='current'] .lo-step-num {
+  border-color: var(--lo-accent);
+  background: color-mix(in oklab, var(--lo-accent) 38%, var(--popover));
+  color: var(--foreground);
+}
+
+/* Marker: one tonal slab behind the rows that glides to whichever row has the focus */
+.lo-rows {
+  --lo-row: 3.5rem;
+  --lo-gap: 0.25rem;
+  --lo-head-height: 1.75rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lo-gap);
+}
+
+.lo-marker {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--lo-row);
+  border: 1px solid color-mix(in oklab, var(--lo-accent) 42%, var(--border));
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--lo-accent) 12%, var(--popover));
+  pointer-events: none;
+  /* The rows above the focused one, plus the group titles above it (--lo-heads) */
+  transform: translateY(calc(var(--lo-index, 0) * (var(--lo-row) + var(--lo-gap)) + var(--lo-heads, 0) * (var(--lo-head-height) + var(--lo-gap))));
+}
+
+.lo-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lo-gap);
+}
+
+/* Fixed height: the marker's offset counts it */
+.lo-group-title {
+  display: flex;
+  height: var(--lo-head-height);
+  align-items: flex-end;
+  padding: 0 0.5rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--muted-foreground);
+}
+
+.lo-row {
+  position: relative;
+  z-index: 1;
+  height: var(--lo-row);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lo-marker {
+    transition:
+      transform 300ms var(--lo-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+      background-color 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+}
+
+.lo-frame {
+  display: flex;
+  height: 100%;
+  gap: 0.25em;
+}
+
+.lo-col {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.1875em;
+  border: 1px solid color-mix(in oklab, var(--lo-line) 76%, transparent);
+  border-radius: 0.375em;
+  padding: 0.1875em;
+  background: var(--lo-rail);
+}
+
+.lo-col--narrow {
+  flex: 0 0 1.05em;
+}
+
+.lo-col--mid {
+  flex: 0 0 2.1em;
+}
+
+.lo-col--side {
+  flex: 0 0 1.5em;
+  background: var(--lo-soft);
+  border-color: color-mix(in oklab, var(--lo-accent) 36%, var(--lo-line));
+}
+
+.lo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.125em;
+}
+
+.lo-bar {
+  height: 0.25em;
+  flex: 1 1 auto;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--lo-accent) 52%, var(--lo-rail));
+  transform-origin: left center;
+}
+
+.lo-count {
+  width: 0.4em;
+  height: 0.25em;
+  flex: none;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--lo-accent) 72%, var(--lo-card));
+}
+
+.lo-card {
+  min-height: 0.375em;
+  border: 1px solid color-mix(in oklab, var(--lo-line) 72%, transparent);
+  border-radius: 0.25em;
+  background: var(--lo-card);
+}
+
+.lo-card--fill {
+  flex: 1 1 auto;
+}
+
+.lo-card--tall {
+  min-height: 0.75em;
+}
+
+.lo-card--live {
+  border-color: color-mix(in oklab, var(--lo-accent) 60%, var(--lo-line));
+  background: var(--lo-soft);
+}
+
+.lo-card--dim {
+  opacity: 0.55;
+}
+
+.lo-line {
+  height: 0.125em;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--lo-line) 80%, var(--lo-card));
+  transform-origin: left center;
+}
+
+.lo-line--short {
+  width: 62%;
+}
+
+.lo-line--accent {
+  background: color-mix(in oklab, var(--lo-accent) 70%, var(--lo-card));
+}
+
+.lo-dot {
+  width: 0.375em;
+  height: 0.375em;
+  flex: none;
+  border-radius: 999px;
+  background: var(--lo-accent);
+}
+
+.lo-dot--sm {
+  width: 0.25em;
+  height: 0.25em;
+}
+
+.lo-dot--mute {
+  background: color-mix(in oklab, var(--lo-accent) 40%, var(--lo-card));
+}
+
+/* Classic: project rail | session list | one large detail pane with a composer */
+.lo-pane {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.1875em;
+  border: 1px solid color-mix(in oklab, var(--lo-line) 76%, transparent);
+  border-radius: 0.375em;
+  padding: 0.25em;
+  background: var(--lo-rail);
+}
+
+.lo-composer {
+  display: flex;
+  height: 0.6em;
+  align-items: center;
+  margin-top: auto;
+  border: 1px solid color-mix(in oklab, var(--lo-accent) 40%, var(--lo-line));
+  border-radius: 0.25em;
+  padding: 0 0.1875em;
+  background: var(--lo-card);
+}
+
+/* Full kanban: side panel is a two-by-two of quick actions over one tall card */
+.lo-quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.125em;
+}
+
+.lo-quick > span {
+  height: 0.4em;
+  border: 1px solid color-mix(in oklab, var(--lo-accent) 40%, var(--lo-line));
+  border-radius: 0.1875em;
+  background: var(--lo-card);
+}
+
+/* Matrix: corner + three column heads over three project rows of attention cells */
+.lo-grid {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 1.3em repeat(3, 1fr);
+  grid-template-rows: 0.5em repeat(3, 1fr);
+  gap: 0.1875em;
+}
+
+.lo-cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125em;
+  border: 1px solid color-mix(in oklab, var(--lo-line) 72%, transparent);
+  border-radius: 0.25em;
+  background: var(--lo-card);
+}
+
+.lo-cell--head {
+  background: var(--lo-rail);
+}
+
+.lo-cell--corner {
+  background: var(--lo-soft);
+  border-color: color-mix(in oklab, var(--lo-accent) 36%, var(--lo-line));
+}
+
+.lo-cell--row {
+  background: var(--lo-rail);
+}
+
+.lo-cell--empty {
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.lo-cell--alert {
+  border-color: color-mix(in oklab, var(--lo-accent) 70%, var(--lo-line));
+  background: var(--lo-soft);
+}
+
+/* Command: a wall of live tiles; one shows a question, one a composer */
+.lo-wall {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0.1875em;
+}
+
+.lo-tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125em;
+  border: 1px solid color-mix(in oklab, var(--lo-line) 80%, transparent);
+  border-radius: 0.3125em;
+  padding: 0.1875em;
+  background: var(--lo-rail);
+}
+
+.lo-tile--ask {
+  border-color: color-mix(in oklab, var(--lo-accent) 70%, var(--lo-line));
+  background: var(--lo-soft);
+}
+
+.lo-choices {
+  display: flex;
+  gap: 0.125em;
+  margin-top: auto;
+}
+
+.lo-choices > span {
+  height: 0.3125em;
+  flex: 1 1 0;
+  border: 1px solid color-mix(in oklab, var(--lo-accent) 55%, var(--lo-line));
+  border-radius: 999px;
+  background: var(--lo-card);
+}
+
+.lo-choices > span:first-child {
+  background: color-mix(in oklab, var(--lo-accent) 70%, var(--lo-card));
+}
+
+/* Active card: a check chip in the view's own tone (the card border and surface already carry it) */
+.lo-check {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--lo-accent);
+  color: var(--fx-ink-cool);
+}
+
+/*
+ * Storyboard. A piece is "reached" once the stage's step is at or past its own: --p runs from 0 (not yet) to 1 (there) and
+ * drives opacity and the way it arrives. --cur is 1 only on the piece's own step (or --k, its spotlight step when that differs),
+ * and draws a crisp ring around it, so the step named beside the stage points at the pieces it is about.
+ * Unreached pieces are only dimmed and displaced, never removed from layout, so nothing reflows between steps.
+ */
+.lo-stage-frame .lo-preview[data-step] [data-lo] {
+  --p: clamp(0, calc(var(--step) - var(--s, 0) + 1), 1);
+  --cur: calc(clamp(0, calc(var(--step) - var(--k, var(--s, 0)) + 1), 1) * clamp(0, calc(var(--k, var(--s, 0)) - var(--step) + 1), 1));
+  opacity: var(--p);
+  outline: 0.0625em solid color-mix(in oklab, var(--lo-accent) calc(var(--cur) * 85%), transparent);
+  outline-offset: 0.09em;
+}
+
+.lo-stage-frame .lo-preview[data-step] [data-lo='rise'] {
+  transform: translateY(calc((1 - var(--p)) * 0.3em)) scale(calc(0.94 + 0.06 * var(--p)));
+}
+
+.lo-stage-frame .lo-preview[data-step] [data-lo='wipe'] {
+  transform: scaleX(calc(0.15 + 0.85 * var(--p)));
+}
+
+.lo-stage-frame .lo-preview[data-step] [data-lo='pop'] {
+  transform: scale(calc(0.3 + 0.7 * var(--p)));
+}
+
+.lo-stage-frame .lo-preview[data-step] [data-lo='hop'] {
+  transform: translateX(calc((1 - var(--p)) * -1.6em));
+}
+
+.lo-stage-frame .lo-preview[data-step] [data-lo='slide'] {
+  transform: translateX(calc((1 - var(--p)) * 1.6em));
+}
+
+@keyframes lo-fade {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lo-stage-frame .lo-preview[data-step] [data-lo] {
+    transition:
+      opacity 320ms ease-out,
+      transform 520ms var(--lo-ease),
+      outline-color 240ms ease-out;
+  }
+
+  /* Going forward the pieces of a step arrive one after another; going back they leave together */
+  .lo-stage-frame .lo-preview[data-dir='forward'] [data-lo] {
+    transition-delay: calc(var(--i, 0) * 45ms);
+  }
+
+  /* The pane settles in as the view's storyboard starts */
+  .lo-info[data-focused='true'] {
+    animation: lo-fade 240ms var(--lo-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  }
+}

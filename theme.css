@@ -62,6 +62,7 @@
   --fx-gloss-12: rgba(255, 255, 255, 0.12);
   --fx-black: black;
   --fx-ink-marker: oklch(0.22 0.04 75);
+  --fx-ink-cool: oklch(0.2 0.02 260);
   --fx-blue-12: rgba(59,130,246,0.12);
   --fx-blue-16: rgba(59,130,246,0.16);
   --fx-cyan-28: rgba(34,211,238,0.28);
