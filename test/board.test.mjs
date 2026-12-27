@@ -1,4 +1,4 @@
-// Batch twenty-eight from the web app: the board's lane, repository list and detail, and the load failure notice.
+// Batches twenty-eight to thirty from the web app: the board, the project list's cards and the project page.
 import { act, click, fire, h, hover, keyDown, mount, settle } from './dom.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

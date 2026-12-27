@@ -104,6 +104,13 @@ is the More button on its own, and `FailedProjectsNotice` names what did not loa
 a collapsed rail; the app passes its colour, initials or head, image and running indicator, and its `id`, `data-tour`
 and test ids go to the button. `ProjectWorkspaceNav` draws direct entries into the selected project's sections.
 
+The project page is built from `ProjectDetailLayout`, `ProjectDetailHeader`, `ProjectDetailSection`,
+`ProjectDetailDescription`, `ProjectDetailFacts` and `ProjectDetailFlag` (all in `project-detail-layout`);
+`ProjectIconSettings` chooses how the icon is drawn, and `MetadataEditor` edits key and value pairs. Adding projects in
+a batch uses `FolderSelector`, `GitRepoList` and `BatchCreateResults`. `LucideIconPickerDialog` picks from the
+repository icon catalog in `lucide-repository-icons`; the app passes `colorFor` to colour the icons. Saving, uploading,
+scanning and the data types stay in the app.
+
 ## Themes
 
 `ThemeIcon` draws a theme's glyph from its `token`; with none it draws the `glyph` the app passes, in `tint`.

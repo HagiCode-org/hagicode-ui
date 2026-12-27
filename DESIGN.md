@@ -204,7 +204,8 @@ shades. `proposal-name-info.tsx` keeps its green copied button, `session-list-it
 row, and `session-list-header.css` a `white` mix in its sweep. `hero-spotlight.css` mixes `white` into its light band,
 and `hero-commit-motion.ts` mixes `black` into the flying avatar's shadow. `status-tone.ts` keeps the palette shades the web app tells session statuses apart by. `creation-checklist-panel.tsx`
 keeps its emerald done chips and `image-preview-item.tsx` a red failed mark. `conversation/mode-badge.tsx` keeps the sky shades of its read-only pill.
-`repository-card.css` mixes `white` into the hinted card's light band.
+`repository-card.css` mixes `white` into the hinted card's light band. `folder-selector.tsx` keeps the web app's blue
+shades for its hint, and `batch-create-results.tsx` a green dark-mode border.
 
 **The Text Accent Rule.** Accent-coloured text uses `text-primary-text`, never `text-primary`. `bg-primary`, rings
 and borders keep `--primary`.
