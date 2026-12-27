@@ -215,6 +215,8 @@ export const ENTRIES: readonly Entry[] = [
   entry('data', 'repository-status-zone', 'Repository status list', '仓库状态区', 'Repositories with their status, a More group and a double-click cue.', '仓库及其状态，带更多分组和双击反馈。', 'git branch dirty sync super commit 仓库 状态 分支'),
   entry('data', 'repository-detail-zone', 'Repository detail', '仓库详情区', 'Path, status badges, branch and actions of one repository.', '一个仓库的路径、状态标记、分支和操作。', 'git popover hover branch 仓库 详情 浮层'),
   entry('feedback', 'failed-projects-notice', 'Load failure notice', '加载失败提示条', 'Names what could not load and retries.', '写明哪些项目没加载出来，并可重试。', 'error retry alert 错误 重试 失败'),
+  entry('data', 'project-card', 'Project card', '项目卡片', 'A project as a card or a round button, with its status line and running count.', '项目的卡片或圆形按钮，带状态行和运行数。', 'sidebar list avatar 项目 列表 头像 侧栏'),
+  entry('navigation', 'project-workspace-nav', 'Project sections', '项目工作区页签条', 'Direct entries into the sections of the selected project.', '直达所选项目各分区的按钮条。', 'tabs shortcuts strip 页签 入口'),
   entry('data', 'matrix-cell', 'Matrix cell', '矩阵格子', 'What one group has in one column: a line per session, or dots, with its status rail.', '某个分组在某一列里的内容：逐行会话或圆点，带状态色条。', 'kanban board cell session line 看板 矩阵 会话行'),
   entry('layout', 'matrix-row', 'Matrix rows', '矩阵行与列头', 'Column headers with rolling counts and one band and row of cells per group.', '带滚动计数的列头，每个分组一条标题带和一行格子。', 'kanban board grid header project 看板 矩阵 列头 项目'),
   entry('data', 'matrix-group-line', 'Matrix group line', '矩阵分组行', 'A Saga or Loop as one line, with a segmented bar.', '把 Saga 或 Loop 显示为一行，带分段进度条。', 'saga loop progress bar 分组 分段条'),

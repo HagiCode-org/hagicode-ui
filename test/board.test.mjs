@@ -1,5 +1,5 @@
 // Batch twenty-eight from the web app: the board's lane, repository list and detail, and the load failure notice.
-import { act, click, fire, h, hover, mount, settle } from './dom.mjs'
+import { act, click, fire, h, hover, keyDown, mount, settle } from './dom.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -116,4 +116,63 @@ test('a lane counts, collapses, keeps a footer and styles its classes', async ()
 
   const css = readFileSync(new URL('../swimlane.css', import.meta.url), 'utf8') + readFileSync(new URL('../repository-status-zone.css', import.meta.url), 'utf8')
   for (const name of ['kanban-lane', 'kanban-rail', 'kanban-lane__count', 'kanban-lane__numeral', 'kanban-lane__card', 'kanban-lane__scroll', 'kanban-repo-row', 'kanban-repo-cue', 'kanbanCardIn', 'kanbanCardWash']) assert.ok(css.includes(name), name)
+})
+
+// Batch twenty-nine: the project card, its status line and the section strip.
+const { ProjectCard } = await import('../dist/project-card.js')
+const { ProjectCardMeta } = await import('../dist/project-card-meta.js')
+const { ProjectWorkspaceNav } = await import('../dist/project-workspace-nav.js')
+
+test('a project card is a button that opens on Enter and Space and passes its attributes on', async () => {
+  let opened = 0
+  const view = await mount(h(ProjectCard, { name: 'orbit', color: '#112233', mark: 'OR', isSelected: true, onClick: () => opened++, meta: h('small', null, 'meta'), indicator: h('b', null, '2'), 'data-tour': 'project-card-1', 'data-project-list-item': '' }))
+  const card = view.container.querySelector('[role="button"]')
+  assert.equal(card.getAttribute('aria-current'), 'true')
+  assert.equal(card.dataset.tour, 'project-card-1')
+  assert.equal(card.getAttribute('data-project-list-item'), '')
+  assert.equal(card.textContent, 'OR' + 'orbit' + '2' + 'meta')
+  await keyDown(card, 'Enter')
+  await keyDown(card, ' ')
+  await keyDown(card, 'a')
+  await click(card)
+  assert.equal(opened, 3)
+  await view.unmount()
+})
+
+test('the round variant names itself and keeps its context menu to the project', async () => {
+  let menus = 0
+  let outer = 0
+  const view = await mount(h('div', { onContextMenu: () => outer++ }, h(ProjectCard, { variant: 'avatar', name: 'orbit', accessibleName: 'orbit, 2 running', color: '#112233', mark: 'OR', isSelected: false, onClick: () => {}, onContextMenu: () => menus++, id: 'project-list-item-1' })))
+  const button = view.container.querySelector('button')
+  assert.equal(button.id, 'project-list-item-1')
+  assert.equal(button.getAttribute('aria-label'), 'orbit, 2 running')
+  await fire(button, new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+  assert.deepEqual([menus, outer], [1, 0])
+  await view.unmount()
+})
+
+test('the status line shows loading, a message or the status with the sub-repository count', async () => {
+  const view = await mount(h(ProjectCardMeta, { isLoading: true }))
+  assert.ok(view.container.querySelector('[data-slot="skeleton"]'))
+  await view.rerender(h(ProjectCardMeta, { message: 'No status' }))
+  assert.equal(view.container.textContent, 'No status')
+  await view.rerender(h(ProjectCardMeta, { status: '●', subRepositories: { uncommitted: 1, total: 3, label: 'Sub', ariaLabel: 'one of three' } }))
+  assert.equal(view.container.textContent, '●Sub 1/3')
+  assert.ok(view.container.querySelector('[aria-label="one of three"]').classList.contains('text-destructive'))
+  await view.unmount()
+})
+
+test('the section strip opens a section and keeps the arrow keys', async () => {
+  const chosen = []
+  let outer = 0
+  const items = [{ value: 'git', label: 'Git', icon: () => null, tour: 'project-workspace-git', testId: 'nav-git' }]
+  const view = await mount(h('div', { onKeyDown: () => outer++ }, h(ProjectWorkspaceNav, { items, onSelect: (value) => chosen.push(value) })))
+  const button = view.container.querySelector('[data-testid="nav-git"]')
+  assert.equal(button.dataset.tour, 'project-workspace-git')
+  await click(button)
+  await keyDown(button, 'ArrowDown')
+  await keyDown(button, 'a')
+  assert.deepEqual(chosen, ['git'])
+  assert.equal(outer, 1)
+  await view.unmount()
 })

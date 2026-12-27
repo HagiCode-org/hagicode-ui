@@ -100,6 +100,10 @@ and icon. A row with `onDoubleClick` answers with the Super Commit cue (`useSupe
 for the outcome `submitted`. `RepositoryDetailZone` shows one repository with the app's actions, `RepositoryMoreDisclosure`
 is the More button on its own, and `FailedProjectsNotice` names what did not load.
 
+`ProjectCard` is one project of a list, as a card (with `ProjectCardMeta` as its second line) or as the round button of
+a collapsed rail; the app passes its colour, initials or head, image and running indicator, and its `id`, `data-tour`
+and test ids go to the button. `ProjectWorkspaceNav` draws direct entries into the selected project's sections.
+
 ## Themes
 
 `ThemeIcon` draws a theme's glyph from its `token`; with none it draws the `glyph` the app passes, in `tint`.
