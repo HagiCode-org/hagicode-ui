@@ -30,6 +30,8 @@
 @import '@hagicode/ui/openspec.css';
 @import '@hagicode/ui/repository-card.css';
 @import '@hagicode/ui/repository-list.css';
+@import '@hagicode/ui/swimlane.css';
+@import '@hagicode/ui/repository-status-zone.css';
 @import '@hagicode/ui/all-scope.css';
 @import '@hagicode/ui/hero-loadout.css';
 @import '@hagicode/ui/wizard-motion.css';

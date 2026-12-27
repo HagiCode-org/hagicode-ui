@@ -69,6 +69,8 @@
     "./super-commit-run.css": "./super-commit-run.css",
     "./ai-commit-ready-cue.css": "./ai-commit-ready-cue.css",
     "./file-diff-page.css": "./file-diff-page.css",
+    "./swimlane.css": "./swimlane.css",
+    "./repository-status-zone.css": "./repository-status-zone.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -130,6 +132,8 @@
     "super-commit-run.css",
     "ai-commit-ready-cue.css",
     "file-diff-page.css",
+    "swimlane.css",
+    "repository-status-zone.css",
     "README.md",
     "NOTICE"
   ],

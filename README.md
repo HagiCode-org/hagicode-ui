@@ -126,6 +126,27 @@ given and derives nothing: the app normalizes the state and reads the scan resul
 
 `ProjectListHeader`, `ProjectRunningIndicator` and `GlobalViewCard` are the small parts of a project list.
 
+## Kanban board
+
+`Swimlane` (`swimlane.css`) is one lane: a title, a count that ticks when it changes, the cards with their entry motion
+and a footer slot. It reads the `@container/kanban` of the board around it, and an app that sizes the footer passes
+`scrollRef`, `contentRef` and `footerRef`. `RepositoryStatusZone` (`repository-status-zone.css`) lists a project's
+repositories or several projects' as one list; the app sorts them, says which stay visible and draws each status mark
+and icon. A row with `onDoubleClick` answers with the Super Commit cue (`useSuperCommitRowCue`) and shows the check only
+for the outcome `submitted`. `RepositoryDetailZone` shows one repository with the app's actions, `RepositoryMoreDisclosure`
+is the More button on its own, and `FailedProjectsNotice` names what did not load.
+
+`ProjectCard` is one project of a list, as a card (with `ProjectCardMeta` as its second line) or as the round button of
+a collapsed rail; the app passes its colour, initials or head, image and running indicator, and its `id`, `data-tour`
+and test ids go to the button. `ProjectWorkspaceNav` draws direct entries into the selected project's sections.
+
+The project page is built from `ProjectDetailLayout`, `ProjectDetailHeader`, `ProjectDetailSection`,
+`ProjectDetailDescription`, `ProjectDetailFacts` and `ProjectDetailFlag` (all in `project-detail-layout`);
+`ProjectIconSettings` chooses how the icon is drawn, and `MetadataEditor` edits key and value pairs. Adding projects in
+a batch uses `FolderSelector`, `GitRepoList` and `BatchCreateResults`. `LucideIconPickerDialog` picks from the
+repository icon catalog in `lucide-repository-icons`; the app passes `colorFor` to colour the icons. Saving, uploading,
+scanning and the data types stay in the app.
+
 ## Themes
 
 `ThemeIcon` draws a theme's glyph from its `token`; with none it draws the `glyph` the app passes, in `tint`.
