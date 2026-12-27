@@ -66,6 +66,8 @@
     "./firework.css": "./firework.css",
     "./rotating-mark.css": "./rotating-mark.css",
     "./layout-switcher.css": "./layout-switcher.css",
+    "./super-commit-run.css": "./super-commit-run.css",
+    "./ai-commit-ready-cue.css": "./ai-commit-ready-cue.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -124,6 +126,8 @@
     "firework.css",
     "rotating-mark.css",
     "layout-switcher.css",
+    "super-commit-run.css",
+    "ai-commit-ready-cue.css",
     "README.md",
     "NOTICE"
   ],

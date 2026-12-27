@@ -1,0 +1,55 @@
+/*
+ * The ready cue of `ai-commit-ready-cue`. The resting action keeps a still edge in the queued tone; when it gains
+ * something to commit, one sweep runs round the edge and fades in 900ms. Only the registered angle and opacity move,
+ * and under reduced motion no sweep is drawn.
+ */
+
+@property --ai-commit-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.ai-commit-highlight {
+  position: relative;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ai-queued) 40%, transparent);
+}
+
+.ai-commit-ready-cue {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(
+      from var(--ai-commit-angle),
+      transparent 0deg,
+      var(--ai-queued) 120deg,
+      transparent 200deg
+    ) border-box;
+  background-clip: padding-box, border-box;
+  background-origin: border-box;
+  animation: readyCueSweep 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 1 both;
+}
+
+@keyframes readyCueSweep {
+  from {
+    --ai-commit-angle: 0deg;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    --ai-commit-angle: 360deg;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-commit-ready-cue {
+    display: none;
+  }
+}

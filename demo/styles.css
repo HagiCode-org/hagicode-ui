@@ -37,6 +37,8 @@
 @import '@hagicode/ui/firework.css';
 @import '@hagicode/ui/rotating-mark.css';
 @import '@hagicode/ui/layout-switcher.css';
+@import '@hagicode/ui/super-commit-run.css';
+@import '@hagicode/ui/ai-commit-ready-cue.css';
 
 /* What the components leave to the app. The breakpoint behind their `3xl:` classes is the web app's. */
 @theme {
