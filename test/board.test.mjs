@@ -165,7 +165,7 @@ test('the status line shows loading, a message or the status with the sub-reposi
 test('the section strip opens a section and keeps the arrow keys', async () => {
   const chosen = []
   let outer = 0
-  const items = [{ value: 'git', label: 'Git', icon: () => null, tour: 'project-workspace-git', testId: 'nav-git' }]
+  const items = [{ value: 'git', label: 'Git', icon: () => null, 'data-tour': 'project-workspace-git', testId: 'nav-git' }]
   const view = await mount(h('div', { onKeyDown: () => outer++ }, h(ProjectWorkspaceNav, { items, onSelect: (value) => chosen.push(value) })))
   const button = view.container.querySelector('[data-testid="nav-git"]')
   assert.equal(button.dataset.tour, 'project-workspace-git')

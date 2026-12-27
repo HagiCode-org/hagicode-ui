@@ -6,7 +6,7 @@ export interface ProjectWorkspaceNavItem<TValue extends string = string> {
   label: string
   icon: ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>
   /** The button's `data-tour`. */
-  tour?: string
+  'data-tour'?: string
   testId?: string
 }
 
@@ -31,7 +31,7 @@ function Nav<TValue extends string>({ items, onSelect, label = 'Project sections
       }}
       className={cn('flex flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-1', className)}
     >
-      {items.map(({ value, label: itemLabel, icon: Icon, tour, testId: itemTestId }) => (
+      {items.map(({ value, label: itemLabel, icon: Icon, 'data-tour': tour, testId: itemTestId }) => (
         <button
           key={value}
           type="button"
