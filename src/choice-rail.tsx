@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { flushSync } from 'react-dom'
 import { CheckIcon, ChevronDownIcon, Loader2 } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './dropdown-menu.js'
 import { Skeleton } from './skeleton.js'
@@ -126,7 +127,8 @@ export function ChoiceRail({
   const previousClip = React.useRef<string | null>(null)
   const animateNext = React.useRef(false)
 
-  const [railWidth, setRailWidth] = React.useState(0)
+  // Null until the room has been measured.
+  const [railWidth, setRailWidth] = React.useState<number | null>(null)
   const [segmentMinPx, setSegmentMinPx] = React.useState(segmentRemValue * 16)
   const [menuOpen, setMenuOpen] = React.useState(false)
 
@@ -149,7 +151,7 @@ export function ChoiceRail({
   }
   const orderedIds = freezeOrder && frozenOrder.key === frozenKey ? frozenOrder.ids : liveOrder
 
-  const fitCount = fitRailCount(orderedIds.length, railWidth, segmentMinPx)
+  const fitCount = fitRailCount(orderedIds.length, railWidth ?? 0, segmentMinPx)
   const count = maxVisible === undefined ? fitCount : Math.min(fitCount, Math.max(MIN_VISIBLE_SEGMENTS, maxVisible))
   const selectableIds = React.useMemo(() => new Set(itemById.keys()), [itemById])
   const visibleIds = pickVisibleIds(orderedIds, count, value, selectableIds)
@@ -168,11 +170,23 @@ export function ChoiceRail({
       const rootSize = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16
       setSegmentMinPx(segmentRemValue * rootSize)
     }
-    read()
     if (typeof ResizeObserver === 'undefined') {
+      read()
       return undefined
     }
-    const observer = new ResizeObserver(read)
+    // The observer makes the first measurement too. It reports after the browser has laid the page out and before it
+    // paints, so reading there costs nothing, while reading here, during a mount, restyles the page at once: a dialog
+    // that mounts the rail on a large page pays for that in full. The first report is applied before the paint, so the
+    // chips never show in the wrong number.
+    let first = true
+    const observer = new ResizeObserver(() => {
+      if (first) {
+        first = false
+        flushSync(read)
+      } else {
+        read()
+      }
+    })
     observer.observe(frame)
     return () => observer.disconnect()
   }, [segmentRemValue])
@@ -182,7 +196,8 @@ export function ChoiceRail({
   React.useLayoutEffect(() => {
     const rail = railRef.current
     const highlight = highlightRef.current
-    if (!rail) {
+    // The chip places are read only once the room is known, so a mount does not restyle the page here either.
+    if (!rail || railWidth === null) {
       return
     }
 
