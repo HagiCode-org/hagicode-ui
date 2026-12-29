@@ -8,6 +8,11 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './dialog.
 export interface LightboxImage {
   src: string
   alt: string
+  /**
+   * A scene drawn behind `src`. Then `src` is a layer over it (a transparent character, say), and the two share one box
+   * sized by the scene. A scene that cannot be loaded is left out and `src` is shown alone.
+   */
+  backgroundSrc?: string
   caption?: string
   width?: number
   height?: number
@@ -272,6 +277,8 @@ export function ImageLightbox({ images, index, onIndexChange, className, labels,
 
   const isFit = zoom === null
   const sizeKnown = image !== null && loadedSize?.src === image.src ? loadedSize : null
+  const figureStyle = zoom !== null && sizeKnown ? { width: sizeKnown.width * zoom, height: sizeKnown.height * zoom } : undefined
+  const scene = image?.backgroundSrc && !failedSources.has(image.backgroundSrc) ? image.backgroundSrc : undefined
 
   return (
     <Dialog
@@ -363,6 +370,35 @@ export function ImageLightbox({ images, index, onIndexChange, className, labels,
                     <ImageOff className="size-10" aria-hidden="true" />
                     <p className="text-sm">{text.loadFailed}</p>
                   </div>
+                ) : scene ? (
+                  // The scene is measured (imageRef, zoom, the size the buttons wait for); the character lies over it.
+                  <div
+                    className={cn('relative m-auto shrink-0', isFit ? 'max-w-full' : 'max-w-none')}
+                    style={figureStyle}
+                  >
+                    <img
+                      ref={imageRef}
+                      src={scene}
+                      alt=""
+                      onLoad={(event) =>
+                        setLoadedSize({
+                          src: image.src,
+                          width: event.currentTarget.naturalWidth,
+                          height: event.currentTarget.naturalHeight,
+                        })
+                      }
+                      onError={() => handleImageError(scene)}
+                      draggable={false}
+                      className={cn('block', isFit ? 'max-h-[calc(100dvh-8rem)] max-w-full object-contain' : 'size-full')}
+                    />
+                    <img
+                      src={image.src}
+                      alt={image.alt}
+                      onError={() => handleImageError(image.src)}
+                      draggable={false}
+                      className="pointer-events-none absolute inset-0 size-full object-contain"
+                    />
+                  </div>
                 ) : (
                   <img
                     ref={imageRef}
@@ -377,7 +413,7 @@ export function ImageLightbox({ images, index, onIndexChange, className, labels,
                     }
                     onError={() => handleImageError(image.src)}
                     draggable={false}
-                    style={zoom !== null && sizeKnown ? { width: sizeKnown.width * zoom, height: sizeKnown.height * zoom } : undefined}
+                    style={figureStyle}
                     className={cn('m-auto block shrink-0', isFit ? 'max-h-[calc(100dvh-8rem)] max-w-full object-contain' : 'max-w-none')}
                   />
                 )}
