@@ -22,8 +22,8 @@ importers:
         specifier: ^1.10.0
         version: 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@hagicode/hagilight-mermaid':
-        specifier: 0.36.0
-        version: 0.36.0(mermaid@11.17.2)
+        specifier: 0.37.0
+        version: 0.37.0(mermaid@11.17.2)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0))
@@ -325,8 +325,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@hagicode/hagilight-mermaid@0.36.0':
-    resolution: {integrity: sha512-eebhq/fE31PofwrGJkiWTfZ6qFghBETQx5mTwaFko0K0EBb35PW2Dtm926/SA8WJOwRGbzPQq9HF9CB0dKMzqg==}
+  '@hagicode/hagilight-mermaid@0.37.0':
+    resolution: {integrity: sha512-nBoplvkjk+8oVjBDewXoA93izr5CL8P+QGemrprtsEfRQBz8JP/RZ8yHyQYR0I/pU/naeHAjo8jLqGuwrGwN5A==}
     engines: {node: '>=24.0.0'}
     peerDependencies:
       mermaid: ^11
@@ -3525,7 +3525,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@hagicode/hagilight-mermaid@0.36.0(mermaid@11.17.2)':
+  '@hagicode/hagilight-mermaid@0.37.0(mermaid@11.17.2)':
     dependencies:
       mermaid: 11.17.2
 
