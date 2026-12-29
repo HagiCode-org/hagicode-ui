@@ -10,11 +10,12 @@ Guide for coding agents working in this repository. The user-facing overview is 
 
 - `src/`: components and helpers, one module per component (`button.tsx`, `dialog.tsx`, ...). `markdown/` and `conversation/` hold the Markdown and agent views. `tsconfig.json` compiles only `src/` into `dist/`.
 - `dist/`: build output, gitignored. The package exports `./*` maps to `dist/*.js`, so `@hagicode/ui/<name>` is the file `src/<name>.tsx` compiled.
-- Root stylesheets (`theme.css`, `tailwind.css`, `source.css`, `shell.css`, `toast.css`, `view-standby.css`, `press-bloom.css`, `markdown*.css`, `mermaid.css`, `agent-work.css`, `semantic-marks.css`): imported by the consuming app.
+- Root stylesheets (`theme.css`, `tailwind.css`, `source.css`, `shell.css` and the per-component `*.css`): imported by the consuming app. Each one is listed in both `exports` and `files` of `package.json`, so add a new one to both.
 - `demo/`: the demo site. `demo/examples/*.tsx` are the examples; `demo/catalog.ts` lists them with bilingual names and summaries; `demo/gallery.tsx`, `demo/detail.tsx` and `demo/app.tsx` render them.
 - `test/`: `node --test` files. `scripts/sync-theme.mjs`: generates `theme.css`.
 - `PRODUCT.md`: who the components and the demo site are for, and their product constraints. `DESIGN.md`: their visual rules (colour, type, spacing, elevation, components). `.impeccable/design.json` is generated from `DESIGN.md`.
 - `.github/workflows/` (GitHub Actions) and `.gitea/workflows/` (the NAS).
+- `wrangler.jsonc` (Cloudflare Workers config of the demo site) and `Dockerfile` (the demo site built and served by nginx).
 
 ## Commands
 
