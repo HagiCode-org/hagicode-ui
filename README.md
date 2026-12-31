@@ -282,7 +282,7 @@ OpenSpec views need `openspec.css`. Some of their colours are tokens the app def
 
 The app supplies what these views cannot know: `LocalPathProvider` (open mode, opening on the host, fetching an
 image), `ImageLinkProvider` (`hagiimag://` URLs), `SessionContinuationContext` with
-`ContinuationDestinationDialogContext`, and the `renderMermaid`, `renderVisualizer` and `wrapBlock` props. Without
+`ContinuationDestinationDialogContext`, and the `renderMermaid`, `renderVisualizer`, `renderChart` and `wrapBlock` props. Without
 them the views show plain content.
 
 A tool call is a `ToolCall` (`conversation/tool-types`): set `kind` to pick its presentation, and `fields` and

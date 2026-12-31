@@ -100,6 +100,31 @@ test('a visualizer fence is drawn when closed or while streaming, and falls back
   assert.doesNotMatch(conversation({ content: '```visualizer\n{}\n```' }), /data-pending/)
 })
 
+test('a chart fence is drawn when closed or while streaming, and falls back to its source otherwise', () => {
+  const renderChart = ({ code, pending }) => h('i', { 'data-chart': String(pending) }, code.trim())
+  assert.match(conversation({ content: '```chart\n{"a":1}\n```', renderChart }), /<div class="my-2"><i data-chart="false">\{&quot;a&quot;:1\}<\/i><\/div>/)
+  assert.match(conversation({ content: '```chart\r\n{}\r\n```\r\n', renderChart }), /data-chart="false"/)
+
+  const open = '```chart\n{"a":1}'
+  assert.doesNotMatch(conversation({ content: open, renderChart }), /data-chart/)
+  assert.match(conversation({ content: open, renderChart }), />chart<\/span>/)
+  assert.match(conversation({ content: open, renderChart, isStreaming: true }), /data-chart="true"/)
+  // A chart fence inside a longer fence is text of that fence.
+  assert.doesNotMatch(conversation({ content: '````md\n```chart\n{}\n```\n````', renderChart, isStreaming: true }), /data-chart/)
+  assert.match(conversation({ content: '```chart\n{}\n```' }), />chart<\/span>/)
+})
+
+test('a document draws a closed chart as one diagram block, and keeps the source otherwise', () => {
+  const renderChart = ({ code, pending }) => h('i', { 'data-chart': String(pending) }, code.trim())
+  const blocks = []
+  const wrapBlock = ({ blockType, wrapped }) => (blocks.push(blockType), wrapped)
+  const noteBlock = ({ blockType }) => blocks.push(`note:${blockType}`)
+  assert.match(document({ content: '```chart\n{}\n```\n', renderChart, wrapBlock, noteBlock }), /<div class="my-2"><i data-chart="false">\{\}<\/i><\/div>/)
+  assert.deepEqual(blocks, ['text', 'diagram'])
+  assert.doesNotMatch(document({ content: '```chart\n{}', renderChart }), /data-chart/)
+  assert.match(document({ content: '```chart\n{}\n```\n' }), /language-chart/)
+})
+
 test('a local path is plain text without a host adapter, and a link with one', () => {
   const content = 'Open /repos/app/src/index.ts now.'
   const bare = conversation({ content, sessionId: 's1', sessionTitle: 'Title' })

@@ -20,7 +20,7 @@ import { remarkStageResultParts } from './stage-result-parts.js'
 import { StageResultCard } from './stage-result-card.js'
 import { remarkPromptSections, type PromptSectionKey } from './prompt-sections.js'
 import { PromptSection } from './prompt-section.js'
-import { scanVisualizerFences } from './visualizer-fence.js'
+import { scanFences, scanVisualizerFences } from './visualizer-fence.js'
 
 /**
  * Styles: this component needs `@hagicode/ui/markdown-lists.css` and `@hagicode/ui/markdown-alerts.css` (GitHub alerts),
@@ -61,6 +61,13 @@ export interface VisualizerRenderInput {
   sessionId?: string
 }
 
+export interface ChartRenderInput {
+  /** The body of the fence: the chart declaration as the message wrote it. */
+  code: string
+  /** True while the fence has no closing marker yet (the message is still streaming). */
+  pending: boolean
+}
+
 export interface ConversationTimestampDisplay {
   /** The short text shown in the controls. */
   display: string
@@ -80,7 +87,7 @@ export interface ConversationMarkdownProps {
   promptSections?: boolean
   /** Set for AI-authored prose: marks transitions, labels and disclosures. Never set together with promptSections. */
   semanticEmphasis?: boolean
-  /** True while the message is still streaming. An unclosed `visualizer` fence waits for its end only then. */
+  /** True while the message is still streaming. An unclosed `visualizer` or `chart` fence waits for its end only then. */
   isStreaming?: boolean
   /**
    * Set by a message that shows image footnotes. An image path then becomes a numbered marker linking to its footer
@@ -105,6 +112,11 @@ export interface ConversationMarkdownProps {
    */
   renderVisualizer?: (input: VisualizerRenderInput) => ReactNode
   /**
+   * Draws a `chart` fence; the app also shows the source for a declaration it cannot draw. Without it the fence stays a
+   * code block. A fence without a closing marker is drawn only while `isStreaming`; otherwise it falls back to its source.
+   */
+  renderChart?: (input: ChartRenderInput) => ReactNode
+  /**
    * Formats the timestamp shown in the controls. Without it no timestamp is shown. Returns `null` for an invalid value.
    */
   formatTimestamp?: (timestamp: string) => ConversationTimestampDisplay | null
@@ -113,7 +125,7 @@ export interface ConversationMarkdownProps {
 /**
  * Markdown of a conversation message: the HagiCode structure (final-response, stage-result and prompt sections), local
  * path links and image footnotes, and the copy and timestamp controls. The app supplies the pieces that need its
- * services: `platform`, the diagram and visualizer renderers, and the timestamp formatter. Wrap it in `UiTextProvider`,
+ * services: `platform`, the diagram, visualizer and chart renderers, and the timestamp formatter. Wrap it in `UiTextProvider`,
  * `ColorModeProvider` and, for path links, `LocalPathProvider`.
  */
 export const ConversationMarkdown: React.FC<ConversationMarkdownProps> = memo(
@@ -131,9 +143,11 @@ export const ConversationMarkdown: React.FC<ConversationMarkdownProps> = memo(
     platform,
     renderMermaid,
     renderVisualizer,
+    renderChart,
     formatTimestamp,
   }) => {
     const visualizerFenceClosed = useMemo(() => scanVisualizerFences(content), [content])
+    const chartFenceClosed = useMemo(() => scanFences(content, 'chart'), [content])
 
     const extractTextContent = (children: React.ReactNode): string =>
       Children.toArray(children)
@@ -224,6 +238,13 @@ export const ConversationMarkdown: React.FC<ConversationMarkdownProps> = memo(
         const closed = visualizerFenceClosed.get(offset as number) === true
         if (closed || isStreaming) {
           return <div className="my-2">{renderVisualizer({ code, pending: !closed, sessionId })}</div>
+        }
+      }
+
+      if (language === 'chart' && renderChart) {
+        const closed = chartFenceClosed.get(offset as number) === true
+        if (closed || isStreaming) {
+          return <div className="my-2">{renderChart({ code, pending: !closed })}</div>
         }
       }
 
@@ -353,7 +374,7 @@ export const ConversationMarkdown: React.FC<ConversationMarkdownProps> = memo(
         },
       }),
       // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: extractTextContent and replaceLocalPathsInChildren are component-scoped helpers recreated each render; including them would rebuild the component map on every render
-      [imageFootnotes, isStreaming, messageId, platform, sessionId, sessionTitle, visualizerFenceClosed, renderMermaid, renderVisualizer],
+      [imageFootnotes, isStreaming, messageId, platform, sessionId, sessionTitle, visualizerFenceClosed, chartFenceClosed, renderMermaid, renderVisualizer, renderChart],
     )
 
     const formattedTimestamp = timestamp && formatTimestamp ? formatTimestamp(timestamp) : null

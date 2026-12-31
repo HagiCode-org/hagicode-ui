@@ -9,7 +9,8 @@ import type { OpenSpecDocumentKind } from '../openspec/document-kind.js'
 import { remarkOpenSpecStructure } from '../openspec/remark-openspec-structure.js'
 import { OpenSpecMark } from '../openspec/openspec-mark.js'
 import { OpenSpecSection } from '../openspec/openspec-section.js'
-import { scanVisualizerFences } from '../conversation/visualizer-fence.js'
+import type { ChartRenderInput } from '../conversation/conversation-markdown.js'
+import { scanFences, scanVisualizerFences } from '../conversation/visualizer-fence.js'
 import { ImageLink } from './image-link.js'
 import { markdownListClassName, markdownListStartStyle } from './list-class.js'
 import { SEMANTIC_MARK_COMPONENTS } from './semantic-mark.js'
@@ -22,7 +23,7 @@ import { SyntaxHighlighter } from './syntax-highlighter.js'
  * `semanticEmphasis`. The app imports them with its other stylesheets.
  */
 
-/** The kinds of block an annotating caller can register. `diagram` is a `mermaid` fence. */
+/** The kinds of block an annotating caller can register. `diagram` is a `mermaid` fence or a closed `chart` fence. */
 export type DocumentBlockType = 'text' | 'code' | 'diagram'
 
 export interface DocumentBlockInput {
@@ -59,6 +60,8 @@ export interface DocumentMarkdownProps {
   renderMermaid?: (chart: string) => ReactNode
   /** Draws a closed `visualizer` fence. Without it the fence is drawn as a code block. */
   renderVisualizer?: (code: string) => ReactNode
+  /** Draws a closed `chart` fence; `pending` is always false here. Without it the fence is drawn as a code block. */
+  renderChart?: (input: ChartRenderInput) => ReactNode
   /** Replaces or adds element renderers, after the built-in ones. */
   components?: Components
   urlTransform?: Options['urlTransform']
@@ -85,6 +88,7 @@ export const DocumentMarkdown: React.FC<DocumentMarkdownProps> = ({
   noteBlock,
   renderMermaid,
   renderVisualizer,
+  renderChart,
   components: extraComponents,
   urlTransform = defaultUrlTransformWithHagiImages,
 }) => {
@@ -95,8 +99,9 @@ export const DocumentMarkdown: React.FC<DocumentMarkdownProps> = ({
     return semanticEmphasis ? [...plugins, remarkSemanticEmphasis] : plugins
   }, [documentKind, semanticEmphasis])
 
-  // A file is complete content, so a visualizer fence is drawn only once its closing marker is in the file.
+  // A file is complete content, so a visualizer or chart fence is drawn only once its closing marker is in the file.
   const visualizerFenceClosed = useMemo(() => scanVisualizerFences(content), [content])
+  const chartFenceClosed = useMemo(() => scanFences(content, 'chart'), [content])
 
   const components = useMemo((): Components => {
     const wrap = (node: unknown, children: ReactNode, blockType: DocumentBlockType, wrapped: ReactNode): ReactNode =>
@@ -115,6 +120,11 @@ export const DocumentMarkdown: React.FC<DocumentMarkdownProps> = ({
         // A mermaid diagram is registered once, by the call that annotates it.
         if (language === 'mermaid' && renderMermaid) {
           return wrap(node, children, 'diagram', renderMermaid(textContent))
+        }
+
+        // A closed chart is one diagram block, so quoting it cites the source lines of the fence.
+        if (language === 'chart' && renderChart && chartFenceClosed.get(node?.position?.start?.offset as number) === true) {
+          return wrap(node, children, 'diagram', <div className="my-2">{renderChart({ code: textContent, pending: false })}</div>)
         }
 
         // Every other code element registers its block first. A closed visualizer, and inline code, keep only this one.
@@ -272,7 +282,7 @@ export const DocumentMarkdown: React.FC<DocumentMarkdownProps> = ({
 
       ...extraComponents,
     }
-  }, [wrapBlock, noteBlock, renderMermaid, renderVisualizer, visualizerFenceClosed, extraComponents])
+  }, [wrapBlock, noteBlock, renderMermaid, renderVisualizer, visualizerFenceClosed, renderChart, chartFenceClosed, extraComponents])
 
   return (
     <div className={`markdown-content prose prose-sm dark:prose-invert max-w-none ${className}`}>
