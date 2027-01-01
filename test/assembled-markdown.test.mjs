@@ -275,3 +275,12 @@ test('a description renders its links and tables with the description classes', 
   assert.match(html, /<a href="https:\/\/x\.example" class="text-primary-text hover:underline" target="_blank" rel="noopener noreferrer">site<\/a>/)
   assert.match(html, /<th class="border border-border px-3 py-1 text-left font-semibold bg-muted">a<\/th>/)
 })
+
+test('a `collapsed` fence starts folded, and other fences stay open', () => {
+  const folded = conversation({ content: '```json collapsed\n{"secretKey": 1}\n```' })
+  assert.match(folded, /aria-expanded="false"/)
+  assert.doesNotMatch(folded, /secretKey/)
+  const plain = conversation({ content: '```json\n{"secretKey": 1}\n```' })
+  assert.doesNotMatch(plain, /aria-expanded="/)
+  assert.match(plain, /secretKey/)
+})

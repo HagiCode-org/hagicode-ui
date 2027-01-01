@@ -60,13 +60,15 @@ export interface MarkdownComponentsOptions {
   transformText?: (children: ReactNode, keyPrefix: string) => ReactNode
   /** Draws a fenced block, for example as a diagram. Return `undefined` to keep the code block. */
   renderCodeBlock?: (info: MarkdownCodeBlockInfo) => ReactNode | undefined
+  /** Offsets of the collapsed blocks the reader opened. Pass it when the components are rebuilt while shown. */
+  openedCodeBlocks?: Set<number>
 }
 
 /**
  * The element renderers of HagiCode Markdown, for `react-markdown`. Spread the result and replace the entries an app
  * handles itself.
  */
-export function createMarkdownComponents({ transformText = (children) => children, renderCodeBlock }: MarkdownComponentsOptions = {}): Components {
+export function createMarkdownComponents({ transformText = (children) => children, renderCodeBlock, openedCodeBlocks }: MarkdownComponentsOptions = {}): Components {
   return {
     ...SEMANTIC_MARK_COMPONENTS,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `node` is react-markdown's hast node; keep it out of the DOM
@@ -81,12 +83,24 @@ export function createMarkdownComponents({ transformText = (children) => childre
       if (!isValidElement(codeChild)) {
         return <pre className="my-2 whitespace-pre-wrap font-mono text-sm bg-muted p-4 rounded-md overflow-x-auto">{children}</pre>
       }
-      const codeProps = (codeChild as ReactElement<{ className?: string; children?: ReactNode }>).props
+      const codeProps = (codeChild as ReactElement<{ className?: string; children?: ReactNode; node?: { data?: { meta?: string | null } } }>).props
       const language = /language-(\w+)/.exec(codeProps.className || '')?.[1] ?? ''
       const code = reactNodeText(codeProps.children).replace(/\n$/, '')
       const custom = renderCodeBlock?.({ code, language, offset: node?.position?.start?.offset })
       if (custom !== undefined) return <>{custom}</>
-      return <CodeBlock className="my-2" code={code} language={language} />
+      // `collapsed` after the language, as in ```json collapsed, starts the block folded.
+      const collapsible = /(?:^|\s)collapsed(?:\s|$)/.test(codeProps.node?.data?.meta ?? '')
+      const offset = node?.position?.start?.offset ?? -1
+      return (
+        <CodeBlock
+          className="my-2"
+          code={code}
+          language={language}
+          collapsible={collapsible}
+          defaultOpen={openedCodeBlocks?.has(offset)}
+          onOpenChange={(open) => (open ? openedCodeBlocks?.add(offset) : openedCodeBlocks?.delete(offset))}
+        />
+      )
     },
     table: ({ children }) => (
       <div className="overflow-x-auto my-2 max-w-full">

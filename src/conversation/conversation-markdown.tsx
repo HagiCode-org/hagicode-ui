@@ -1,4 +1,4 @@
-import React, { Children, cloneElement, isValidElement, memo, useMemo, type ReactNode } from 'react'
+import React, { Children, cloneElement, isValidElement, memo, useMemo, type ReactNode, useRef } from 'react'
 import ReactMarkdown, { defaultUrlTransform, type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkCjkFriendly from 'remark-cjk-friendly'
@@ -251,10 +251,13 @@ export const ConversationMarkdown: React.FC<ConversationMarkdownProps> = memo(
       return undefined
     }
 
+    // A streaming message rebuilds the components, which remounts its blocks; this keeps the opened ones open.
+    const openedCodeBlocks = useRef(new Set<number>()).current
+
     // Memoize the components to prevent re-creation
     const components = useMemo(
       (): Components => ({
-        ...createMarkdownComponents({ transformText: replaceLocalPathsInChildren, renderCodeBlock }),
+        ...createMarkdownComponents({ transformText: replaceLocalPathsInChildren, renderCodeBlock, openedCodeBlocks }),
         // `node` is react-markdown's hast node; keep it out of the DOM attributes.
         // eslint-disable-next-line @typescript-eslint/no-unused-vars -- node is taken out so the AST node is not forwarded to the DOM element
         code: ({ className, children, node: _node, ...props }) => {
