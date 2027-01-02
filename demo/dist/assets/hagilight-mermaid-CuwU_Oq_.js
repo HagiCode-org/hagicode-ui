@@ -1,0 +1,1 @@
+var e={};throw Error(`Could not resolve "pele" imported by "@hagicode/hagilight-mermaid". Is it installed?`);export{e as default};
